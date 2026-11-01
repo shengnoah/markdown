@@ -53,6 +53,7 @@
   let lineEls = new Map();
   let barEls = [];
   let lastValues = [];
+  let pendingSwap = null;
   let sortedCount = 0;
   let playing = false;
   let finished = false;
@@ -351,7 +352,25 @@
       if (M >= 1 && M <= ARRAY_SIZE) barEls[M - 1].classList.add('compare');
     }
 
-    const swap = detectSwap(lastValues, after);
+    if (lineNumber === 210 && lastValues.length === ARRAY_SIZE) {
+      pendingSwap = {
+        before: lastValues.slice(),
+        i: I - 1,
+        j: M - 1,
+      };
+    }
+
+    let swap = detectSwap(lastValues, after);
+    if (
+      pendingSwap &&
+      lineNumber === 230 &&
+      after[pendingSwap.i] === pendingSwap.before[pendingSwap.j] &&
+      after[pendingSwap.j] === pendingSwap.before[pendingSwap.i]
+    ) {
+      swap = [pendingSwap.i, pendingSwap.j];
+      pendingSwap = null;
+    }
+
     if (swap) {
       statusEl.textContent = `交换 A(${swap[0] + 1}) ↔ A(${swap[1] + 1})`;
       statusEl.className = 'bs-status swap';
@@ -405,6 +424,7 @@
     steps = 0;
     sortedCount = 0;
     lastValues = [];
+    pendingSwap = null;
     comparesEl.textContent = '0';
     swapsEl.textContent = '0';
     stepsEl.textContent = '0';

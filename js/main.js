@@ -10,6 +10,59 @@
     }
   });
 
+  // Nav dropdowns (算法演示 / 小游戏)
+  var dropdowns = Array.prototype.slice.call(document.querySelectorAll('.nav-dropdown'));
+
+  function closeDropdown (dropdown) {
+    dropdown.classList.remove('open');
+    var dropdownToggle = dropdown.querySelector('.nav-dropdown-toggle');
+    if (dropdownToggle) dropdownToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function closeAllDropdowns (except) {
+    dropdowns.forEach(function (dropdown) {
+      if (dropdown !== except) closeDropdown(dropdown);
+    });
+  }
+
+  dropdowns.forEach(function (dropdown) {
+    var dropdownToggle = dropdown.querySelector('.nav-dropdown-toggle');
+    if (!dropdownToggle) return;
+
+    dropdownToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = dropdown.classList.toggle('open');
+      dropdownToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (isOpen) closeAllDropdowns(dropdown);
+    });
+    // hover 展开（桌面端）
+    dropdown.addEventListener('mouseenter', function () {
+      closeAllDropdowns(dropdown);
+      dropdown.classList.add('open');
+      dropdownToggle.setAttribute('aria-expanded', 'true');
+    });
+    dropdown.addEventListener('mouseleave', function () {
+      closeDropdown(dropdown);
+    });
+    // 点击菜单项后收起
+    dropdown.querySelectorAll('.nav-dropdown-item').forEach(function (item) {
+      item.addEventListener('click', function () {
+        closeDropdown(dropdown);
+      });
+    });
+  });
+
+  if (dropdowns.length) {
+    // 点击页面其他位置收起
+    document.addEventListener('click', function () {
+      closeAllDropdowns();
+    });
+    // Esc 收起
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeAllDropdowns();
+    });
+  }
+
   // Mobile nav toggle
   var toggle = document.getElementById('nav-toggle');
   var nav = document.getElementById('site-nav');

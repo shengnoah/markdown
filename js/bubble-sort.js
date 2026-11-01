@@ -125,9 +125,12 @@
   }
 
   function barHeight(value) {
-    return `${Math.max(6, (value / MAX_VALUE) * 78)}%`;
+    // 柱子高度按值比例计算，使用像素值 (容器高度 380px - bottom 34px - 顶部留白)
+    // 可用高度约 300px，范围 24px ~ 300px，让大小差异更直观
+    const maxPx = 300;
+    const minPx = 24;
+    return `${Math.max(minPx, (value / MAX_VALUE) * maxPx)}px`;
   }
-
   function renderBars() {
     barsEl.innerHTML = '';
     barEls = [];
@@ -137,8 +140,14 @@
       bar.style.left = slotLeft(i);
       const value = document.createElement('span');
       value.className = 'bs-bar-value';
+      value.textContent = '?';
       const col = document.createElement('div');
       col.className = 'bs-bar-col';
+      col.style.height = '30px';
+      // 柱体内部数值标签
+      const colLabel = document.createElement('span');
+      colLabel.className = 'bs-bar-col-label';
+      col.appendChild(colLabel);
       const idx = document.createElement('span');
       idx.className = 'bs-bar-idx';
       idx.textContent = i + 1;
@@ -154,7 +163,12 @@
     const bar = barEls[index];
     if (!bar) return;
     bar.querySelector('.bs-bar-value').textContent = value;
-    bar.querySelector('.bs-bar-col').style.height = barHeight(value);
+    const col = bar.querySelector('.bs-bar-col');
+    col.style.height = barHeight(value);
+    // 柱体内部数值标签
+    col.querySelector('.bs-bar-col-label').textContent = value;
+    // 柱子高度足够时显示内部标签
+    col.dataset.tall = value >= 4 ? '1' : '0';
   }
 
   function renderValues(values) {

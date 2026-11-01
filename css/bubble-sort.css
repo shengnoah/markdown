@@ -199,6 +199,8 @@
   border: 1px solid var(--color-border, #e5e7eb);
   border-radius: 10px;
   overflow: hidden;
+  padding: 10px 6px 0;
+  box-sizing: border-box;
 }
 
 .bs-bar {
@@ -227,6 +229,28 @@
   border-radius: 6px 6px 0 0;
   background: linear-gradient(to top, #6f8bff, #8fa7ff);
   transition: height 0.25s ease, background 0.2s ease;
+  position: relative;
+  min-height: 8px;
+}
+
+/* 柱子内部数值标签 (居中显示在柱体上) */
+.bs-bar-col-label {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono, monospace);
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.bs-bar-col[data-tall="1"] .bs-bar-col-label {
+  opacity: 1;
 }
 
 .bs-bar-idx {
