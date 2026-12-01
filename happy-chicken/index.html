@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="佩奇同款「快乐鸡太太」网页版：鸡太太在农场里散步下蛋，点击鸡蛋收集得分，别让鸡蛋孵出小鸡。支持连击倍率、金蛋减速回血、等级加速与最高分记录。">
-  <meta name="keywords" content="快乐小鸡, 快乐鸡太太, Happy Mrs Chicken, 小猪佩奇, 下蛋游戏, 点击游戏, 网页小游戏">
+  <meta name="description" content="佩奇同款「快乐鸡太太」网页版：鸡太太在农场里散步下蛋，点击鸡蛋收集得分，别让鸡蛋孵出小鸡。还能切换成下蛋小蛇，每 3 次下蛋双蛋齐发。支持连击倍率、金蛋减速回血、等级加速与最高分记录。">
+  <meta name="keywords" content="快乐小鸡, 快乐鸡太太, Happy Mrs Chicken, 小猪佩奇, 下蛋游戏, 换角色, 下蛋小蛇, 点击游戏, 网页小游戏">
   <meta name="author" content="Xianbao">
   <title>快乐小鸡 — Xianbao</title>
   <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
-  <link rel="stylesheet" href="/css/style.css?v=mvy38dee">
+  <link rel="stylesheet" href="/css/style.css?v=mwbcqvgr">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <meta name="generator" content="Hexo 7.3.0"></head>
@@ -60,6 +60,10 @@
         
       
         
+          <a href="/games/" class="nav-link">小游戏</a>
+        
+      
+        
           <a href="/#support" class="nav-link">支持</a>
         
       
@@ -87,26 +91,6 @@
           
         </div>
       </div>
-      
-      
-      <div class="nav-dropdown" id="nav-dropdown-games">
-        <button class="nav-link nav-dropdown-toggle" id="nav-dropdown-games-toggle" aria-haspopup="true" aria-expanded="false">
-          小游戏
-          <svg class="nav-dropdown-arrow" width="10" height="10" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-        <div class="nav-dropdown-menu">
-          
-            <a href="/typing/" class="nav-dropdown-item">打字游戏</a>
-          
-            <a href="/happy-chicken/" class="nav-dropdown-item">快乐小鸡</a>
-          
-            <a href="/rhythm/" class="nav-dropdown-item">节奏敲击</a>
-          
-        </div>
-      </div>
-      
       <a href="#download" class="btn btn-primary nav-download">下载</a>
     </nav>
     <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">
@@ -120,7 +104,7 @@
   <div class="container container-narrow">
     <h1 class="post-title">快乐小鸡</h1>
     <div class="post-content">
-      <link rel="stylesheet" href="/css/happy-chicken.css?v=1">
+      <link rel="stylesheet" href="/css/happy-chicken.css?v=3">
 
 <div class="hc-page">
   <div id="hc-app">
@@ -134,13 +118,15 @@
     每收一个蛋得 <strong>10 分</strong>；连续收集会累积<strong>连击倍率</strong>（最高 ×5），手越快分越高。
     放太久没被点掉的鸡蛋会开始晃动、出现裂纹，再不管它就会<strong>孵出小鸡跑掉，扣掉一条命</strong>；3 条命用完游戏结束。<br>
     偶尔会出现<strong>金蛋</strong>：收下它立刻加分、恢复一条生命，并让整个农场<strong>慢动作</strong> 3.5 秒。
-    每收集 8 个蛋升一级，鸡太太会走得更快、下蛋更密、鸡蛋孵化得更急。
+    每收集 8 个蛋升一级，鸡太太会走得更快、下蛋更密、鸡蛋孵化得更急。<br>
+    <strong>换角色</strong>：开局面板里可以直接选，游戏中点右上角的角色按钮或按 <strong>C</strong> 随时切换。
+    第二位角色<strong>下蛋小蛇</strong>每下 3 次蛋就<strong>双蛋齐发</strong>，蛇蛋孵化稍慢，但爬行速度略慢一些。<br>
     <strong>Esc / P</strong> 暂停，<strong>M</strong> 静音，最高分保存在本地浏览器里。
-    <span class="hc-more">更多小游戏：<a href="/typing/">打字游戏</a> · <a href="/rhythm/">节奏敲击</a></span>
+    <span class="hc-more"><a href="/games/">← 游戏大厅</a> · 更多小游戏：<a href="/happy-chicken-puzzle/">快乐小鸡拼图</a> · <a href="/typing/">打字游戏</a> · <a href="/rhythm/">节奏敲击</a></span>
   </div>
 </div>
 
-<script src="/js/happy-chicken.js?v=1"></script>
+<script src="/js/happy-chicken.js?v=3"></script>
     </div>
   </div>
 </article>
@@ -178,7 +164,11 @@
       
         <a href="/archives/">博客</a>
       
+        <a href="/games/">小游戏</a>
+      
         <a href="/happy-chicken/">快乐小鸡</a>
+      
+        <a href="/happy-chicken-puzzle/">快乐小鸡拼图</a>
       
         <a href="/#contact">联系我们</a>
       
@@ -191,7 +181,7 @@
   </div>
 </footer>
 
-  <script src="/js/main.js?v=mvy35b5e"></script>
+  <script src="/js/main.js?v=mwbci4lm"></script>
   
   <script>
   var _hmt = _hmt || [];

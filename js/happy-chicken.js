@@ -3,7 +3,8 @@
    灵感来自《小猪佩奇》里佩奇和乔治玩的「快乐鸡太太」：
    鸡太太在农场里散步、下蛋；玩家要在鸡蛋孵出小鸡之前
    点击鸡蛋把它们收进篮子。
-   玩法：连击倍率 / 金蛋慢动作与回血 / 等级加速 / 最高分。
+   玩法：连击倍率 / 金蛋慢动作与回血 / 等级加速 / 最高分 /
+   换角色（鸡太太 ↔ 下蛋小蛇，小蛇每 3 次下蛋双蛋齐发）。
    画面全部由 Canvas 矢量绘制，无外部图片与音频资源。
    ============================================================ */
 (function () {
@@ -26,6 +27,65 @@
   var SLOW_SECONDS = 3.5;
   var BEST_KEY = 'hc_best_v1';
   var SOUND_KEY = 'hc_sound_v1';
+  var CHAR_KEY = 'hc_char_v1';
+
+  var CHAR_ORDER = ['chicken', 'snake'];
+
+  // 可选角色：造型不同，下蛋手感也略有差异
+  var CHARS = {
+    chicken: {
+      id: 'chicken',
+      name: '鸡太太',
+      emoji: '🐔',
+      en: 'Happy Mrs Chicken',
+      desc: '鸡太太在院子里下蛋啦！在她孵出小鸡之前，快点点破鸡蛋，把鸡蛋收进篮子。',
+      trait: '经典均衡：移动、下蛋、孵化速度都很标准。',
+      hatchName: '小鸡',
+      hatchEmoji: '🐣',
+      overEn: 'The chicks flew away',
+      speech: '咯咯哒！',
+      speechColor: '#8a5a1c',
+      speechY: 158,
+      margin: 48,
+      speed: 1,
+      interval: 1,
+      life: 1,
+      eggOffset: 98,
+      doubleEvery: 0,
+      startToast: '鸡太太来啦，准备接蛋！',
+      levelToast: '鸡太太跑得更快啦！',
+      switchToast: '换回鸡太太，稳稳地下蛋！'
+    },
+    snake: {
+      id: 'snake',
+      name: '下蛋小蛇',
+      emoji: '🐍',
+      en: 'Happy Mrs Snake',
+      desc: '下蛋小蛇扭进院子里下蛋啦！在她孵出小蛇之前，快点点破鸡蛋，把鸡蛋收进篮子。',
+      trait: '每下 3 次蛋就双蛋齐发；蛇蛋孵化稍慢，但爬行有点懒。',
+      hatchName: '小蛇',
+      hatchEmoji: '🐍',
+      overEn: 'The snakes slithered away',
+      speech: '嘶嘶~',
+      speechColor: '#2f6b3d',
+      speechY: 132,
+      margin: 72,
+      speed: 0.86,
+      interval: 1.4,
+      life: 1.06,
+      eggOffset: 64,
+      doubleEvery: 3,
+      startToast: '下蛋小蛇来啦，小心双蛋齐发！',
+      levelToast: '小蛇扭得更快啦！',
+      switchToast: '换上下蛋小蛇，每 3 次下蛋双蛋齐发！'
+    }
+  };
+
+  var character = CHARS.chicken;
+  try {
+    var savedChar = localStorage.getItem(CHAR_KEY);
+    if (savedChar && CHARS[savedChar]) character = CHARS[savedChar];
+  } catch (e) { /* 忽略 */ }
 
   var FONT = "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', sans-serif";
   var MONO = "'SF Mono', Monaco, Consolas, monospace";
@@ -43,6 +103,11 @@
         '<span class="hc-stat hc-stat-collected">收集 <strong id="hc-collected">0</strong></span>' +
       '</div>' +
       '<div class="hc-hud-right">' +
+        '<button type="button" class="hc-char-btn" id="hc-char" title="切换角色（C）" aria-label="切换角色">' +
+          '<span class="hc-char-emoji" id="hc-char-emoji">🐔</span>' +
+          '<span class="hc-char-name" id="hc-char-name">鸡太太</span>' +
+          '<span class="hc-char-swap">⇄</span>' +
+        '</button>' +
         '<span class="hc-hearts" id="hc-lives" aria-label="剩余生命"></span>' +
         '<button type="button" class="hc-icon-btn" id="hc-sound" title="开关音效" aria-label="开关音效">🔊</button>' +
         '<button type="button" class="hc-icon-btn hc-pause-btn" id="hc-pause"><span id="hc-pause-icon">⏸</span><span class="hc-pause-text" id="hc-pause-text">暂停</span></button>' +
@@ -53,46 +118,66 @@
       '<div class="hc-toast" id="hc-toast" role="status"></div>' +
       '<div class="hc-overlay" id="hc-start">' +
         '<div class="hc-card">' +
-          '<div class="hc-mascot">🐔</div>' +
+          '<div class="hc-mascot" id="hc-mascot">🐔</div>' +
           '<h2 class="hc-card-title">快乐小鸡</h2>' +
-          '<p class="hc-card-en">Happy Mrs Chicken</p>' +
-          '<p class="hc-card-desc">鸡太太在院子里下蛋啦！在她孵出小鸡之前，快点点破鸡蛋，把鸡蛋收进篮子。</p>' +
+          '<p class="hc-card-en" id="hc-card-en">Happy Mrs Chicken</p>' +
+          '<p class="hc-card-desc" id="hc-card-desc">鸡太太在院子里下蛋啦！在她孵出小鸡之前，快点点破鸡蛋，把鸡蛋收进篮子。</p>' +
+          '<div class="hc-char-pick" role="group" aria-label="选择角色">' +
+            '<button type="button" class="hc-char-opt is-active" data-char="chicken">' +
+              '<span class="hc-char-opt-emoji">🐔</span>' +
+              '<span class="hc-char-opt-text">' +
+                '<span class="hc-char-opt-name">鸡太太</span>' +
+                '<span class="hc-char-opt-tag">经典均衡</span>' +
+              '</span>' +
+            '</button>' +
+            '<button type="button" class="hc-char-opt" data-char="snake">' +
+              '<span class="hc-char-opt-emoji">🐍</span>' +
+              '<span class="hc-char-opt-text">' +
+                '<span class="hc-char-opt-name">下蛋小蛇</span>' +
+                '<span class="hc-char-opt-tag">双蛋齐发</span>' +
+              '</span>' +
+            '</button>' +
+          '</div>' +
+          '<p class="hc-char-trait" id="hc-char-trait">经典均衡：移动、下蛋、孵化速度都很标准。</p>' +
           '<ul class="hc-rules">' +
-            '<li><b>点一点</b>刚下的鸡蛋，立刻得分</li>' +
-            '<li><b>连击</b>收得越快，分数倍率越高（最高 ×5）</li>' +
+            '<li><b>点一点</b>刚下的蛋，立刻得分；连击越高倍率越高（最高 ×5）</li>' +
             '<li><b>金蛋</b>出现时抓住它：加分、回血、全场慢动作</li>' +
-            '<li>鸡蛋放太久会孵出小鸡，<b>扣一条命</b></li>' +
+            '<li>蛋放太久会孵出<b id="hc-rule-hatch">小鸡</b>跑掉，<b>扣一条命</b></li>' +
           '</ul>' +
           '<button type="button" class="hc-btn hc-btn-primary" id="hc-start-btn">开始游戏</button>' +
           '<p class="hc-start-best" id="hc-start-best">🏆 最高分 <strong>0</strong></p>' +
-          '<p class="hc-hint">Enter 开始 · Esc 暂停 · M 静音</p>' +
+          '<p class="hc-hint">Enter 开始 · Esc 暂停 · M 静音 · C 换角色</p>' +
         '</div>' +
       '</div>' +
       '<div class="hc-overlay is-hidden" id="hc-pause-overlay">' +
         '<div class="hc-card">' +
-          '<div class="hc-mascot">🐔</div>' +
+          '<div class="hc-mascot" id="hc-pause-mascot">🐔</div>' +
           '<h2 class="hc-card-title">暂停中</h2>' +
-          '<p class="hc-card-desc">鸡太太在院子里等你回来。</p>' +
+          '<p class="hc-card-desc" id="hc-pause-desc">鸡太太在院子里等你回来。</p>' +
           '<div class="hc-btn-row">' +
             '<button type="button" class="hc-btn hc-btn-primary" id="hc-resume-btn">继续游戏</button>' +
+            '<button type="button" class="hc-btn" id="hc-switch-btn">换个角色</button>' +
             '<button type="button" class="hc-btn" id="hc-restart-btn">重新开始</button>' +
           '</div>' +
-          '<p class="hc-hint">按 Esc 继续</p>' +
+          '<p class="hc-hint">按 Esc 继续 · 按 C 换角色</p>' +
         '</div>' +
       '</div>' +
       '<div class="hc-overlay is-hidden" id="hc-overlay">' +
         '<div class="hc-card">' +
-          '<div class="hc-over-emoji">🐣</div>' +
+          '<div class="hc-over-emoji" id="hc-over-emoji">🐣</div>' +
           '<h2 class="hc-card-title">游戏结束</h2>' +
-          '<p class="hc-card-en">The chicks flew away</p>' +
+          '<p class="hc-card-en" id="hc-over-en">The chicks flew away</p>' +
           '<div class="hc-over-stats">' +
             '<div><span>得分</span><strong id="hc-final-score">0</strong></div>' +
             '<div><span>收集鸡蛋</span><strong id="hc-final-eggs">0</strong></div>' +
             '<div><span>最高连击</span><strong id="hc-final-combo">0</strong></div>' +
           '</div>' +
           '<p class="hc-record is-hidden" id="hc-record">🏆 新纪录！</p>' +
-          '<button type="button" class="hc-btn hc-btn-primary" id="hc-again-btn">再玩一次</button>' +
-          '<p class="hc-hint">按 Enter 重新开始</p>' +
+          '<div class="hc-btn-row">' +
+            '<button type="button" class="hc-btn hc-btn-primary" id="hc-again-btn">再玩一次</button>' +
+            '<button type="button" class="hc-btn" id="hc-switch-btn-over">换个角色</button>' +
+          '</div>' +
+          '<p class="hc-hint">按 Enter 重新开始 · 按 C 换角色</p>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -113,6 +198,21 @@
   var pauseBtn = crt.querySelector('#hc-pause');
   var pauseIcon = crt.querySelector('#hc-pause-icon');
   var pauseText = crt.querySelector('#hc-pause-text');
+  var charBtn = crt.querySelector('#hc-char');
+  var charEmoji = crt.querySelector('#hc-char-emoji');
+  var charName = crt.querySelector('#hc-char-name');
+  var mascot = crt.querySelector('#hc-mascot');
+  var cardEn = crt.querySelector('#hc-card-en');
+  var cardDesc = crt.querySelector('#hc-card-desc');
+  var charTrait = crt.querySelector('#hc-char-trait');
+  var ruleHatch = crt.querySelector('#hc-rule-hatch');
+  var charOpts = crt.querySelectorAll('.hc-char-opt');
+  var pauseMascot = crt.querySelector('#hc-pause-mascot');
+  var pauseDesc = crt.querySelector('#hc-pause-desc');
+  var overEmoji = crt.querySelector('#hc-over-emoji');
+  var overEn = crt.querySelector('#hc-over-en');
+  var switchBtn = crt.querySelector('#hc-switch-btn');
+  var switchBtnOver = crt.querySelector('#hc-switch-btn-over');
   var startBest = crt.querySelector('#hc-start-best');
   var startOverlay = crt.querySelector('#hc-start');
   var pauseOverlay = crt.querySelector('#hc-pause-overlay');
@@ -141,6 +241,7 @@
   var combo = 0;
   var bestCombo = 0;
   var comboTimer = 0;
+  var layCount = 0;
 
   var eggs = [];
   var chicks = [];
@@ -217,12 +318,12 @@
   }
 
   function eggLife() {
-    return Math.max(MIN_EGG_LIFE, BASE_EGG_LIFE - (level - 1) * 0.2);
+    return Math.max(MIN_EGG_LIFE, BASE_EGG_LIFE - (level - 1) * 0.2) * character.life;
   }
 
   function layInterval() {
     var base = Math.max(MIN_INTERVAL, BASE_INTERVAL - (level - 1) * 0.155);
-    return base * rand(0.86, 1.14);
+    return base * character.interval * rand(0.86, 1.14);
   }
 
   // ---------- 音效（Web Audio 实时合成） ----------
@@ -309,6 +410,59 @@
     }
   };
 
+  // ---------- 角色切换 ----------
+  function syncCharUI() {
+    var c = character;
+    charEmoji.textContent = c.emoji;
+    charName.textContent = c.name;
+    charBtn.title = '切换角色（C）· 当前：' + c.name;
+    charBtn.setAttribute('aria-label', '切换角色，当前角色：' + c.name);
+
+    mascot.textContent = c.emoji;
+    cardEn.textContent = c.en;
+    cardDesc.textContent = c.desc;
+    charTrait.textContent = c.trait;
+    ruleHatch.textContent = c.hatchName;
+    pauseMascot.textContent = c.emoji;
+    pauseDesc.textContent = c.name + '在院子里等你回来。';
+    overEmoji.textContent = c.hatchEmoji;
+    overEn.textContent = c.overEn;
+
+    for (var i = 0; i < charOpts.length; i++) {
+      charOpts[i].classList.toggle('is-active', charOpts[i].getAttribute('data-char') === c.id);
+      charOpts[i].setAttribute('aria-pressed', charOpts[i].getAttribute('data-char') === c.id ? 'true' : 'false');
+    }
+  }
+
+  function chooseCharacter(id, force) {
+    var next = CHARS[id];
+    if (!next || (next === character && !force)) return false;
+    character = next;
+    try { localStorage.setItem(CHAR_KEY, character.id); } catch (e) { /* 忽略 */ }
+    syncCharUI();
+
+    // 换角色后重新安排下蛋节奏，避免旧角色的计时残留
+    chicken.layTimer = Math.min(chicken.layTimer, 1.1);
+    chicken.layAnim = 0;
+    chicken.laid = true;
+    chicken.state = 'walk';
+    chicken.x = clamp(chicken.x, character.margin * u, W - character.margin * u);
+    chicken.targetX = clamp(chicken.targetX, character.margin * u, W - character.margin * u);
+    return true;
+  }
+
+  function cycleCharacter() {
+    var idx = CHAR_ORDER.indexOf(character.id);
+    var id = CHAR_ORDER[(idx + 1) % CHAR_ORDER.length];
+    chooseCharacter(id, true);
+    ensureAudio();
+    if (state === 'playing') {
+      showToast(character.switchToast);
+      chicken.layTimer = Math.min(chicken.layTimer, 0.8);
+    }
+    return character;
+  }
+
   // ---------- HUD ----------
   function updateHud() {
     elScore.textContent = score;
@@ -384,8 +538,8 @@
       e.baseY = groundY - e.h * 0.5 - 2 * u;
     });
 
-    chicken.x = clamp(chicken.x, 46 * u, W - 46 * u);
-    chicken.targetX = clamp(chicken.targetX, 46 * u, W - 46 * u);
+    chicken.x = clamp(chicken.x, character.margin * u, W - character.margin * u);
+    chicken.targetX = clamp(chicken.targetX, character.margin * u, W - character.margin * u);
 
     buildDecor();
   }
@@ -428,6 +582,7 @@
     combo = 0;
     bestCombo = 0;
     comboTimer = 0;
+    layCount = 0;
     eggs.length = 0;
     chicks.length = 0;
     particles.length = 0;
@@ -463,7 +618,7 @@
     setPauseLabel(false);
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     sfx.start();
-    showToast('鸡太太来啦，准备接蛋！');
+    showToast(character.startToast);
   }
 
   function pauseGame() {
@@ -520,13 +675,13 @@
     if (lv > level) {
       level = lv;
       sfx.level();
-      showToast('第 ' + level + ' 关 · 鸡太太跑得更快啦！');
+      showToast('第 ' + level + ' 关 · ' + character.levelToast);
     }
   }
 
   // ---------- 鸡太太 ----------
   function pickTarget() {
-    var pad = 60 * u;
+    var pad = Math.max(60, character.margin) * u;
     var minMove = W * 0.24;
     var nx = chicken.targetX;
     for (var i = 0; i < 8; i++) {
@@ -542,18 +697,32 @@
     chicken.laid = false;
     chicken.speech = 1.15;
     chicken.layTimer = layInterval();
+    layCount += 1;
     sfx.cluck();
   }
 
   function layEgg() {
+    var count = character.doubleEvery > 0 && layCount % character.doubleEvery === 0 ? 2 : 1;
+    for (var n = 0; n < count; n++) {
+      spawnEgg(n, count);
+    }
+  }
+
+  function spawnEgg(slot, total) {
     var w = 34 * u;
     var h = 46 * u;
     var side = chicken.dir;
-    var x = clamp(chicken.x - side * 98 * u, 28 * u + w / 2, W - 28 * u - w / 2);
+    var off = character.eggOffset * u;
+    // 双蛋时分列在角色两侧
+    var baseX = total > 1
+      ? chicken.x + (slot === 0 ? -off : off)
+      : chicken.x - side * off;
+    var x = clamp(baseX, 28 * u + w / 2, W - 28 * u - w / 2);
 
-    // 如果被屏幕边缘挤到鸡太太脚下，就换到另一侧下蛋
-    if (Math.abs(x - chicken.x) < 74 * u) {
-      var alt = clamp(chicken.x + side * 98 * u, 28 * u + w / 2, W - 28 * u - w / 2);
+    // 如果被屏幕边缘挤到角色脚下，就换到另一侧下蛋（单蛋时）
+    var minSide = off * 0.78;
+    if (total === 1 && Math.abs(x - chicken.x) < minSide) {
+      var alt = clamp(chicken.x + (x >= chicken.x ? -1 : 1) * off, 28 * u + w / 2, W - 28 * u - w / 2);
       if (Math.abs(alt - chicken.x) > Math.abs(x - chicken.x)) x = alt;
     }
 
@@ -578,6 +747,7 @@
       age: 0,
       ttl: eggLife(),
       golden: golden,
+      snake: character.id === 'snake',
       crackT: -1,
       wob: Math.random() * TAU,
       speckles: speckles
@@ -790,17 +960,299 @@
     ctx.restore();
   }
 
+  // ---------- 下蛋小蛇 ----------
+  // 蛇身骨架：地面上一圈盘绕 + 从盘心立起的脖子；y 向上为负
+  function snakeSpine(phase, amp, s) {
+    var pts = [];
+    var cx = -6;
+    var cy = -16;
+    var rx = 45;
+    var ry = 16;
+
+    // 1) 盘绕的下半身：从右侧贴着地面探出，向内盘旋，最后收进盘心
+    var N = 52;
+    for (var i = 0; i <= N; i++) {
+      var t = i / N;
+      var ang = Math.PI * 0.2 + t * Math.PI * 1.52;
+      var k = 1 - Math.pow(t, 1.6);
+      var wob = Math.sin(t * Math.PI * 4 + phase) * amp * 0.5 * t;
+      pts.push({
+        x: (cx + Math.cos(ang) * rx * k) * s,
+        y: (cy + Math.sin(ang) * ry * k + wob) * s,
+        r: (2.0 + Math.pow(t, 0.55) * 9.6) * s,
+        t: t * 0.5
+      });
+    }
+
+    // 2) 脖子：从盘心立起，S 形向前探（起点与盘心重叠，接缝藏在脖子根部）
+    var M = 16;
+    for (var j = 1; j <= M; j++) {
+      var v = j / M;
+      var sway = Math.sin(phase * 0.7) * 2.4 * v;
+      var lean = Math.sin(v * Math.PI) * -5 + Math.pow(v, 2.0) * 11;
+      pts.push({
+        x: (cx + 2 + lean + sway) * s,
+        y: (cy + 3 - v * 62 + Math.sin(v * Math.PI) * 2) * s,
+        r: (9.4 + Math.sin(v * Math.PI * 1.1) * 2.2 - v * 1.4) * s,
+        t: 0.5 + v * 0.5
+      });
+    }
+
+    // 3) 平滑接缝
+    for (var pass = 0; pass < 5; pass++) {
+      for (var m = 1; m < pts.length - 1; m++) {
+        pts[m].x = (pts[m - 1].x + pts[m].x * 2 + pts[m + 1].x) / 4;
+        pts[m].y = (pts[m - 1].y + pts[m].y * 2 + pts[m + 1].y) / 4;
+        pts[m].r = (pts[m - 1].r + pts[m].r * 2 + pts[m + 1].r) / 4;
+      }
+    }
+    return pts;
+  }
+
+  function drawSnake() {
+    var s = u;
+    var c = chicken;
+    var moving = c.state === 'walk';
+    var bob = moving ? Math.abs(Math.sin(c.walkPhase * 0.9)) * 1.6 * s : 0;
+    var layDip = c.state === 'lay' ? Math.sin(Math.min(1, c.layAnim / 0.72) * Math.PI) * 5 * s : 0;
+    var phase = c.walkPhase * 0.7 + (moving ? 0 : 1.4);
+    var amp = moving ? 1.5 : 0.5;
+    var bulge = c.state === 'lay' ? Math.sin(Math.min(1, c.layAnim / 0.72) * Math.PI) : 0;
+
+    // 地面影子
+    ellipse(c.x - 8 * s, groundY + 1 * s, 50 * s, 8 * s, 'rgba(58,105,38,.18)');
+
+    ctx.save();
+    ctx.translate(c.x, groundY - bob + layDip);
+    ctx.scale(c.dir, 1);
+
+    var pts = snakeSpine(phase, amp, s);
+
+    // 尾巴尖：骨架首端半径已收到很细，圆头线段自然收尖，无需额外绘制
+
+    // 身体：沿骨架用「渐宽的圆头线段」描出来，光滑无接缝
+    var bodyGrad = ctx.createLinearGradient(-24 * s, -96 * s, -8 * s, -2 * s);
+    bodyGrad.addColorStop(0, '#c2f39c');
+    bodyGrad.addColorStop(0.32, '#86d97f');
+    bodyGrad.addColorStop(0.68, '#4fae5b');
+    bodyGrad.addColorStop(1, '#2f8342');
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // 深色轮廓（尾尖处收细，避免末端像被切断）
+    ctx.strokeStyle = 'rgba(34,102,54,.75)';
+    for (var o = 1; o < pts.length; o++) {
+      var oa = pts[o - 1];
+      var ob = pts[o];
+      var rim = 3 * s * clamp((oa.r + ob.r) / (14 * s), 0.25, 1);
+      ctx.beginPath();
+      ctx.moveTo(oa.x, oa.y);
+      ctx.lineTo(ob.x, ob.y);
+      ctx.lineWidth = (oa.r + ob.r) + rim;
+      ctx.stroke();
+    }
+
+    // 主体
+    ctx.strokeStyle = bodyGrad;
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1];
+      var b = pts[i];
+      var br = (a.r + b.r) * (1 + bulge * b.t * 0.16);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.lineWidth = br;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 背部侧光：只在盘绕段沿上缘描一点点高光，避免整条线把身体一分为二
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (var h = 2; h < pts.length * 0.5; h++) {
+      var hp = pts[h];
+      var hn = pts[h + 1] || hp;
+      var hdx = hn.x - hp.x;
+      var hdy = hn.y - hp.y;
+      var hlen = Math.sqrt(hdx * hdx + hdy * hdy) || 1;
+      var hx0 = hp.x + (hdy / hlen) * hp.r * 0.5;
+      var hy0 = hp.y - (hdx / hlen) * hp.r * 0.5;
+      if (h === 2) ctx.moveTo(hx0, hy0);
+      else ctx.lineTo(hx0, hy0);
+    }
+    ctx.strokeStyle = 'rgba(232,255,206,.42)';
+    ctx.lineWidth = 2.4 * s;
+    ctx.stroke();
+    ctx.restore();
+
+    // 腹部浅色：盘绕的外圈下缘一条很淡的亮带
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (var bl = 1; bl < pts.length * 0.34; bl++) {
+      var bp = pts[bl];
+      var bx0 = bp.x;
+      var by0 = bp.y + bp.r * 0.42;
+      if (bl === 1) ctx.moveTo(bx0, by0);
+      else ctx.lineTo(bx0, by0);
+    }
+    ctx.strokeStyle = 'rgba(246,255,218,.34)';
+    ctx.lineWidth = 3.4 * s;
+    ctx.stroke();
+    ctx.restore();
+
+    // 背部花纹：沿身体走向的小椭圆斑纹
+    for (var k = 6; k < pts.length - 6; k += 4) {
+      var d = pts[k];
+      var da = pts[k - 1];
+      var db = pts[k + 1];
+      var ta = Math.atan2(db.y - da.y, db.x - da.x);
+      ctx.save();
+      ctx.translate(d.x, d.y - d.r * 0.3);
+      ctx.rotate(ta);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, d.r * 0.24, d.r * 0.1, 0, 0, TAU);
+      ctx.fillStyle = 'rgba(36,110,58,.26)';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 头
+    var neck = pts[pts.length - 1];
+    var hx = neck.x + 6 * s;
+    var hy = neck.y - 10 * s;
+    var headTilt = c.state === 'lay' ? -0.26 : (moving ? Math.sin(c.walkPhase * 0.7) * 0.05 : 0.02);
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(headTilt);
+
+    // 头部
+    var hg = ctx.createLinearGradient(0, -20 * s, 0, 14 * s);
+    hg.addColorStop(0, '#b6f09a');
+    hg.addColorStop(0.5, '#6dd06c');
+    hg.addColorStop(1, '#339147');
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 24 * s, 17.5 * s, 0.06, 0, TAU);
+    ctx.fillStyle = hg;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(31,105,52,.32)';
+    ctx.lineWidth = 1.4 * s;
+    ctx.stroke();
+
+    // 吻部
+    ctx.beginPath();
+    ctx.ellipse(17 * s, 4 * s, 11 * s, 8 * s, 0.12, 0, TAU);
+    ctx.fillStyle = '#5cbb60';
+    ctx.fill();
+
+    // 下颚浅色
+    ctx.beginPath();
+    ctx.ellipse(7 * s, 10 * s, 12 * s, 5.2 * s, 0.08, 0, TAU);
+    ctx.fillStyle = 'rgba(240,252,212,.95)';
+    ctx.fill();
+
+    // 眼睛
+    if (c.blinkT > 0) {
+      ctx.strokeStyle = '#1f4a2a';
+      ctx.lineWidth = 2.2 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(4 * s, -7 * s);
+      ctx.lineTo(13 * s, -7 * s);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(8 * s, -7 * s, 6.6 * s, 0, TAU);
+      ctx.fillStyle = '#fffdf2';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(10 * s, -7 * s, 3.4 * s, 0, TAU);
+      ctx.fillStyle = '#243d22';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(11.2 * s, -8.2 * s, 1.15 * s, 0, TAU);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+    }
+
+    // 鼻孔
+    ctx.beginPath();
+    ctx.arc(23 * s, -1 * s, 1.1 * s, 0, TAU);
+    ctx.fillStyle = 'rgba(25,74,38,.6)';
+    ctx.fill();
+
+    // 嘴
+    ctx.strokeStyle = 'rgba(25,74,38,.5)';
+    ctx.lineWidth = 1.6 * s;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(18 * s, 8 * s);
+    ctx.quadraticCurveTo(24 * s, 9 * s, 27 * s, 5 * s);
+    ctx.stroke();
+
+    // 信子：偶尔吐出来
+    var flick = Math.sin(ambientT * 5.2);
+    if (flick > 0.72) {
+      var reach = 12 * s * (flick - 0.72) / 0.28;
+      ctx.strokeStyle = '#e8637e';
+      ctx.lineWidth = 2 * s;
+      ctx.beginPath();
+      ctx.moveTo(26 * s, 5 * s);
+      ctx.lineTo(26 * s + reach, 5 * s - 1 * s);
+      ctx.lineTo(26 * s + reach + 4 * s, 5 * s - 4 * s);
+      ctx.moveTo(26 * s + reach, 5 * s - 1 * s);
+      ctx.lineTo(26 * s + reach + 4 * s, 5 * s + 3 * s);
+      ctx.stroke();
+    }
+
+    // 腮红
+    ctx.beginPath();
+    ctx.arc(1 * s, 3 * s, 4.4 * s, 0, TAU);
+    ctx.fillStyle = 'rgba(233,120,140,.24)';
+    ctx.fill();
+
+    // 小蝴蝶结
+    ctx.save();
+    ctx.translate(-7 * s, -16 * s);
+    ctx.rotate(-0.22);
+    ctx.fillStyle = '#ff9bb5';
+    ctx.beginPath();
+    ctx.ellipse(-5 * s, 0, 5 * s, 3.5 * s, -0.35, 0, TAU);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(5 * s, 0, 5 * s, 3.5 * s, 0.35, 0, TAU);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.1 * s, 0, TAU);
+    ctx.fillStyle = '#ffd0dd';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawCharacter() {
+    if (character.id === 'snake') drawSnake();
+    else drawChicken();
+  }
+
   function drawSpeech() {
     if (chicken.speech <= 0) return;
     var s = u;
     var alpha = Math.min(1, chicken.speech * 3);
     var bx = clamp(chicken.x + chicken.dir * 28 * s, 80 * s, W - 80 * s);
-    var by = groundY - 158 * s;
+    var by = groundY - character.speechY * s;
 
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.font = '700 ' + (15 * s).toFixed(1) + 'px ' + FONT;
-    var txt = '咯咯哒！';
+    var txt = character.speech;
     var tw = ctx.measureText(txt).width + 26 * s;
     var bh = 34 * s;
 
@@ -820,7 +1272,7 @@
     ctx.fillStyle = '#ffffff';
     ctx.fill();
 
-    ctx.fillStyle = '#8a5a1c';
+    ctx.fillStyle = character.speechColor;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(txt, bx, by + 1 * s);
@@ -904,6 +1356,10 @@
       grad.addColorStop(0, '#fff0a6');
       grad.addColorStop(0.55, '#ffd45e');
       grad.addColorStop(1, '#e9a923');
+    } else if (e.snake) {
+      grad.addColorStop(0, '#f5fff0');
+      grad.addColorStop(0.65, '#e4f5da');
+      grad.addColorStop(1, '#c9e4bb');
     } else {
       grad.addColorStop(0, '#ffffff');
       grad.addColorStop(0.65, '#f7f6ef');
@@ -911,7 +1367,7 @@
     }
     ctx.fillStyle = grad;
     ctx.fill();
-    ctx.strokeStyle = e.golden ? 'rgba(180,120,10,.4)' : 'rgba(126,138,116,.32)';
+    ctx.strokeStyle = e.golden ? 'rgba(180,120,10,.4)' : (e.snake ? 'rgba(104,152,84,.4)' : 'rgba(126,138,116,.32)');
     ctx.lineWidth = 1.4 * s;
     ctx.stroke();
 
@@ -926,7 +1382,9 @@
       var sp = e.speckles[k];
       ctx.beginPath();
       ctx.arc(sp.x * e.w, sp.y * e.h, sp.r * e.w, 0, TAU);
-      ctx.fillStyle = e.golden ? 'rgba(190,125,10,.35)' : 'rgba(196,182,148,.55)';
+      ctx.fillStyle = e.golden
+        ? 'rgba(190,125,10,.35)'
+        : (e.snake ? 'rgba(120,166,96,.5)' : 'rgba(196,182,148,.55)');
       ctx.fill();
     }
 
@@ -984,6 +1442,10 @@
   }
 
   function drawChick(c) {
+    if (c.snake) {
+      drawBabySnake(c);
+      return;
+    }
     var s = u;
     var hop = Math.abs(Math.sin(c.t * 11)) * 9 * s;
     var y = groundY - hop;
@@ -1033,6 +1495,65 @@
 
   function drawChicks() {
     for (var i = 0; i < chicks.length; i++) drawChick(chicks[i]);
+  }
+
+  function drawBabySnake(c) {
+    var s = u;
+    var hop = Math.abs(Math.sin(c.t * 12)) * 6 * s;
+    var y = groundY - hop;
+
+    ellipse(c.x, groundY + 2 * s, 12 * s, 3.6 * s, 'rgba(58,105,38,.16)');
+
+    ctx.save();
+    ctx.translate(c.x, y);
+    ctx.scale(c.dir, 1);
+
+    // 身体：一小串随扭动起伏的圆
+    for (var i = 0; i < 6; i++) {
+      var p = i / 5;
+      var wobble = Math.sin(c.t * 16 - i * 0.85) * (1.2 + i * 0.45) * s;
+      var bx = (-15 + i * 6.2) * s;
+      var by = (-4 - p * 7) * s + wobble;
+      var r = (2.8 + p * 3.4) * s;
+      ctx.beginPath();
+      ctx.arc(bx, by, r, 0, TAU);
+      ctx.fillStyle = i < 3 ? '#69c96c' : '#8fdc76';
+      ctx.fill();
+    }
+
+    // 头
+    var hx = 17 * s;
+    var hy = -15 * s + Math.sin(c.t * 16) * 1.4 * s;
+    ctx.beginPath();
+    ctx.ellipse(hx, hy, 8 * s, 6.4 * s, 0.08, 0, TAU);
+    ctx.fillStyle = '#79d478';
+    ctx.fill();
+
+    // 眼睛
+    ctx.beginPath();
+    ctx.arc(hx + 2.6 * s, hy - 2.4 * s, 2.2 * s, 0, TAU);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(hx + 3.3 * s, hy - 2.4 * s, 1.15 * s, 0, TAU);
+    ctx.fillStyle = '#243d22';
+    ctx.fill();
+
+    // 吐信子
+    ctx.strokeStyle = '#e8637e';
+    ctx.lineWidth = 1.3 * s;
+    ctx.lineCap = 'round';
+    var flick = 3 * s + Math.abs(Math.sin(c.t * 9)) * 4 * s;
+    ctx.beginPath();
+    ctx.moveTo(hx + 7 * s, hy + 1 * s);
+    ctx.lineTo(hx + 7 * s + flick, hy + 1 * s);
+    ctx.moveTo(hx + 7 * s + flick, hy + 1 * s);
+    ctx.lineTo(hx + 9 * s + flick, hy - 1.2 * s);
+    ctx.moveTo(hx + 7 * s + flick, hy + 1 * s);
+    ctx.lineTo(hx + 9 * s + flick, hy + 3.2 * s);
+    ctx.stroke();
+
+    ctx.restore();
   }
 
   // ---------- 粒子 / 飘字 ----------
@@ -1471,7 +1992,7 @@
       return;
     }
 
-    var speed = (state === 'playing' ? (96 + level * 10) : 62) * u;
+    var speed = (state === 'playing' ? (96 + level * 10) : 62) * character.speed * u;
     var dx = c.targetX - c.x;
     var ad = Math.abs(dx);
 
@@ -1515,12 +2036,13 @@
     chicks.push({
       x: e.x,
       dir: dir,
+      snake: !!e.snake,
       vx: dir * rand(100, 150) * u,
       t: 0
     });
 
-    burstAt(e.x, groundY - 18 * u, 16, '#f6f1e4', 1);
-    burstAt(e.x, groundY - 16 * u, 7, '#ffd94a', 0.8);
+    burstAt(e.x, groundY - 18 * u, 16, e.snake ? '#dff5d4' : '#f6f1e4', 1);
+    burstAt(e.x, groundY - 16 * u, 7, e.snake ? '#8fdc76' : '#ffd94a', 0.8);
 
     lives = Math.max(0, lives - 1);
     combo = 0;
@@ -1661,7 +2183,7 @@
       5: '不错哦！',
       10: '太棒了！',
       15: '快手小达人！',
-      20: '鸡太太惊呆了！',
+      20: character.name + '惊呆了！',
       25: '无敌啦！'
     };
     return names[n] || ('连击 ×' + n + '！');
@@ -1703,7 +2225,7 @@
     drawButterflies();
 
     drawChicks();
-    drawChicken();
+    drawCharacter();
     drawEggs();
     drawParticles();
     drawFloaters();
@@ -1764,6 +2286,21 @@
     startGame();
   });
 
+  charBtn.addEventListener('click', function () {
+    cycleCharacter();
+  });
+  switchBtn.addEventListener('click', cycleCharacter);
+  switchBtnOver.addEventListener('click', cycleCharacter);
+
+  for (var oi = 0; oi < charOpts.length; oi++) {
+    charOpts[oi].addEventListener('click', function (ev) {
+      var id = ev.currentTarget.getAttribute('data-char');
+      chooseCharacter(id, false);
+      ensureAudio();
+      sfx.collect(1);
+    });
+  }
+
   pauseBtn.addEventListener('click', togglePause);
 
   soundBtn.addEventListener('click', function () {
@@ -1799,6 +2336,9 @@
       }
     } else if (ev.key === 'm' || ev.key === 'M') {
       soundBtn.click();
+    } else if (ev.key === 'c' || ev.key === 'C') {
+      ev.preventDefault();
+      cycleCharacter();
     }
   });
 
@@ -1819,6 +2359,7 @@
   soundBtn.setAttribute('aria-label', soundOn ? '关闭音效' : '开启音效');
   pauseBtn.disabled = true;
 
+  syncCharUI();
   updateHud();
   resize();
   chicken.x = W * 0.3;

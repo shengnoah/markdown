@@ -12,6 +12,8 @@
 
   // Nav dropdowns (算法演示 / 小游戏)
   var dropdowns = Array.prototype.slice.call(document.querySelectorAll('.nav-dropdown'));
+  // 仅在支持 hover 的指针设备上启用悬浮展开，避免触屏「点一下先展开又立即收起」
+  var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   function closeDropdown (dropdown) {
     dropdown.classList.remove('open');
@@ -36,14 +38,16 @@
       if (isOpen) closeAllDropdowns(dropdown);
     });
     // hover 展开（桌面端）
-    dropdown.addEventListener('mouseenter', function () {
-      closeAllDropdowns(dropdown);
-      dropdown.classList.add('open');
-      dropdownToggle.setAttribute('aria-expanded', 'true');
-    });
-    dropdown.addEventListener('mouseleave', function () {
-      closeDropdown(dropdown);
-    });
+    if (canHover) {
+      dropdown.addEventListener('mouseenter', function () {
+        closeAllDropdowns(dropdown);
+        dropdown.classList.add('open');
+        dropdownToggle.setAttribute('aria-expanded', 'true');
+      });
+      dropdown.addEventListener('mouseleave', function () {
+        closeDropdown(dropdown);
+      });
+    }
     // 点击菜单项后收起
     dropdown.querySelectorAll('.nav-dropdown-item').forEach(function (item) {
       item.addEventListener('click', function () {

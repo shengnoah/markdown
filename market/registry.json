@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-02T00:52:00.000Z",
+  "plugins": [
+    {
+      "id": "fbasic",
+      "name": "FBASIC 模拟器",
+      "version": "0.1.0",
+      "description": "红白机风格的 BASIC 编程环境，纯前端实现。语法高亮、单步调试、内存查看器，支持幻灯片演示与 .bas 文件读写。",
+      "author": "仙宝",
+      "icon": "🎮",
+      "category": "阅读与工具",
+      "price": 0,
+      "currency": "CNY",
+      "sdkMajor": 1,
+      "bundle": "fbasic.zip",
+      "bytes": 45075,
+      "sha256": "b0cda01c0b90b8f82f986fbb6a7dda5851c66bf72e688951233a1759e846491b",
+      "builtAt": "2026-12-01T16:10:59.170Z"
+    }
+  ]
+}
