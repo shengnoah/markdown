@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="用 Table API 和 SQL 处理数据流：创建 StreamTableEnvironment，把 DataStream 登记成 Table，用 SQL 做分组聚合，理解撤回流，以及 Flink 1.9.2 中两种查询规划器与依赖的对应关系。">
+  <meta name="keywords" content="markdown, 编辑器, xianbao, 写作">
+  <meta name="author" content="Xianbao">
+  <title>11 Table API 与 SQL — Xianbao</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Book 布局样式 -->
+  <link rel="stylesheet" href="/css/book-layout.css?v=mxijhzbk">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="book-layout">
+
+  
+
+  <!-- 移动端右上角菜单按钮（切换左侧目录侧边栏） -->
+  <button class="book-topnav-toggle" type="button" aria-label="打开菜单">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- 顶部导航 -->
+  <nav id="nav">
+    <span id="blog-info">
+      <a href="/" title="Xianbao">
+        <span class="site-name">Xianbao</span>
+      </a>
+    </span>
+    <div id="menus">
+      <div class="menus_items">
+        <div class="menus_item">
+          <a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a>
+        </div>
+        
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 产品</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/#features"><span>功能特性</span></a>
+                  
+                
+                  
+                    <a href="/#themes"><span>主题</span></a>
+                  
+                
+                  
+                    <a href="/#download"><span>下载安装</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 教程</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/cobol/home.html"><span>COBOL</span></a>
+                  
+                
+                  
+                    <a href="/fbasic/home.html"><span>FBASIC 与 6502</span></a>
+                  
+                
+                  
+                    <a href="/flink/home.html"><span>Flink 1.9.2</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 在线工具</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <span class="menus_dropdown-heading">实用工具</span>
+                  
+                
+                  
+                    <a href="/keyboard/"><span>键盘测试</span></a>
+                  
+                
+                  
+                    <a href="/games/"><span>小游戏</span></a>
+                  
+                
+                  
+                    <span class="menus_dropdown-heading">算法演示</span>
+                  
+                
+                  
+                    <a href="/bubble-sort/"><span>冒泡排序</span></a>
+                  
+                
+                  
+                    <a href="/eight-queens/"><span>八皇后</span></a>
+                  
+                
+                  
+                    <a href="/linked-list/"><span>链表</span></a>
+                  
+                
+                  
+                    <a href="/quick-sort/"><span>快速排序</span></a>
+                  
+                
+                  
+                    <a href="/selection-sort/"><span>选择排序</span></a>
+                  
+                
+                  
+                    <a href="/stack/"><span>堆栈</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/fbasic/"><span> FBASIC 模拟器</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/lua/"><span> Lua 在线运行</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/archives/"><span> 博客</span></a>
+            </div>
+          
+        
+      </div>
+    </div>
+  </nav>
+
+  <!-- Book 布局容器 -->
+  <div id="book-container" class="book-container">
+
+    <!-- 左侧边栏：教程目录 -->
+    <div id="book-sidebar" class="book-sidebar">
+      <a class="book-back-home" href="/" title="返回首页">返回首页</a>
+
+      <div class="book-brand">
+        <div class="book-brand-header">
+          
+            <a href="/flink/home.html"><h2>Flink 1.9.2 学习教程</h2></a>
+          
+          <a class="book-brand-home" href="/" title="返回首页">返回首页</a>
+        </div>
+      </div>
+
+      <div class="book-menu">
+        <div class="menu-nav">
+          
+            
+              <h3>入门篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/home.html">教程首页</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/basics/">01 认识 Flink</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/setup/">02 环境准备与第一个程序</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/stream-basics/">03 流处理基本概念</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>核心篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/operators/">04 常用转换算子</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/time/">05 时间语义与水位线</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/windows/">06 窗口</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/state/">07 状态管理</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/process-function/">08 ProcessFunction 与侧输出</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>进阶篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/fault-tolerance/">09 容错：检查点与重启策略</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/parallelism/">10 并行度与任务链</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>实战篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/table-api/">11 Table API 与 SQL</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/socket-wordcount/">12 实战：Socket 词频统计部署到集群</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/faq/">13 常见问题与学习路线</a>
+                    
+                  </li>
+                
+              </ul>
+            
+          
+        </div>
+
+        
+        
+          <div class="book-all-tutorials">
+            <h3>📚 全部教程</h3>
+            <ul>
+              
+                <li>
+                  <a href="/cobol/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> COBOL 语言教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/fbasic/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> FBASIC 与 6502 教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/flink/home.html" class="current-tutorial">
+                    <i class="fas fa-book-open"></i>
+                    <span> Flink 1.9.2 学习教程</span>
+                  </a>
+                </li>
+              
+            </ul>
+          </div>
+        
+
+        
+
+        
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="book-main">
+      <div class="book-content">
+        <article id="book-article">
+          
+            <h1 class="book-title">11 Table API 与 SQL</h1>
+          
+          <div id="article-container" class="book-body">
+            <h1 id="11-Table-API-与-SQL"><a href="#11-Table-API-与-SQL" class="headerlink" title="11 Table API 与 SQL"></a>11 Table API 与 SQL</h1><blockquote>
+<p>前面的章节都用 Java 代码一步步描述计算过程。这一章介绍另一种方式：像写 SQL 一样描述”我要什么结果”，让 Flink 去实现计算过程。</p>
+</blockquote>
+<h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>
+<li><a href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E7%94%A8-SQL-%E5%86%99%E6%B5%81%E5%A4%84%E7%90%86">为什么用 SQL 写流处理</a></li>
+<li><a href="#2-%E4%B8%A4%E4%B8%AA%E6%AD%A5%E9%AA%A4%EF%BC%9A%E5%88%9B%E5%BB%BA-Table-%E7%8E%AF%E5%A2%83%EF%BC%8C%E6%89%A7%E8%A1%8C%E6%9F%A5%E8%AF%A2">两个步骤：创建 Table 环境，执行查询</a></li>
+<li><a href="#3-%E5%AE%8C%E6%95%B4%E4%BE%8B%E5%AD%90%EF%BC%9A%E7%94%A8-SQL-%E7%BB%9F%E8%AE%A1%E4%BC%A0%E6%84%9F%E5%99%A8">完整例子：用 SQL 统计传感器</a></li>
+<li><a href="#4-%E6%92%A4%E5%9B%9E%E6%B5%81">撤回流</a></li>
+<li><a href="#5-Table-API-%E7%9A%84%E5%86%99%E6%B3%95">Table API 的写法</a></li>
+<li><a href="#6-%E4%B8%A4%E4%B8%AA%E6%9F%A5%E8%AF%A2%E8%A7%84%E5%88%92%E5%99%A8">两个查询规划器</a></li>
+</ol>
+<hr>
+<h2 id="1-为什么用-SQL-写流处理"><a href="#1-为什么用-SQL-写流处理" class="headerlink" title="1. 为什么用 SQL 写流处理"></a>1. 为什么用 SQL 写流处理</h2><p>用 DataStream API 实现分组求平均，需要写一个 <code>AggregateFunction</code> 类。用 SQL 只需要一句话：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> id, <span class="built_in">COUNT</span>(<span class="operator">*</span>) <span class="keyword">AS</span> cnt, <span class="built_in">AVG</span>(temperature) <span class="keyword">AS</span> avgT <span class="keyword">FROM</span> readings <span class="keyword">GROUP</span> <span class="keyword">BY</span> id</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>DataStream API</th>
+<th>Table API 与 SQL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>描述方式</td>
+<td>用代码描述”怎样计算”</td>
+<td>用表达式或 SQL 描述”要什么结果”</td>
+</tr>
+<tr>
+<td>灵活性</td>
+<td>最高，可以实现任何逻辑</td>
+<td>适合查询、聚合、连接这类操作</td>
+</tr>
+<tr>
+<td>上手难度</td>
+<td>需要 Java 基础</td>
+<td>会 SQL 就能上手</td>
+</tr>
+</tbody></table>
+<p>两种方式可以混用：先用 DataStream API 处理数据，再转成 Table 执行 SQL，最后还可以转回 DataStream。</p>
+<hr>
+<h2 id="2-两个步骤：创建-Table-环境，执行查询"><a href="#2-两个步骤：创建-Table-环境，执行查询" class="headerlink" title="2. 两个步骤：创建 Table 环境，执行查询"></a>2. 两个步骤：创建 Table 环境，执行查询</h2><h3 id="2-1-引入依赖"><a href="#2-1-引入依赖" class="headerlink" title="2.1 引入依赖"></a>2.1 引入依赖</h3><p>Table API 需要额外的依赖：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.apache.flink<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>flink-table-api-java-bridge_2.11<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>$&#123;flink.version&#125;<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.apache.flink<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>flink-table-planner_2.11<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>$&#123;flink.version&#125;<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>依赖</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>flink-table-api-java-bridge_2.11</code></td>
+<td>Table API 与 DataStream API 之间的桥梁，提供 <code>StreamTableEnvironment</code></td>
+</tr>
+<tr>
+<td><code>flink-table-planner_2.11</code></td>
+<td>查询规划器，负责把 SQL 转换成可以执行的计划（规划器的选择见第 6 节）</td>
+</tr>
+</tbody></table>
+<h3 id="2-2-创建-Table-环境"><a href="#2-2-创建-Table-环境" class="headerlink" title="2.2 创建 Table 环境"></a>2.2 创建 Table 环境</h3><p><code>StreamTableEnvironment</code> 是 Table API 的入口，它需要一个 <code>StreamExecutionEnvironment</code>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.table.api.EnvironmentSettings;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.table.api.java.StreamTableEnvironment;</span><br><span class="line"></span><br><span class="line"><span class="type">StreamExecutionEnvironment</span> <span class="variable">env</span> <span class="operator">=</span> StreamExecutionEnvironment.getExecutionEnvironment();</span><br><span class="line">env.setParallelism(<span class="number">1</span>);</span><br><span class="line"></span><br><span class="line"><span class="type">StreamTableEnvironment</span> <span class="variable">tEnv</span> <span class="operator">=</span> StreamTableEnvironment.create(</span><br><span class="line">        env,</span><br><span class="line">        EnvironmentSettings.newInstance()</span><br><span class="line">                .inStreamingMode()</span><br><span class="line">                .build());</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>EnvironmentSettings.newInstance()</code></td>
+<td>创建一组设置。规划器的选择方式见第 6 节</td>
+</tr>
+<tr>
+<td><code>inStreamingMode()</code></td>
+<td>流模式。数据是一条一条到来的，结果不断更新</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>注意</strong>：<code>StreamTableEnvironment</code> 在 <code>org.apache.flink.table.api.java</code> 包中，不要导错包。</p>
+</blockquote>
+<hr>
+<h2 id="3-完整例子：用-SQL-统计传感器"><a href="#3-完整例子：用-SQL-统计传感器" class="headerlink" title="3. 完整例子：用 SQL 统计传感器"></a>3. 完整例子：用 SQL 统计传感器</h2><p>需求：统计每个传感器的读数次数和平均温度。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.api.java.tuple.Tuple2;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.datastream.DataStream;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.table.api.EnvironmentSettings;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.table.api.Table;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.table.api.java.StreamTableEnvironment;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.types.Row;</span><br><span class="line"></span><br><span class="line"><span class="type">StreamExecutionEnvironment</span> <span class="variable">env</span> <span class="operator">=</span> StreamExecutionEnvironment.getExecutionEnvironment();</span><br><span class="line">env.setParallelism(<span class="number">1</span>);</span><br><span class="line"></span><br><span class="line"><span class="type">StreamTableEnvironment</span> <span class="variable">tEnv</span> <span class="operator">=</span> StreamTableEnvironment.create(</span><br><span class="line">        env,</span><br><span class="line">        EnvironmentSettings.newInstance().inStreamingMode().build());</span><br><span class="line"></span><br><span class="line"><span class="comment">// 1. 准备一条数据流：(传感器编号, 温度)</span></span><br><span class="line">DataStream&lt;Tuple2&lt;String, Double&gt;&gt; readings = env.fromElements(</span><br><span class="line">        Tuple2.of(<span class="string">&quot;s1&quot;</span>, <span class="number">20.0</span>),</span><br><span class="line">        Tuple2.of(<span class="string">&quot;s2&quot;</span>, <span class="number">30.0</span>),</span><br><span class="line">        Tuple2.of(<span class="string">&quot;s1&quot;</span>, <span class="number">23.0</span>),</span><br><span class="line">        Tuple2.of(<span class="string">&quot;s1&quot;</span>, <span class="number">27.0</span>));</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 把数据流登记成一张表，并给每一列起名字</span></span><br><span class="line">tEnv.registerDataStream(<span class="string">&quot;readings&quot;</span>, readings, <span class="string">&quot;id, temperature&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 执行 SQL，得到结果表</span></span><br><span class="line"><span class="type">Table</span> <span class="variable">result</span> <span class="operator">=</span> tEnv.sqlQuery(</span><br><span class="line">        <span class="string">&quot;SELECT id, COUNT(*) AS cnt, AVG(temperature) AS avgT &quot;</span></span><br><span class="line">        + <span class="string">&quot;FROM readings GROUP BY id&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 4. 把结果表转回数据流并输出</span></span><br><span class="line">tEnv.toRetractStream(result, Row.class).print(<span class="string">&quot;SQL&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 5. 启动作业</span></span><br><span class="line">env.execute(<span class="string">&quot;sql-demo&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-1-逐项解释"><a href="#3-1-逐项解释" class="headerlink" title="3.1 逐项解释"></a>3.1 逐项解释</h3><p><strong><code>registerDataStream</code></strong></p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">tEnv.registerDataStream(<span class="string">&quot;readings&quot;</span>, readings, <span class="string">&quot;id, temperature&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>把数据流登记成一张名为 <code>readings</code> 的表。<code>&quot;id, temperature&quot;</code> 依次为数据的两个字段起名，之后在 SQL 里用这些名字引用列。</p>
+<p><strong><code>sqlQuery</code></strong></p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">Table</span> <span class="variable">result</span> <span class="operator">=</span> tEnv.sqlQuery(<span class="string">&quot;SELECT ... FROM readings GROUP BY id&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>执行一条 SQL，得到一张结果表。这条 SQL 的意思与普通数据库中的相同：按 <code>id</code> 分组，统计每组的行数和平均温度。</p>
+<p><strong><code>toRetractStream</code></strong></p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">tEnv.toRetractStream(result, Row.class)</span><br></pre></td></tr></table></figure>
+
+<p>把结果表转回数据流。每行结果的类型是 <code>Row</code>，可以按位置取出各列的值。</p>
+<h3 id="3-2-运行结果"><a href="#3-2-运行结果" class="headerlink" title="3.2 运行结果"></a>3.2 运行结果</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">SQL&gt; (true,s1,1,20.0)</span><br><span class="line">SQL&gt; (true,s2,1,30.0)</span><br><span class="line">SQL&gt; (false,s1,1,20.0)</span><br><span class="line">SQL&gt; (true,s1,2,21.5)</span><br><span class="line">SQL&gt; (false,s1,2,21.5)</span><br><span class="line">SQL&gt; (true,s1,3,23.333333333333332)</span><br></pre></td></tr></table></figure>
+
+<p>每行的第一个值是 <code>true</code> 或 <code>false</code>，它的含义见下一节。</p>
+<hr>
+<h2 id="4-撤回流"><a href="#4-撤回流" class="headerlink" title="4. 撤回流"></a>4. 撤回流</h2><p>流数据是一条一条到来的，所以分组聚合的结果会<strong>不断变化</strong>。上面的例子中，<code>s1</code> 的平均温度先是 20.0，然后变成 21.5，最后变成 23.333。</p>
+<p>Flink 用<strong>撤回流（Retract Stream）</strong>来表示这种变化。流中的每条数据带有两个信息：</p>
+<table>
+<thead>
+<tr>
+<th>第一个值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>true</code></td>
+<td>这是一条新的结果，请把它插入结果表</td>
+</tr>
+<tr>
+<td><code>false</code></td>
+<td>这是一条过期的结果，请把它从结果表删除</td>
+</tr>
+</tbody></table>
+<h3 id="4-1-对照输出理解"><a href="#4-1-对照输出理解" class="headerlink" title="4.1 对照输出理解"></a>4.1 对照输出理解</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">(true,s1,1,20.0)       插入：s1 有 1 条读数，平均 20.0</span><br><span class="line">(true,s2,1,30.0)       插入：s2 有 1 条读数，平均 30.0</span><br><span class="line">(false,s1,1,20.0)      撤回：s1 的&quot;1 条读数，平均 20.0&quot;作废了</span><br><span class="line">(true,s1,2,21.5)       插入：s1 现在有 2 条读数，平均 21.5</span><br><span class="line">(false,s1,2,21.5)      撤回：s1 的&quot;2 条读数，平均 21.5&quot;作废了</span><br><span class="line">(true,s1,3,23.333)     插入：s1 现在有 3 条读数，平均 23.333</span><br></pre></td></tr></table></figure>
+
+<p>按照这些指令操作，任意时刻结果表的内容都是正确的：</p>
+<table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>结果表的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 1 行之后</td>
+<td>s1：1 条，20.0</td>
+</tr>
+<tr>
+<td>第 2 行之后</td>
+<td>s1：1 条，20.0；s2：1 条，30.0</td>
+</tr>
+<tr>
+<td>第 4 行之后</td>
+<td>s2：1 条，30.0；s1：2 条，21.5</td>
+</tr>
+<tr>
+<td>第 6 行之后</td>
+<td>s2：1 条，30.0；s1：3 条，23.333</td>
+</tr>
+</tbody></table>
+<h3 id="4-2-为什么不是直接输出最终结果"><a href="#4-2-为什么不是直接输出最终结果" class="headerlink" title="4.2 为什么不是直接输出最终结果"></a>4.2 为什么不是直接输出最终结果</h3><p>因为数据流是无限的，Flink 不知道什么时候是”最后”。它只能在每来一条新数据时，更新一次结果。</p>
+<p>使用撤回流时，下游需要按照 <code>true</code> 和 <code>false</code> 的指令来维护结果。例如把结果写入一个支持按主键更新的数据库，遇到 <code>true</code> 就插入或更新，遇到 <code>false</code> 就删除。</p>
+<h3 id="4-3-取出-Row-中的值"><a href="#4-3-取出-Row-中的值" class="headerlink" title="4.3 取出 Row 中的值"></a>4.3 取出 Row 中的值</h3><p><code>Row</code> 可以按位置取值，位置从 0 开始：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">tEnv.toRetractStream(result, Row.class).map(t -&gt; &#123;</span><br><span class="line">    <span class="type">Boolean</span> <span class="variable">isInsert</span> <span class="operator">=</span> t.f0;</span><br><span class="line">    <span class="type">Row</span> <span class="variable">row</span> <span class="operator">=</span> t.f1;</span><br><span class="line">    <span class="type">String</span> <span class="variable">id</span> <span class="operator">=</span> row.getField(<span class="number">0</span>).toString();</span><br><span class="line">    <span class="type">long</span> <span class="variable">cnt</span> <span class="operator">=</span> ((Number) row.getField(<span class="number">1</span>)).longValue();</span><br><span class="line">    <span class="keyword">return</span> (isInsert ? <span class="string">&quot;插入 &quot;</span> : <span class="string">&quot;撤回 &quot;</span>) + id + <span class="string">&quot; &quot;</span> + cnt;</span><br><span class="line">&#125;);</span><br></pre></td></tr></table></figure>
+
+<p><code>toRetractStream</code> 得到的数据类型是 <code>Tuple2&lt;Boolean, Row&gt;</code>：<code>f0</code> 是插入标记，<code>f1</code> 是结果行。</p>
+<hr>
+<h2 id="5-Table-API-的写法"><a href="#5-Table-API-的写法" class="headerlink" title="5. Table API 的写法"></a>5. Table API 的写法</h2><p>除了 SQL，还可以用 Table API 链式调用的方式来写。它和 SQL 的表达能力相近，好处是有编译器检查字段名。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.table.api.Table;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 从登记好的表得到一个 Table 对象</span></span><br><span class="line"><span class="type">Table</span> <span class="variable">readingsTable</span> <span class="operator">=</span> tEnv.scan(<span class="string">&quot;readings&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="type">Table</span> <span class="variable">result</span> <span class="operator">=</span> readingsTable</span><br><span class="line">        .groupBy(<span class="string">&quot;id&quot;</span>)</span><br><span class="line">        .select(<span class="string">&quot;id, count(1) as cnt, avg(temperature) as avgT&quot;</span>);</span><br><span class="line"></span><br><span class="line">tEnv.toRetractStream(result, Row.class).print(<span class="string">&quot;TableAPI&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>对照着看：</p>
+<table>
+<thead>
+<tr>
+<th>SQL</th>
+<th>Table API</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>FROM readings</code></td>
+<td><code>tEnv.scan(&quot;readings&quot;)</code></td>
+</tr>
+<tr>
+<td><code>GROUP BY id</code></td>
+<td><code>.groupBy(&quot;id&quot;)</code></td>
+</tr>
+<tr>
+<td><code>SELECT id, COUNT(*) ...</code></td>
+<td><code>.select(&quot;id, count(1) ...&quot;)</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>注意</strong>：在 Table API 中表示行数要用 <code>count(1)</code>。写成 <code>count(*)</code> 会报错：</p>
+</blockquote>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ValidationException: Cannot resolve field [*], input field list:[id, temperature].</span><br></pre></td></tr></table></figure>
+
+<p>而 SQL 中的 <code>COUNT(*)</code> 是可以用的。</p>
+<hr>
+<h2 id="6-两个查询规划器"><a href="#6-两个查询规划器" class="headerlink" title="6. 两个查询规划器"></a>6. 两个查询规划器</h2><p><strong>查询规划器（Planner）</strong> 负责把 SQL 或 Table API 的查询转换成可以执行的计划。Flink 1.9.2 中有两种：</p>
+<table>
+<thead>
+<tr>
+<th>规划器</th>
+<th>需要的依赖</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>旧规划器（Old Planner）</td>
+<td><code>flink-table-planner_2.11</code></td>
+</tr>
+<tr>
+<td>Blink 规划器</td>
+<td><code>flink-table-blink_2.11</code></td>
+</tr>
+</tbody></table>
+<p>Blink 规划器是 Flink 1.9 新加入的。本章的例子引入的是 <code>flink-table-planner_2.11</code>，也就是只有旧规划器可用。</p>
+<h3 id="6-1-只引入一种规划器时"><a href="#6-1-只引入一种规划器时" class="headerlink" title="6.1 只引入一种规划器时"></a>6.1 只引入一种规划器时</h3><p>类路径上只有 <code>flink-table-planner_2.11</code> 时，有两种写法可以运行：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 写法 1：不指定规划器</span></span><br><span class="line">EnvironmentSettings.newInstance().inStreamingMode().build();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 写法 2：明确指定旧规划器</span></span><br><span class="line">EnvironmentSettings.newInstance().useOldPlanner().inStreamingMode().build();</span><br></pre></td></tr></table></figure>
+
+<p>本章第 3 节的例子用这两种写法运行，输出的结果相同。</p>
+<h3 id="6-2-指定了类路径上没有的规划器"><a href="#6-2-指定了类路径上没有的规划器" class="headerlink" title="6.2 指定了类路径上没有的规划器"></a>6.2 指定了类路径上没有的规划器</h3><p>如果设置了 <code>useBlinkPlanner()</code>，但是没有引入 <code>flink-table-blink_2.11</code>，运行时会报错：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">TableException: Could not instantiate the executor. Make sure a planner module is on the classpath</span><br></pre></td></tr></table></figure>
+
+<p>遇到这个错误，检查两件事：</p>
+<ol>
+<li>代码里指定的是哪种规划器</li>
+<li><code>pom.xml</code> 中引入的依赖是否与之对应</li>
+</ol>
+<h3 id="6-3-使用-Blink-规划器"><a href="#6-3-使用-Blink-规划器" class="headerlink" title="6.3 使用 Blink 规划器"></a>6.3 使用 Blink 规划器</h3><p>把依赖换成 <code>flink-table-blink_2.11</code>，并在设置中指定：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">&lt;dependency&gt;</span><br><span class="line">    &lt;groupId&gt;org.apache.flink&lt;/groupId&gt;</span><br><span class="line">    &lt;artifactId&gt;flink-table-blink_2<span class="number">.11</span>&lt;/artifactId&gt;</span><br><span class="line">    &lt;version&gt;$&#123;flink.version&#125;&lt;/version&gt;</span><br><span class="line">&lt;/dependency&gt;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">EnvironmentSettings.newInstance()</span><br><span class="line">        .useBlinkPlanner()</span><br><span class="line">        .inStreamingMode()</span><br><span class="line">        .build();</span><br></pre></td></tr></table></figure>
+
+<p>本章第 3 节的例子，在同时引入两种规划器依赖、指定 Blink 规划器的情况下，也能运行，输出的结果相同。</p>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>Table API 和 SQL 用”描述结果”的方式处理数据流，适合查询、聚合、连接</li>
+<li>使用步骤：创建 <code>StreamTableEnvironment</code>，把数据流登记成表，执行查询，把结果转回数据流</li>
+<li>流上的分组聚合结果会不断变化，所以用撤回流表示：<code>true</code> 表示插入，<code>false</code> 表示撤回</li>
+<li>Flink 1.9.2 有两种查询规划器，分别对应 <code>flink-table-planner_2.11</code> 和 <code>flink-table-blink_2.11</code> 两个依赖</li>
+</ul>
+<hr>
+<p><strong>上一章：</strong> <a href="../parallelism/">10 并行度与任务链</a><br><strong>下一章：</strong> <a href="../socket-wordcount/">12 实战：Socket 词频统计部署到集群</a><br><strong>返回：</strong> <a href="../home.html">教程首页</a></p>
+
+          </div>
+        </article>
+        
+<section id="post-comment" class="site-comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">评论与讨论</h2>
+  <p class="comments-note">评论保存在 GitHub Issues，登录 GitHub 后即可参与讨论。</p>
+  
+    <p class="comments-note">评论暂未开放，站点管理员尚未配置 GitHub OAuth。</p>
+  
+  <a class="comments-issues" href="https://github.com/shengnoah/markdown/issues" target="_blank" rel="noopener noreferrer">前往 GitHub Issues</a>
+</section>
+<link rel="stylesheet" href="/css/comments.css?v=mxeg8hxc">
+
+
+      </div>
+
+      
+    </div>
+  </div>
+
+  <!-- 右侧栏：当前页面目录（TOC） -->
+  <div id="book-right" class="book-right">
+    <div class="book-top-links">
+      <h3>目录</h3>
+      
+      
+        <div class="book-article-toc"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#11-Table-API-%E4%B8%8E-SQL"><span class="toc-text">11 Table API 与 SQL</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95"><span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E7%94%A8-SQL-%E5%86%99%E6%B5%81%E5%A4%84%E7%90%86"><span class="toc-text">1. 为什么用 SQL 写流处理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E4%B8%A4%E4%B8%AA%E6%AD%A5%E9%AA%A4%EF%BC%9A%E5%88%9B%E5%BB%BA-Table-%E7%8E%AF%E5%A2%83%EF%BC%8C%E6%89%A7%E8%A1%8C%E6%9F%A5%E8%AF%A2"><span class="toc-text">2. 两个步骤：创建 Table 环境，执行查询</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E5%BC%95%E5%85%A5%E4%BE%9D%E8%B5%96"><span class="toc-text">2.1 引入依赖</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E5%88%9B%E5%BB%BA-Table-%E7%8E%AF%E5%A2%83"><span class="toc-text">2.2 创建 Table 环境</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%AE%8C%E6%95%B4%E4%BE%8B%E5%AD%90%EF%BC%9A%E7%94%A8-SQL-%E7%BB%9F%E8%AE%A1%E4%BC%A0%E6%84%9F%E5%99%A8"><span class="toc-text">3. 完整例子：用 SQL 统计传感器</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E9%80%90%E9%A1%B9%E8%A7%A3%E9%87%8A"><span class="toc-text">3.1 逐项解释</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E8%BF%90%E8%A1%8C%E7%BB%93%E6%9E%9C"><span class="toc-text">3.2 运行结果</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E6%92%A4%E5%9B%9E%E6%B5%81"><span class="toc-text">4. 撤回流</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E5%AF%B9%E7%85%A7%E8%BE%93%E5%87%BA%E7%90%86%E8%A7%A3"><span class="toc-text">4.1 对照输出理解</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E6%98%AF%E7%9B%B4%E6%8E%A5%E8%BE%93%E5%87%BA%E6%9C%80%E7%BB%88%E7%BB%93%E6%9E%9C"><span class="toc-text">4.2 为什么不是直接输出最终结果</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E5%8F%96%E5%87%BA-Row-%E4%B8%AD%E7%9A%84%E5%80%BC"><span class="toc-text">4.3 取出 Row 中的值</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-Table-API-%E7%9A%84%E5%86%99%E6%B3%95"><span class="toc-text">5. Table API 的写法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E4%B8%A4%E4%B8%AA%E6%9F%A5%E8%AF%A2%E8%A7%84%E5%88%92%E5%99%A8"><span class="toc-text">6. 两个查询规划器</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E5%8F%AA%E5%BC%95%E5%85%A5%E4%B8%80%E7%A7%8D%E8%A7%84%E5%88%92%E5%99%A8%E6%97%B6"><span class="toc-text">6.1 只引入一种规划器时</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E6%8C%87%E5%AE%9A%E4%BA%86%E7%B1%BB%E8%B7%AF%E5%BE%84%E4%B8%8A%E6%B2%A1%E6%9C%89%E7%9A%84%E8%A7%84%E5%88%92%E5%99%A8"><span class="toc-text">6.2 指定了类路径上没有的规划器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-%E4%BD%BF%E7%94%A8-Blink-%E8%A7%84%E5%88%92%E5%99%A8"><span class="toc-text">6.3 使用 Blink 规划器</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li></ol></li></ol></div>
+      
+    </div>
+  </div>
+
+  <!-- Book 布局脚本 -->
+  <script src="/js/book-layout.js?v=mxijbmxc"></script>
+</body>
+</html>

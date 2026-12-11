@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="搭建 Flink 1.9.2 开发环境：安装 JDK 8 与 Maven、配置国内镜像、创建 Maven 项目、引入 Flink 依赖，编写并运行第一个词频统计程序。">
+  <meta name="keywords" content="markdown, 编辑器, xianbao, 写作">
+  <meta name="author" content="Xianbao">
+  <title>02 环境准备与第一个程序 — Xianbao</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Book 布局样式 -->
+  <link rel="stylesheet" href="/css/book-layout.css?v=mxijhzbk">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="book-layout">
+
+  
+
+  <!-- 移动端右上角菜单按钮（切换左侧目录侧边栏） -->
+  <button class="book-topnav-toggle" type="button" aria-label="打开菜单">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- 顶部导航 -->
+  <nav id="nav">
+    <span id="blog-info">
+      <a href="/" title="Xianbao">
+        <span class="site-name">Xianbao</span>
+      </a>
+    </span>
+    <div id="menus">
+      <div class="menus_items">
+        <div class="menus_item">
+          <a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a>
+        </div>
+        
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 产品</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/#features"><span>功能特性</span></a>
+                  
+                
+                  
+                    <a href="/#themes"><span>主题</span></a>
+                  
+                
+                  
+                    <a href="/#download"><span>下载安装</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 教程</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/cobol/home.html"><span>COBOL</span></a>
+                  
+                
+                  
+                    <a href="/fbasic/home.html"><span>FBASIC 与 6502</span></a>
+                  
+                
+                  
+                    <a href="/flink/home.html"><span>Flink 1.9.2</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 在线工具</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <span class="menus_dropdown-heading">实用工具</span>
+                  
+                
+                  
+                    <a href="/keyboard/"><span>键盘测试</span></a>
+                  
+                
+                  
+                    <a href="/games/"><span>小游戏</span></a>
+                  
+                
+                  
+                    <span class="menus_dropdown-heading">算法演示</span>
+                  
+                
+                  
+                    <a href="/bubble-sort/"><span>冒泡排序</span></a>
+                  
+                
+                  
+                    <a href="/eight-queens/"><span>八皇后</span></a>
+                  
+                
+                  
+                    <a href="/linked-list/"><span>链表</span></a>
+                  
+                
+                  
+                    <a href="/quick-sort/"><span>快速排序</span></a>
+                  
+                
+                  
+                    <a href="/selection-sort/"><span>选择排序</span></a>
+                  
+                
+                  
+                    <a href="/stack/"><span>堆栈</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/fbasic/"><span> FBASIC 模拟器</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/lua/"><span> Lua 在线运行</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/archives/"><span> 博客</span></a>
+            </div>
+          
+        
+      </div>
+    </div>
+  </nav>
+
+  <!-- Book 布局容器 -->
+  <div id="book-container" class="book-container">
+
+    <!-- 左侧边栏：教程目录 -->
+    <div id="book-sidebar" class="book-sidebar">
+      <a class="book-back-home" href="/" title="返回首页">返回首页</a>
+
+      <div class="book-brand">
+        <div class="book-brand-header">
+          
+            <a href="/flink/home.html"><h2>Flink 1.9.2 学习教程</h2></a>
+          
+          <a class="book-brand-home" href="/" title="返回首页">返回首页</a>
+        </div>
+      </div>
+
+      <div class="book-menu">
+        <div class="menu-nav">
+          
+            
+              <h3>入门篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/home.html">教程首页</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/basics/">01 认识 Flink</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/setup/">02 环境准备与第一个程序</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/stream-basics/">03 流处理基本概念</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>核心篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/operators/">04 常用转换算子</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/time/">05 时间语义与水位线</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/windows/">06 窗口</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/state/">07 状态管理</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/process-function/">08 ProcessFunction 与侧输出</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>进阶篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/fault-tolerance/">09 容错：检查点与重启策略</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/parallelism/">10 并行度与任务链</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>实战篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/table-api/">11 Table API 与 SQL</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/socket-wordcount/">12 实战：Socket 词频统计部署到集群</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/faq/">13 常见问题与学习路线</a>
+                    
+                  </li>
+                
+              </ul>
+            
+          
+        </div>
+
+        
+        
+          <div class="book-all-tutorials">
+            <h3>📚 全部教程</h3>
+            <ul>
+              
+                <li>
+                  <a href="/cobol/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> COBOL 语言教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/fbasic/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> FBASIC 与 6502 教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/flink/home.html" class="current-tutorial">
+                    <i class="fas fa-book-open"></i>
+                    <span> Flink 1.9.2 学习教程</span>
+                  </a>
+                </li>
+              
+            </ul>
+          </div>
+        
+
+        
+
+        
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="book-main">
+      <div class="book-content">
+        <article id="book-article">
+          
+            <h1 class="book-title">02 环境准备与第一个程序</h1>
+          
+          <div id="article-container" class="book-body">
+            <h1 id="02-环境准备与第一个程序"><a href="#02-环境准备与第一个程序" class="headerlink" title="02 环境准备与第一个程序"></a>02 环境准备与第一个程序</h1><blockquote>
+<p>本章目标：把开发环境搭好，并成功运行第一个 Flink 程序。</p>
+</blockquote>
+<h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>
+<li><a href="#1-%E5%AE%89%E8%A3%85-JDK-8">安装 JDK 8</a></li>
+<li><a href="#2-%E5%AE%89%E8%A3%85-Maven">安装 Maven</a></li>
+<li><a href="#3-%E9%85%8D%E7%BD%AE-Maven-%E5%9B%BD%E5%86%85%E9%95%9C%E5%83%8F">配置 Maven 国内镜像</a></li>
+<li><a href="#4-%E5%88%9B%E5%BB%BA-Maven-%E9%A1%B9%E7%9B%AE">创建 Maven 项目</a></li>
+<li><a href="#5-%E5%BC%95%E5%85%A5-Flink-%E4%BE%9D%E8%B5%96">引入 Flink 依赖</a></li>
+<li><a href="#6-%E7%AC%AC%E4%B8%80%E4%B8%AA%E7%A8%8B%E5%BA%8F%EF%BC%9A%E8%AF%8D%E9%A2%91%E7%BB%9F%E8%AE%A1">第一个程序：词频统计</a></li>
+<li><a href="#7-%E9%80%90%E8%A1%8C%E8%AF%BB%E6%87%82%E7%A8%8B%E5%BA%8F">逐行读懂程序</a></li>
+<li><a href="#8-%E7%90%86%E8%A7%A3%E6%83%B0%E6%80%A7%E6%89%A7%E8%A1%8C">理解惰性执行</a></li>
+<li><a href="#9-%E5%B8%B8%E8%A7%81%E9%94%99%E8%AF%AF">常见错误</a></li>
+</ol>
+<hr>
+<h2 id="1-安装-JDK-8"><a href="#1-安装-JDK-8" class="headerlink" title="1. 安装 JDK 8"></a>1. 安装 JDK 8</h2><p>Flink 1.9.2 <strong>必须使用 JDK 8</strong>。JDK 11 及以上版本在编译或运行时会出错。</p>
+<h3 id="1-1-下载安装"><a href="#1-1-下载安装" class="headerlink" title="1.1 下载安装"></a>1.1 下载安装</h3><p>推荐使用免费开源的版本，任选其一：</p>
+<ul>
+<li><strong>Amazon Corretto 8</strong>：<a target="_blank" rel="noopener" href="https://corretto.aws/">https://corretto.aws/</a></li>
+<li><strong>Eclipse Temurin 8</strong>：<a target="_blank" rel="noopener" href="https://adoptium.net/">https://adoptium.net/</a></li>
+</ul>
+<p>安装时一路点”下一步”即可。</p>
+<h3 id="1-2-验证安装"><a href="#1-2-验证安装" class="headerlink" title="1.2 验证安装"></a>1.2 验证安装</h3><p>打开终端（Windows 打开命令提示符），输入：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">java -version</span><br></pre></td></tr></table></figure>
+
+<p>看到类似下面的输出就说明安装成功：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">openjdk version &quot;1.8.0_514&quot;</span><br><span class="line">OpenJDK Runtime Environment Corretto-8 (build 1.8.0_514-b01)</span><br></pre></td></tr></table></figure>
+
+<p>只要版本号以 <code>1.8.0</code> 开头就可以。</p>
+<blockquote>
+<p><strong>注意</strong>：如果显示的版本高于 1.8，比如 <code>17.0.x</code>，说明你电脑上装了多个 JDK。需要在开发工具里把项目的 JDK 设置为 8。</p>
+</blockquote>
+<hr>
+<h2 id="2-安装-Maven"><a href="#2-安装-Maven" class="headerlink" title="2. 安装 Maven"></a>2. 安装 Maven</h2><p>Maven 是 Java 项目的”包管理工具”。它帮你自动下载 Flink 的 jar 包，以及 Flink 依赖的其他包。</p>
+<h3 id="2-1-下载并解压"><a href="#2-1-下载并解压" class="headerlink" title="2.1 下载并解压"></a>2.1 下载并解压</h3><p>从官网下载：<a target="_blank" rel="noopener" href="https://maven.apache.org/download.cgi">https://maven.apache.org/download.cgi</a></p>
+<p>下载 <strong>Binary zip archive</strong>（Windows）或 <strong>Binary tar.gz archive</strong>（macOS &#x2F; Linux），解压到一个没有中文和空格的目录，例如：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Windows:  D:\apache-maven-3.9.9</span><br><span class="line">macOS:    /opt/apache-maven-3.9.9</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-配置环境变量"><a href="#2-2-配置环境变量" class="headerlink" title="2.2 配置环境变量"></a>2.2 配置环境变量</h3><p>把 Maven 的 <code>bin</code> 目录加入环境变量 <code>PATH</code>。</p>
+<p><strong>macOS &#x2F; Linux</strong>，编辑 <code>~/.zshrc</code> 或 <code>~/.bash_profile</code>：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">export</span> MAVEN_HOME=/opt/apache-maven-3.9.9</span><br><span class="line"><span class="built_in">export</span> PATH=<span class="variable">$MAVEN_HOME</span>/bin:<span class="variable">$PATH</span></span><br></pre></td></tr></table></figure>
+
+<p>保存后执行 <code>source ~/.zshrc</code>（或重开终端）。</p>
+<h3 id="2-3-验证安装"><a href="#2-3-验证安装" class="headerlink" title="2.3 验证安装"></a>2.3 验证安装</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mvn -v</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Apache Maven 3.9.9</span><br><span class="line">Java version: 1.8.0_514</span><br></pre></td></tr></table></figure>
+
+<p>注意第二行要显示 1.8。如果显示的不是 8，需要设置环境变量 <code>JAVA_HOME</code> 指向 JDK 8 的安装目录。</p>
+<hr>
+<h2 id="3-配置-Maven-国内镜像"><a href="#3-配置-Maven-国内镜像" class="headerlink" title="3. 配置 Maven 国内镜像"></a>3. 配置 Maven 国内镜像</h2><p>Maven 默认从国外的服务器下载依赖，国内访问往往很慢，甚至超时。配置国内镜像可以提速。</p>
+<p>找到 Maven 的配置文件 <code>settings.xml</code>：</p>
+<ul>
+<li>Windows 一般在 <code>C:\Users\你的用户名\.m2\settings.xml</code></li>
+<li>macOS &#x2F; Linux 在 <code>~/.m2/settings.xml</code></li>
+</ul>
+<p>文件不存在就新建一个，写入：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">settings</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">mirrors</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">mirror</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">id</span>&gt;</span>huaweicloud<span class="tag">&lt;/<span class="name">id</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">mirrorOf</span>&gt;</span>central<span class="tag">&lt;/<span class="name">mirrorOf</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">url</span>&gt;</span>https://mirrors.huaweicloud.com/repository/maven/<span class="tag">&lt;/<span class="name">url</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">mirror</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">mirrors</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">settings</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>说明</strong>：编写本教程时使用了华为云镜像，下载速度约为 6 到 9 MB&#x2F;s。阿里云镜像也可以用。</p>
+</blockquote>
+<hr>
+<h2 id="4-创建-Maven-项目"><a href="#4-创建-Maven-项目" class="headerlink" title="4. 创建 Maven 项目"></a>4. 创建 Maven 项目</h2><h3 id="4-1-用开发工具创建"><a href="#4-1-用开发工具创建" class="headerlink" title="4.1 用开发工具创建"></a>4.1 用开发工具创建</h3><p>以 IntelliJ IDEA 为例：</p>
+<ol>
+<li>选择 <strong>File → New → Project</strong></li>
+<li>左侧选择 <strong>New Project</strong>（旧版本叫 <strong>Maven</strong>）</li>
+<li>填写项目名称，例如 <code>flink-study</code></li>
+<li><strong>Project SDK</strong> 选择 <strong>1.8</strong></li>
+<li>点击 <strong>Create</strong></li>
+</ol>
+<h3 id="4-2-检查目录结构"><a href="#4-2-检查目录结构" class="headerlink" title="4.2 检查目录结构"></a>4.2 检查目录结构</h3><p>创建完成后，项目结构应该是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">flink-study/</span><br><span class="line">├── pom.xml                      ← Maven 配置文件</span><br><span class="line">└── src/</span><br><span class="line">    └── main/</span><br><span class="line">        └── java/                ← Java 代码放这里</span><br></pre></td></tr></table></figure>
+
+<p>如果 <code>src/main/java</code> 目录不存在，手动创建即可。</p>
+<hr>
+<h2 id="5-引入-Flink-依赖"><a href="#5-引入-Flink-依赖" class="headerlink" title="5. 引入 Flink 依赖"></a>5. 引入 Flink 依赖</h2><p>打开 <code>pom.xml</code>，把 <code>&lt;properties&gt;</code> 和 <code>&lt;dependencies&gt;</code> 两部分写进去：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">project</span> <span class="attr">xmlns</span>=<span class="string">&quot;http://maven.apache.org/POM/4.0.0&quot;</span></span></span><br><span class="line"><span class="tag">         <span class="attr">xmlns:xsi</span>=<span class="string">&quot;http://www.w3.org/2001/XMLSchema-instance&quot;</span></span></span><br><span class="line"><span class="tag">         <span class="attr">xsi:schemaLocation</span>=<span class="string">&quot;http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">modelVersion</span>&gt;</span>4.0.0<span class="tag">&lt;/<span class="name">modelVersion</span>&gt;</span></span><br><span class="line"></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>com.example<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>flink-study<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>1.0<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">packaging</span>&gt;</span>jar<span class="tag">&lt;/<span class="name">packaging</span>&gt;</span></span><br><span class="line"></span><br><span class="line">    <span class="tag">&lt;<span class="name">properties</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">flink.version</span>&gt;</span>1.9.2<span class="tag">&lt;/<span class="name">flink.version</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">maven.compiler.source</span>&gt;</span>1.8<span class="tag">&lt;/<span class="name">maven.compiler.source</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">maven.compiler.target</span>&gt;</span>1.8<span class="tag">&lt;/<span class="name">maven.compiler.target</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">project.build.sourceEncoding</span>&gt;</span>UTF-8<span class="tag">&lt;/<span class="name">project.build.sourceEncoding</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">properties</span>&gt;</span></span><br><span class="line"></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependencies</span>&gt;</span></span><br><span class="line">        <span class="comment">&lt;!-- Flink 流处理核心 API --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.apache.flink<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>flink-streaming-java_2.11<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">version</span>&gt;</span>$&#123;flink.version&#125;<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="comment">&lt;!-- Flink 客户端，在 IDE 里运行时需要 --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.apache.flink<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>flink-clients_2.11<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">version</span>&gt;</span>$&#123;flink.version&#125;<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependencies</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">project</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="5-1-逐项解释"><a href="#5-1-逐项解释" class="headerlink" title="5.1 逐项解释"></a>5.1 逐项解释</h3><table>
+<thead>
+<tr>
+<th>标签</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;flink.version&gt;1.9.2&lt;/flink.version&gt;</code></td>
+<td>把版本号集中写在一处，以后升级只改这一行</td>
+</tr>
+<tr>
+<td><code>&lt;maven.compiler.source&gt;1.8&lt;/maven.compiler.source&gt;</code></td>
+<td>用 JDK 8 的语法编译</td>
+</tr>
+<tr>
+<td><code>&lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;</code></td>
+<td>防止中文注释乱码</td>
+</tr>
+<tr>
+<td><code>flink-streaming-java_2.11</code></td>
+<td>Flink 流处理 API。后缀 <code>_2.11</code> 指 Scala 版本，必须与集群的 Scala 版本一致</td>
+</tr>
+</tbody></table>
+<h3 id="5-2-关于-2-11-后缀"><a href="#5-2-关于-2-11-后缀" class="headerlink" title="5.2 关于 _2.11 后缀"></a>5.2 关于 <code>_2.11</code> 后缀</h3><p>Flink 是用 Scala 和 Java 混合开发的，所以依赖名里带着 Scala 版本号。</p>
+<ul>
+<li><code>_2.11</code> 表示 Scala 2.11</li>
+<li><code>_2.12</code> 表示 Scala 2.12</li>
+</ul>
+<p><strong>依赖的 Scala 版本必须和 Flink 集群的 Scala 版本一致。</strong> Flink 1.9.2 官方同时提供两种版本的发行包，本教程使用 <code>flink-1.9.2-bin-scala_2.11</code>，所以依赖也用 <code>_2.11</code>。</p>
+<p>如果你用的是 Java 语言，两种都可以；但如果之后要写 Scala 代码或者引入 Flink 的 Scala API，就必须匹配。</p>
+<h3 id="5-3-刷新依赖"><a href="#5-3-刷新依赖" class="headerlink" title="5.3 刷新依赖"></a>5.3 刷新依赖</h3><p>保存 <code>pom.xml</code> 后，点击 IDEA 右侧 Maven 面板的刷新按钮（或右键项目 → Maven → Reload Project），等待依赖下载完成。</p>
+<p>第一次下载需要几分钟。</p>
+<hr>
+<h2 id="6-第一个程序：词频统计"><a href="#6-第一个程序：词频统计" class="headerlink" title="6. 第一个程序：词频统计"></a>6. 第一个程序：词频统计</h2><h3 id="6-1-要做什么"><a href="#6-1-要做什么" class="headerlink" title="6.1 要做什么"></a>6.1 要做什么</h3><p>统计几行文本中每个单词出现的次数：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">hello flink</span><br><span class="line">hello world</span><br><span class="line">hello streaming</span><br></pre></td></tr></table></figure>
+
+<p>期望结果：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">hello 出现 3 次</span><br><span class="line">flink 出现 1 次</span><br><span class="line">world 出现 1 次</span><br><span class="line">streaming 出现 1 次</span><br></pre></td></tr></table></figure>
+
+<h3 id="6-2-完整代码"><a href="#6-2-完整代码" class="headerlink" title="6.2 完整代码"></a>6.2 完整代码</h3><p>在 <code>src/main/java</code> 下新建包 <code>com.example</code>，再新建类 <code>FirstWordCount.java</code>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.example;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.functions.FlatMapFunction;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.api.java.tuple.Tuple2;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.datastream.DataStream;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.util.Collector;</span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 第一个 Flink 程序：词频统计</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">FirstWordCount</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="comment">// 1. 获取执行环境</span></span><br><span class="line">        <span class="type">StreamExecutionEnvironment</span> <span class="variable">env</span> <span class="operator">=</span> StreamExecutionEnvironment.getExecutionEnvironment();</span><br><span class="line">        env.setParallelism(<span class="number">1</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 2. 读取数据：三行文本</span></span><br><span class="line">        DataStream&lt;String&gt; lines = env.fromElements(<span class="string">&quot;hello flink&quot;</span>, <span class="string">&quot;hello world&quot;</span>, <span class="string">&quot;hello streaming&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 3. 转换：切词 -&gt; (单词, 1) -&gt; 按单词分组 -&gt; 累加</span></span><br><span class="line">        DataStream&lt;Tuple2&lt;String, Integer&gt;&gt; counts = lines</span><br><span class="line">                .flatMap(<span class="keyword">new</span> <span class="title class_">Tokenizer</span>())</span><br><span class="line">                .keyBy(<span class="number">0</span>)</span><br><span class="line">                .sum(<span class="number">1</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 4. 输出</span></span><br><span class="line">        counts.print();</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 5. 启动作业</span></span><br><span class="line">        env.execute(<span class="string">&quot;first-wordcount&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 把一行文本切成一个个 (单词, 1)</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Tokenizer</span> <span class="keyword">implements</span> <span class="title class_">FlatMapFunction</span>&lt;String, Tuple2&lt;String, Integer&gt;&gt; &#123;</span><br><span class="line">        <span class="meta">@Override</span></span><br><span class="line">        <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">flatMap</span><span class="params">(String line, Collector&lt;Tuple2&lt;String, Integer&gt;&gt; out)</span> &#123;</span><br><span class="line">            <span class="keyword">for</span> (String word : line.split(<span class="string">&quot; &quot;</span>)) &#123;</span><br><span class="line">                out.collect(Tuple2.of(word, <span class="number">1</span>));</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="6-3-运行"><a href="#6-3-运行" class="headerlink" title="6.3 运行"></a>6.3 运行</h3><p>在 IDEA 中点击 <code>main</code> 方法左侧的绿色箭头，选择 <strong>Run</strong>。控制台输出：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">(flink,1)</span><br><span class="line">(hello,1)</span><br><span class="line">(hello,2)</span><br><span class="line">(hello,3)</span><br><span class="line">(streaming,1)</span><br><span class="line">(world,1)</span><br></pre></td></tr></table></figure>
+
+<p><code>hello</code> 出现三次，计数从 1 涨到 3。这就是流处理：<strong>每来一条数据，就更新一次结果</strong>，而不是等全部数据到齐才算。</p>
+<h3 id="6-4-控制台里的其他信息"><a href="#6-4-控制台里的其他信息" class="headerlink" title="6.4 控制台里的其他信息"></a>6.4 控制台里的其他信息</h3><p>运行时还会看到一些日志，例如：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">SLF4J: Failed to load class &quot;org.slf4j.impl.StaticLoggerBinder&quot;.</span><br><span class="line">SLF4J: Defaulting to no-operation (NOP) logger implementation.</span><br></pre></td></tr></table></figure>
+
+<p>这是正常的，不影响程序运行。它只是说”没有配置日志实现，所以不输出日志”。如果想去掉，可以在 <code>pom.xml</code> 中加入：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.slf4j<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>slf4j-simple<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>1.7.25<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>提示</strong>：不加的话控制台更清爽，本教程后面的输出示例都省略了这些日志。</p>
+</blockquote>
+<hr>
+<h2 id="7-逐行读懂程序"><a href="#7-逐行读懂程序" class="headerlink" title="7. 逐行读懂程序"></a>7. 逐行读懂程序</h2><p>回到代码，把关键的三行单独拿出来看。</p>
+<h3 id="7-1-获取执行环境"><a href="#7-1-获取执行环境" class="headerlink" title="7.1 获取执行环境"></a>7.1 获取执行环境</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">StreamExecutionEnvironment</span> <span class="variable">env</span> <span class="operator">=</span> StreamExecutionEnvironment.getExecutionEnvironment();</span><br></pre></td></tr></table></figure>
+
+<p>执行环境是整个程序的入口，作用有三个：</p>
+<ul>
+<li><strong>创建数据流</strong>：<code>env.fromElements(...)</code>、<code>env.socketTextStream(...)</code></li>
+<li><strong>设置参数</strong>：并行度、检查点等</li>
+<li><strong>提交作业</strong>：<code>env.execute(...)</code></li>
+</ul>
+<p><code>getExecutionEnvironment()</code> 会根据运行的位置自动选择环境：</p>
+<table>
+<thead>
+<tr>
+<th>运行位置</th>
+<th>得到的环境</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>在 IDEA 里直接运行</td>
+<td>本地环境，Flink 在你的电脑上启动一个小集群</td>
+</tr>
+<tr>
+<td>用 <code>flink run</code> 提交到集群</td>
+<td>集群环境</td>
+</tr>
+</tbody></table>
+<p>所以同一份代码，本地和集群都能运行。</p>
+<h3 id="7-2-设置并行度"><a href="#7-2-设置并行度" class="headerlink" title="7.2 设置并行度"></a>7.2 设置并行度</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">env.setParallelism(<span class="number">1</span>);</span><br></pre></td></tr></table></figure>
+
+<p>并行度可以理解为”同时干活的工人数”。设为 1 表示只用一个线程处理，输出顺序稳定，方便学习。第 10 章会详细讲。</p>
+<h3 id="7-3-三个算子"><a href="#7-3-三个算子" class="headerlink" title="7.3 三个算子"></a>7.3 三个算子</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">lines.flatMap(<span class="keyword">new</span> <span class="title class_">Tokenizer</span>())   <span class="comment">// 第一步</span></span><br><span class="line">      .keyBy(<span class="number">0</span>)                  <span class="comment">// 第二步</span></span><br><span class="line">      .sum(<span class="number">1</span>);                   <span class="comment">// 第三步</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>第一步 <code>flatMap</code>：切词</strong></p>
+<p>一行文本进来，变成多个 <code>(单词, 1)</code> 出去：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">&quot;hello flink&quot;  →  (hello, 1), (flink, 1)</span><br><span class="line">&quot;hello world&quot;  →  (hello, 1), (world, 1)</span><br></pre></td></tr></table></figure>
+
+<p><strong>第二步 <code>keyBy</code>：分组</strong></p>
+<p>相同单词的数据被送到一起。可以想象成把单词分到不同的盒子里：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">盒子 &quot;hello&quot;：       (hello, 1) (hello, 1) (hello, 1)</span><br><span class="line">盒子 &quot;flink&quot;：       (flink, 1)</span><br><span class="line">盒子 &quot;world&quot;：       (world, 1)</span><br><span class="line">盒子 &quot;streaming&quot;：   (streaming, 1)</span><br></pre></td></tr></table></figure>
+
+<p><strong>第三步 <code>sum</code>：累加</strong></p>
+<p>每个盒子内部，把第 1 个位置的数字累加起来。<code>Tuple2</code> 的位置从 0 开始数：位置 0 是单词，位置 1 是次数。</p>
+<p>“hello” 盒子里依次收到三条数据，每收到一条就输出一次当前的累加结果：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">收到第 1 条 (hello, 1)   → 输出 (hello, 1)</span><br><span class="line">收到第 2 条 (hello, 1)   → 输出 (hello, 2)</span><br><span class="line">收到第 3 条 (hello, 1)   → 输出 (hello, 3)</span><br></pre></td></tr></table></figure>
+
+<p>这就是为什么输出里 <code>hello</code> 会出现三行。<strong>流处理每次更新都会输出一个最新结果</strong>，而不是只输出最后的总数。</p>
+<h3 id="7-4-Tuple2-是什么"><a href="#7-4-Tuple2-是什么" class="headerlink" title="7.4 Tuple2 是什么"></a>7.4 Tuple2 是什么</h3><p><code>Tuple2&lt;A, B&gt;</code> 是 Flink 提供的”二元组”，可以装两个值。访问方式很特别：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Tuple2&lt;String, Integer&gt; t = Tuple2.of(<span class="string">&quot;hello&quot;</span>, <span class="number">1</span>);</span><br><span class="line"><span class="type">String</span> <span class="variable">first</span> <span class="operator">=</span> t.f0;    <span class="comment">// 第一个值，&quot;hello&quot;</span></span><br><span class="line"><span class="type">Integer</span> <span class="variable">second</span> <span class="operator">=</span> t.f1;  <span class="comment">// 第二个值，1</span></span><br></pre></td></tr></table></figure>
+
+<p><code>f0</code>、<code>f1</code> 里的 f 表示 field（字段），从 0 开始编号。Flink 还提供了 <code>Tuple3</code> 到 <code>Tuple25</code>。</p>
+<hr>
+<h2 id="8-理解惰性执行"><a href="#8-理解惰性执行" class="headerlink" title="8. 理解惰性执行"></a>8. 理解惰性执行</h2><p>把第 4 步的 <code>counts.print()</code> 删掉，再运行程序，会发现什么都没有输出。程序结束了，却没有任何结果。</p>
+<p>原因是 Flink 是<strong>惰性执行</strong>的：</p>
+<ol>
+<li>你写 <code>flatMap</code>、<code>keyBy</code>、<code>sum</code> 时，Flink 并没有真的开始计算，只是在<strong>记录你想做什么</strong></li>
+<li>直到调用 <code>env.execute()</code>，Flink 才真正开始干活</li>
+</ol>
+<p>这就像在餐厅点菜：</p>
+<ul>
+<li>写 <code>flatMap</code>、<code>keyBy</code>、<code>sum</code>，相当于在菜单上<strong>勾选菜品</strong></li>
+<li>调用 <code>env.execute()</code>，相当于<strong>对服务员说”可以上菜了”</strong></li>
+</ul>
+<p>只勾菜不下单，厨房不会做菜。</p>
+<h3 id="一个练习"><a href="#一个练习" class="headerlink" title="一个练习"></a>一个练习</h3><p>把 <code>env.execute()</code> 这一行注释掉再运行，观察控制台：程序立刻结束，没有任何输出。</p>
+<hr>
+<h2 id="9-常见错误"><a href="#9-常见错误" class="headerlink" title="9. 常见错误"></a>9. 常见错误</h2><h3 id="9-1-找不到符号-org-apache-flink"><a href="#9-1-找不到符号-org-apache-flink" class="headerlink" title="9.1 找不到符号 org.apache.flink..."></a>9.1 找不到符号 <code>org.apache.flink...</code></h3><p><strong>原因</strong>：依赖没有下载成功，或者 <code>pom.xml</code> 保存后没有刷新 Maven。</p>
+<p><strong>解决办法</strong>：检查 <code>settings.xml</code> 中的镜像地址，然后在 IDEA 中重新加载 Maven 项目。</p>
+<h3 id="9-2-程序一闪就结束，没有输出"><a href="#9-2-程序一闪就结束，没有输出" class="headerlink" title="9.2 程序一闪就结束，没有输出"></a>9.2 程序一闪就结束，没有输出</h3><p><strong>原因</strong>：忘了写 <code>env.execute()</code>，或者忘了写输出（如 <code>print()</code>）。</p>
+<p><strong>解决办法</strong>：确认程序末尾有 <code>env.execute(&quot;作业名&quot;)</code>，并且流上连接了 <code>print()</code> 这样的输出算子。</p>
+<h3 id="9-3-Exception-in-thread-main-java-lang-UnsupportedClassVersionError"><a href="#9-3-Exception-in-thread-main-java-lang-UnsupportedClassVersionError" class="headerlink" title="9.3 Exception in thread &quot;main&quot; java.lang.UnsupportedClassVersionError"></a>9.3 <code>Exception in thread &quot;main&quot; java.lang.UnsupportedClassVersionError</code></h3><p><strong>原因</strong>：使用了高于 JDK 8 的版本编译或运行。</p>
+<p><strong>解决办法</strong>：在 IDEA 中打开 <strong>File → Project Structure → Project</strong>，把 SDK 和 Language Level 都设为 8。</p>
+<hr>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>Flink 1.9.2 必须使用 JDK 8</li>
+<li>依赖名里的 <code>_2.11</code> 是 Scala 版本，要与集群保持一致</li>
+<li>一个 Flink 程序的固定结构：<strong>获取环境 → 读取数据 → 转换 → 输出 → 执行</strong></li>
+<li>Flink 是惰性执行：调用 <code>env.execute()</code> 之后才真正开始计算</li>
+</ul>
+<hr>
+<p><strong>上一章：</strong> <a href="../basics/">01 认识 Flink</a><br><strong>下一章：</strong> <a href="../stream-basics/">03 流处理基本概念</a><br><strong>返回：</strong> <a href="../home.html">教程首页</a></p>
+
+          </div>
+        </article>
+        
+<section id="post-comment" class="site-comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">评论与讨论</h2>
+  <p class="comments-note">评论保存在 GitHub Issues，登录 GitHub 后即可参与讨论。</p>
+  
+    <p class="comments-note">评论暂未开放，站点管理员尚未配置 GitHub OAuth。</p>
+  
+  <a class="comments-issues" href="https://github.com/shengnoah/markdown/issues" target="_blank" rel="noopener noreferrer">前往 GitHub Issues</a>
+</section>
+<link rel="stylesheet" href="/css/comments.css?v=mxeg8hxc">
+
+
+      </div>
+
+      
+    </div>
+  </div>
+
+  <!-- 右侧栏：当前页面目录（TOC） -->
+  <div id="book-right" class="book-right">
+    <div class="book-top-links">
+      <h3>目录</h3>
+      
+      
+        <div class="book-article-toc"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#02-%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87%E4%B8%8E%E7%AC%AC%E4%B8%80%E4%B8%AA%E7%A8%8B%E5%BA%8F"><span class="toc-text">02 环境准备与第一个程序</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95"><span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%AE%89%E8%A3%85-JDK-8"><span class="toc-text">1. 安装 JDK 8</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E4%B8%8B%E8%BD%BD%E5%AE%89%E8%A3%85"><span class="toc-text">1.1 下载安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E9%AA%8C%E8%AF%81%E5%AE%89%E8%A3%85"><span class="toc-text">1.2 验证安装</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%AE%89%E8%A3%85-Maven"><span class="toc-text">2. 安装 Maven</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E4%B8%8B%E8%BD%BD%E5%B9%B6%E8%A7%A3%E5%8E%8B"><span class="toc-text">2.1 下载并解压</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E9%85%8D%E7%BD%AE%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F"><span class="toc-text">2.2 配置环境变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E9%AA%8C%E8%AF%81%E5%AE%89%E8%A3%85"><span class="toc-text">2.3 验证安装</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E9%85%8D%E7%BD%AE-Maven-%E5%9B%BD%E5%86%85%E9%95%9C%E5%83%8F"><span class="toc-text">3. 配置 Maven 国内镜像</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%88%9B%E5%BB%BA-Maven-%E9%A1%B9%E7%9B%AE"><span class="toc-text">4. 创建 Maven 项目</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E7%94%A8%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7%E5%88%9B%E5%BB%BA"><span class="toc-text">4.1 用开发工具创建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E6%A3%80%E6%9F%A5%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84"><span class="toc-text">4.2 检查目录结构</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%BC%95%E5%85%A5-Flink-%E4%BE%9D%E8%B5%96"><span class="toc-text">5. 引入 Flink 依赖</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E9%80%90%E9%A1%B9%E8%A7%A3%E9%87%8A"><span class="toc-text">5.1 逐项解释</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E5%85%B3%E4%BA%8E-2-11-%E5%90%8E%E7%BC%80"><span class="toc-text">5.2 关于 _2.11 后缀</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E5%88%B7%E6%96%B0%E4%BE%9D%E8%B5%96"><span class="toc-text">5.3 刷新依赖</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E7%AC%AC%E4%B8%80%E4%B8%AA%E7%A8%8B%E5%BA%8F%EF%BC%9A%E8%AF%8D%E9%A2%91%E7%BB%9F%E8%AE%A1"><span class="toc-text">6. 第一个程序：词频统计</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E8%A6%81%E5%81%9A%E4%BB%80%E4%B9%88"><span class="toc-text">6.1 要做什么</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E5%AE%8C%E6%95%B4%E4%BB%A3%E7%A0%81"><span class="toc-text">6.2 完整代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-%E8%BF%90%E8%A1%8C"><span class="toc-text">6.3 运行</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-4-%E6%8E%A7%E5%88%B6%E5%8F%B0%E9%87%8C%E7%9A%84%E5%85%B6%E4%BB%96%E4%BF%A1%E6%81%AF"><span class="toc-text">6.4 控制台里的其他信息</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E9%80%90%E8%A1%8C%E8%AF%BB%E6%87%82%E7%A8%8B%E5%BA%8F"><span class="toc-text">7. 逐行读懂程序</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E8%8E%B7%E5%8F%96%E6%89%A7%E8%A1%8C%E7%8E%AF%E5%A2%83"><span class="toc-text">7.1 获取执行环境</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E8%AE%BE%E7%BD%AE%E5%B9%B6%E8%A1%8C%E5%BA%A6"><span class="toc-text">7.2 设置并行度</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-3-%E4%B8%89%E4%B8%AA%E7%AE%97%E5%AD%90"><span class="toc-text">7.3 三个算子</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-Tuple2-%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-text">7.4 Tuple2 是什么</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E7%90%86%E8%A7%A3%E6%83%B0%E6%80%A7%E6%89%A7%E8%A1%8C"><span class="toc-text">8. 理解惰性执行</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E7%BB%83%E4%B9%A0"><span class="toc-text">一个练习</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E5%B8%B8%E8%A7%81%E9%94%99%E8%AF%AF"><span class="toc-text">9. 常见错误</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-%E6%89%BE%E4%B8%8D%E5%88%B0%E7%AC%A6%E5%8F%B7-org-apache-flink"><span class="toc-text">9.1 找不到符号 org.apache.flink...</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-%E7%A8%8B%E5%BA%8F%E4%B8%80%E9%97%AA%E5%B0%B1%E7%BB%93%E6%9D%9F%EF%BC%8C%E6%B2%A1%E6%9C%89%E8%BE%93%E5%87%BA"><span class="toc-text">9.2 程序一闪就结束，没有输出</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-3-Exception-in-thread-main-java-lang-UnsupportedClassVersionError"><span class="toc-text">9.3 Exception in thread &quot;main&quot; java.lang.UnsupportedClassVersionError</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li></ol></li></ol></div>
+      
+    </div>
+  </div>
+
+  <!-- Book 布局脚本 -->
+  <script src="/js/book-layout.js?v=mxijbmxc"></script>
+</body>
+</html>

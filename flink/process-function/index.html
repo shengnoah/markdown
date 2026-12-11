@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="学习 Flink 中最灵活的算子 ProcessFunction 和 KeyedProcessFunction：一次处理一条数据、注册定时器、使用侧输出流把一条流拆成多条，配合传感器温度监控的完整实例。">
+  <meta name="keywords" content="markdown, 编辑器, xianbao, 写作">
+  <meta name="author" content="Xianbao">
+  <title>08 ProcessFunction 与侧输出 — Xianbao</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Book 布局样式 -->
+  <link rel="stylesheet" href="/css/book-layout.css?v=mxijhzbk">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="book-layout">
+
+  
+
+  <!-- 移动端右上角菜单按钮（切换左侧目录侧边栏） -->
+  <button class="book-topnav-toggle" type="button" aria-label="打开菜单">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- 顶部导航 -->
+  <nav id="nav">
+    <span id="blog-info">
+      <a href="/" title="Xianbao">
+        <span class="site-name">Xianbao</span>
+      </a>
+    </span>
+    <div id="menus">
+      <div class="menus_items">
+        <div class="menus_item">
+          <a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a>
+        </div>
+        
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 产品</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/#features"><span>功能特性</span></a>
+                  
+                
+                  
+                    <a href="/#themes"><span>主题</span></a>
+                  
+                
+                  
+                    <a href="/#download"><span>下载安装</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 教程</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/cobol/home.html"><span>COBOL</span></a>
+                  
+                
+                  
+                    <a href="/fbasic/home.html"><span>FBASIC 与 6502</span></a>
+                  
+                
+                  
+                    <a href="/flink/home.html"><span>Flink 1.9.2</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 在线工具</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <span class="menus_dropdown-heading">实用工具</span>
+                  
+                
+                  
+                    <a href="/keyboard/"><span>键盘测试</span></a>
+                  
+                
+                  
+                    <a href="/games/"><span>小游戏</span></a>
+                  
+                
+                  
+                    <span class="menus_dropdown-heading">算法演示</span>
+                  
+                
+                  
+                    <a href="/bubble-sort/"><span>冒泡排序</span></a>
+                  
+                
+                  
+                    <a href="/eight-queens/"><span>八皇后</span></a>
+                  
+                
+                  
+                    <a href="/linked-list/"><span>链表</span></a>
+                  
+                
+                  
+                    <a href="/quick-sort/"><span>快速排序</span></a>
+                  
+                
+                  
+                    <a href="/selection-sort/"><span>选择排序</span></a>
+                  
+                
+                  
+                    <a href="/stack/"><span>堆栈</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/fbasic/"><span> FBASIC 模拟器</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/lua/"><span> Lua 在线运行</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/archives/"><span> 博客</span></a>
+            </div>
+          
+        
+      </div>
+    </div>
+  </nav>
+
+  <!-- Book 布局容器 -->
+  <div id="book-container" class="book-container">
+
+    <!-- 左侧边栏：教程目录 -->
+    <div id="book-sidebar" class="book-sidebar">
+      <a class="book-back-home" href="/" title="返回首页">返回首页</a>
+
+      <div class="book-brand">
+        <div class="book-brand-header">
+          
+            <a href="/flink/home.html"><h2>Flink 1.9.2 学习教程</h2></a>
+          
+          <a class="book-brand-home" href="/" title="返回首页">返回首页</a>
+        </div>
+      </div>
+
+      <div class="book-menu">
+        <div class="menu-nav">
+          
+            
+              <h3>入门篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/home.html">教程首页</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/basics/">01 认识 Flink</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/setup/">02 环境准备与第一个程序</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/stream-basics/">03 流处理基本概念</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>核心篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/operators/">04 常用转换算子</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/time/">05 时间语义与水位线</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/windows/">06 窗口</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/state/">07 状态管理</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/process-function/">08 ProcessFunction 与侧输出</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>进阶篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/fault-tolerance/">09 容错：检查点与重启策略</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/parallelism/">10 并行度与任务链</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>实战篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/table-api/">11 Table API 与 SQL</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/socket-wordcount/">12 实战：Socket 词频统计部署到集群</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/faq/">13 常见问题与学习路线</a>
+                    
+                  </li>
+                
+              </ul>
+            
+          
+        </div>
+
+        
+        
+          <div class="book-all-tutorials">
+            <h3>📚 全部教程</h3>
+            <ul>
+              
+                <li>
+                  <a href="/cobol/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> COBOL 语言教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/fbasic/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> FBASIC 与 6502 教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/flink/home.html" class="current-tutorial">
+                    <i class="fas fa-book-open"></i>
+                    <span> Flink 1.9.2 学习教程</span>
+                  </a>
+                </li>
+              
+            </ul>
+          </div>
+        
+
+        
+
+        
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="book-main">
+      <div class="book-content">
+        <article id="book-article">
+          
+            <h1 class="book-title">08 ProcessFunction 与侧输出</h1>
+          
+          <div id="article-container" class="book-body">
+            <h1 id="08-ProcessFunction-与侧输出"><a href="#08-ProcessFunction-与侧输出" class="headerlink" title="08 ProcessFunction 与侧输出"></a>08 ProcessFunction 与侧输出</h1><blockquote>
+<p>前面学的算子，能做的事情都是固定的。<code>ProcessFunction</code> 是 Flink 中<strong>最灵活</strong>的算子：它可以访问时间、注册定时器、把数据发到多条流。</p>
+</blockquote>
+<h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>
+<li><a href="#1-ProcessFunction-%E6%98%AF%E4%BB%80%E4%B9%88">ProcessFunction 是什么</a></li>
+<li><a href="#2-%E7%AC%AC%E4%B8%80%E4%B8%AA%E4%BE%8B%E5%AD%90%EF%BC%9A%E7%9B%91%E6%8E%A7%E4%BC%A0%E6%84%9F%E5%99%A8">第一个例子：监控传感器</a></li>
+<li><a href="#3-%E5%AE%9A%E6%97%B6%E5%99%A8">定时器</a></li>
+<li><a href="#4-%E5%A4%84%E7%90%86%E6%97%B6%E9%97%B4%E5%AE%9A%E6%97%B6%E5%99%A8%E4%B8%8E%E4%BA%8B%E4%BB%B6%E6%97%B6%E9%97%B4%E5%AE%9A%E6%97%B6%E5%99%A8">处理时间定时器与事件时间定时器</a></li>
+<li><a href="#5-%E4%BE%A7%E8%BE%93%E5%87%BA%E6%B5%81">侧输出流</a></li>
+<li><a href="#6-KeyedProcessFunction-%E4%B8%8E-ProcessFunction-%E7%9A%84%E5%8C%BA%E5%88%AB">KeyedProcessFunction 与 ProcessFunction 的区别</a></li>
+</ol>
+<hr>
+<h2 id="1-ProcessFunction-是什么"><a href="#1-ProcessFunction-是什么" class="headerlink" title="1. ProcessFunction 是什么"></a>1. ProcessFunction 是什么</h2><p><code>map</code>、<code>flatMap</code> 这些算子有一个限制：<strong>收到一条数据，必须马上决定输出什么。</strong></p>
+<p>但有些逻辑需要”等一等”：</p>
+<ul>
+<li>一个用户 5 秒内连续点击 5 次，才判定为异常（需要<strong>记住次数</strong>）</li>
+<li>一个设备 10 秒没有上报数据，发出离线告警（需要<strong>定时器</strong>）</li>
+<li>把温度过高、过低、正常的数据分别发往不同的地方（需要<strong>多条输出</strong>）</li>
+</ul>
+<p>这些用 <code>map</code> 很难做到。<code>ProcessFunction</code> 提供了三个新能力：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>怎么实现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>访问状态</td>
+<td>通过运行时上下文获取键控状态</td>
+</tr>
+<tr>
+<td>定时器</td>
+<td>在将来的某个时刻执行一段代码</td>
+</tr>
+<tr>
+<td>多条输出</td>
+<td>主输出加上任意多条侧输出</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="2-第一个例子：监控传感器"><a href="#2-第一个例子：监控传感器" class="headerlink" title="2. 第一个例子：监控传感器"></a>2. 第一个例子：监控传感器</h2><p>需求：</p>
+<ul>
+<li>每收到一条读数，输出当前温度；如果有上一次的记录，一并输出</li>
+<li>温度低于 10 度属于异常数据，单独发往侧输出流</li>
+<li>收到数据 5 秒后，检查这个传感器</li>
+</ul>
+<h3 id="2-1-完整代码"><a href="#2-1-完整代码" class="headerlink" title="2.1 完整代码"></a>2.1 完整代码</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.state.ValueState;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.state.ValueStateDescriptor;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.configuration.Configuration;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.datastream.DataStream;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.datastream.SingleOutputStreamOperator;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.functions.KeyedProcessFunction;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.util.Collector;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.util.OutputTag;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">SensorMonitorJob</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 侧输出的标签。必须是 static final，作业重启后才能保持一致</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> OutputTag&lt;String&gt; LOW_TEMP = <span class="keyword">new</span> <span class="title class_">OutputTag</span>&lt;String&gt;(<span class="string">&quot;lowTemp&quot;</span>) &#123;</span><br><span class="line">    &#125;;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="type">StreamExecutionEnvironment</span> <span class="variable">env</span> <span class="operator">=</span> StreamExecutionEnvironment.getExecutionEnvironment();</span><br><span class="line">        env.setParallelism(<span class="number">1</span>);</span><br><span class="line"></span><br><span class="line">        DataStream&lt;SensorReading&gt; events = env.fromElements(</span><br><span class="line">                <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">1000L</span>, <span class="number">20.0</span>),</span><br><span class="line">                <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">2000L</span>, <span class="number">5.0</span>),</span><br><span class="line">                <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">3000L</span>, <span class="number">25.0</span>),</span><br><span class="line">                <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s2&quot;</span>, <span class="number">4000L</span>, <span class="number">31.0</span>));</span><br><span class="line"></span><br><span class="line">        SingleOutputStreamOperator&lt;String&gt; main = events</span><br><span class="line">                .keyBy(r -&gt; r.id)</span><br><span class="line">                .process(<span class="keyword">new</span> <span class="title class_">Monitor</span>())</span><br><span class="line">                .name(<span class="string">&quot;monitor&quot;</span>);</span><br><span class="line"></span><br><span class="line">        main.print(<span class="string">&quot;主流&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 用同一个标签取出侧输出流</span></span><br><span class="line">        DataStream&lt;String&gt; side = main.getSideOutput(LOW_TEMP);</span><br><span class="line">        side.print(<span class="string">&quot;侧输出&quot;</span>);</span><br><span class="line"></span><br><span class="line">        env.execute(<span class="string">&quot;sensor-monitor&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>Monitor</code> 的定义：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">Monitor</span> <span class="keyword">extends</span> <span class="title class_">KeyedProcessFunction</span>&lt;String, SensorReading, String&gt; &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">transient</span> ValueState&lt;Double&gt; lastTemp;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">open</span><span class="params">(Configuration parameters)</span> &#123;</span><br><span class="line">        lastTemp = getRuntimeContext().getState(</span><br><span class="line">                <span class="keyword">new</span> <span class="title class_">ValueStateDescriptor</span>&lt;Double&gt;(<span class="string">&quot;lastTemp&quot;</span>, Double.class));</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">processElement</span><span class="params">(SensorReading r, Context ctx, Collector&lt;String&gt; out)</span></span><br><span class="line">            <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="comment">// 1. 输出当前温度和上一次的温度</span></span><br><span class="line">        <span class="type">Double</span> <span class="variable">last</span> <span class="operator">=</span> lastTemp.value();</span><br><span class="line">        <span class="type">String</span> <span class="variable">msg</span> <span class="operator">=</span> r.id + <span class="string">&quot; 当前温度 &quot;</span> + r.temperature;</span><br><span class="line">        <span class="keyword">if</span> (last != <span class="literal">null</span>) &#123;</span><br><span class="line">            msg += <span class="string">&quot;，上一次 &quot;</span> + last;</span><br><span class="line">        &#125;</span><br><span class="line">        out.collect(msg);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 2. 温度过低的数据发到侧输出流</span></span><br><span class="line">        <span class="keyword">if</span> (r.temperature &lt; <span class="number">10.0</span>) &#123;</span><br><span class="line">            ctx.output(LOW_TEMP, r.id + <span class="string">&quot; 温度过低：&quot;</span> + r.temperature);</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 3. 注册一个 5 秒后触发的处理时间定时器</span></span><br><span class="line">        <span class="type">long</span> <span class="variable">fireAt</span> <span class="operator">=</span> ctx.timerService().currentProcessingTime() + <span class="number">5000L</span>;</span><br><span class="line">        ctx.timerService().registerProcessingTimeTimer(fireAt);</span><br><span class="line"></span><br><span class="line">        lastTemp.update(r.temperature);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onTimer</span><span class="params">(<span class="type">long</span> timestamp, OnTimerContext ctx, Collector&lt;String&gt; out)</span> &#123;</span><br><span class="line">        out.collect(ctx.getCurrentKey() + <span class="string">&quot; 的定时器触发了，触发时间=&quot;</span> + timestamp);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-运行结果"><a href="#2-2-运行结果" class="headerlink" title="2.2 运行结果"></a>2.2 运行结果</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">主流&gt; s1 当前温度 20.0</span><br><span class="line">主流&gt; s1 当前温度 5.0，上一次 20.0</span><br><span class="line">侧输出&gt; s1 温度过低：5.0</span><br><span class="line">主流&gt; s1 当前温度 25.0，上一次 5.0</span><br><span class="line">主流&gt; s2 当前温度 31.0</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>主流输出了全部 4 条数据</li>
+<li>5.0 度那条数据被额外发到了侧输出流</li>
+</ul>
+<blockquote>
+<p><strong>说明</strong>：这个结果里没有定时器的输出。因为 <code>fromElements</code> 的数据一瞬间就处理完了，作业在 5 秒之前就结束了，定时器来不及触发。<strong>处理时间定时器要触发，作业必须在到点时还在运行</strong>，所以需要用 socket 这种持续的数据源。定时器的演示见第 3 节。</p>
+</blockquote>
+<h3 id="2-3-三个泛型参数"><a href="#2-3-三个泛型参数" class="headerlink" title="2.3 三个泛型参数"></a>2.3 三个泛型参数</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">KeyedProcessFunction&lt;String, SensorReading, String&gt;</span><br><span class="line"><span class="comment">//                  KEY    输入类型      输出类型</span></span><br></pre></td></tr></table></figure>
+
+<p>因为上面用的是 <code>keyBy(r -&gt; r.id)</code>（Lambda 写法），KEY 的类型是 <code>String</code>。</p>
+<h3 id="2-4-两个方法"><a href="#2-4-两个方法" class="headerlink" title="2.4 两个方法"></a>2.4 两个方法</h3><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>什么时候调用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>processElement(数据, 上下文, 输出)</code></td>
+<td>每来一条数据调用一次</td>
+</tr>
+<tr>
+<td><code>onTimer(时间戳, 上下文, 输出)</code></td>
+<td>定时器到点时调用</td>
+</tr>
+</tbody></table>
+<h3 id="2-5-Context-能做什么"><a href="#2-5-Context-能做什么" class="headerlink" title="2.5 Context 能做什么"></a>2.5 Context 能做什么</h3><p><code>processElement</code> 的第二个参数 <code>ctx</code> 提供了以下能力：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ctx.output(标签, 数据)</code></td>
+<td>把数据发到侧输出流</td>
+</tr>
+<tr>
+<td><code>ctx.timerService()</code></td>
+<td>获取定时服务，用于注册定时器</td>
+</tr>
+<tr>
+<td><code>ctx.timestamp()</code></td>
+<td>当前数据的事件时间</td>
+</tr>
+<tr>
+<td><code>ctx.getCurrentKey()</code></td>
+<td>当前数据的 key（仅 <code>KeyedProcessFunction</code>）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="3-定时器"><a href="#3-定时器" class="headerlink" title="3. 定时器"></a>3. 定时器</h2><p><strong>定时器（Timer）</strong> 让你在将来的某个时刻执行一段代码。它是实现”超时检测””延迟处理”的基础。</p>
+<h3 id="3-1-怎么使用定时器"><a href="#3-1-怎么使用定时器" class="headerlink" title="3.1 怎么使用定时器"></a>3.1 怎么使用定时器</h3><p>使用定时器分两步：</p>
+<ol>
+<li>在 <code>processElement</code> 中<strong>注册</strong>定时器，指定触发时刻</li>
+<li>在 <code>onTimer</code> 中<strong>编写</strong>到点后要做的事</li>
+</ol>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 注册：5 秒后触发</span></span><br><span class="line"><span class="type">long</span> <span class="variable">fireAt</span> <span class="operator">=</span> ctx.timerService().currentProcessingTime() + <span class="number">5000L</span>;</span><br><span class="line">ctx.timerService().registerProcessingTimeTimer(fireAt);</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 触发时执行</span></span><br><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onTimer</span><span class="params">(<span class="type">long</span> timestamp, OnTimerContext ctx, Collector&lt;String&gt; out)</span> &#123;</span><br><span class="line">    out.collect(<span class="string">&quot;定时器触发了&quot;</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-一个例子：5-秒没有新数据就提醒"><a href="#3-2-一个例子：5-秒没有新数据就提醒" class="headerlink" title="3.2 一个例子：5 秒没有新数据就提醒"></a>3.2 一个例子：5 秒没有新数据就提醒</h3><p>需求：收到一个单词后开始计时，如果 5 秒内这个单词没有再出现，就输出一句提醒。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;</span><br><span class="line"></span><br><span class="line"><span class="type">StreamExecutionEnvironment</span> <span class="variable">env</span> <span class="operator">=</span> StreamExecutionEnvironment.getExecutionEnvironment();</span><br><span class="line">env.setParallelism(<span class="number">1</span>);</span><br><span class="line"></span><br><span class="line">DataStream&lt;String&gt; lines = env.socketTextStream(<span class="string">&quot;localhost&quot;</span>, <span class="number">9999</span>);</span><br><span class="line"></span><br><span class="line">lines.keyBy(s -&gt; s)</span><br><span class="line">        .process(<span class="keyword">new</span> <span class="title class_">TimerDemo</span>())</span><br><span class="line">        .print();</span><br><span class="line"></span><br><span class="line">env.execute(<span class="string">&quot;timer-demo&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><code>TimerDemo</code> 的定义：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.functions.KeyedProcessFunction;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.util.Collector;</span><br><span class="line"><span class="keyword">import</span> java.text.SimpleDateFormat;</span><br><span class="line"><span class="keyword">import</span> java.util.Date;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">TimerDemo</span> <span class="keyword">extends</span> <span class="title class_">KeyedProcessFunction</span>&lt;String, String, String&gt; &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">processElement</span><span class="params">(String word, Context ctx, Collector&lt;String&gt; out)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="type">long</span> <span class="variable">fireAt</span> <span class="operator">=</span> ctx.timerService().currentProcessingTime() + <span class="number">5000L</span>;</span><br><span class="line">        ctx.timerService().registerProcessingTimeTimer(fireAt);</span><br><span class="line">        out.collect(now() + <span class="string">&quot; 收到 [&quot;</span> + word + <span class="string">&quot;]，注册了 5 秒后的定时器&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onTimer</span><span class="params">(<span class="type">long</span> timestamp, OnTimerContext ctx, Collector&lt;String&gt; out)</span> &#123;</span><br><span class="line">        out.collect(now() + <span class="string">&quot; 定时器触发：[&quot;</span> + ctx.getCurrentKey() + <span class="string">&quot;] 已经 5 秒没出现了&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> String <span class="title function_">now</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">SimpleDateFormat</span>(<span class="string">&quot;HH:mm:ss&quot;</span>).format(<span class="keyword">new</span> <span class="title class_">Date</span>());</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>运行前先在一个终端执行 <code>nc -lk 9999</code>，然后启动程序，在 <code>nc</code> 里依次输入三行：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">hello</span><br><span class="line">hello</span><br><span class="line">flink</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">23:34:02 收到 [hello]，注册了 5 秒后的定时器</span><br><span class="line">23:34:03 收到 [hello]，注册了 5 秒后的定时器</span><br><span class="line">23:34:04 收到 [flink]，注册了 5 秒后的定时器</span><br><span class="line">23:34:07 定时器触发：[hello] 已经 5 秒没出现了</span><br><span class="line">23:34:08 定时器触发：[hello] 已经 5 秒没出现了</span><br><span class="line">23:34:09 定时器触发：[flink] 已经 5 秒没出现了</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-3-结果解读"><a href="#3-3-结果解读" class="headerlink" title="3.3 结果解读"></a>3.3 结果解读</h3><ul>
+<li>23:34:02 收到第一个 <code>hello</code>，注册了 23:34:07 触发的定时器</li>
+<li>23:34:03 收到第二个 <code>hello</code>，注册了 23:34:08 触发的定时器</li>
+<li>两个定时器的触发时刻不同，所以<strong>各自触发一次</strong>，<code>hello</code> 的提醒输出了两行</li>
+</ul>
+<h3 id="3-4-同一时刻的定时器只会有一个"><a href="#3-4-同一时刻的定时器只会有一个" class="headerlink" title="3.4 同一时刻的定时器只会有一个"></a>3.4 同一时刻的定时器只会有一个</h3><p>每个 key 在<strong>同一个时刻</strong>最多只有一个定时器。在同一个时刻注册多次，只会有一个定时器，到点时 <code>onTimer</code> 只执行一次。</p>
+<p>用一个实验验证。下面的数据源只发一条数据，然后让作业继续运行 15 秒：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.functions.source.SourceFunction;</span><br><span class="line"></span><br><span class="line"><span class="comment">/** 只发一条数据，然后保持运行 15 秒 */</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">OneThenWait</span> <span class="keyword">implements</span> <span class="title class_">SourceFunction</span>&lt;String&gt; &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">volatile</span> <span class="type">boolean</span> <span class="variable">running</span> <span class="operator">=</span> <span class="literal">true</span>;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">(SourceContext&lt;String&gt; ctx)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="keyword">synchronized</span> (ctx.getCheckpointLock()) &#123;</span><br><span class="line">            ctx.collect(<span class="string">&quot;hello&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="type">long</span> <span class="variable">end</span> <span class="operator">=</span> System.currentTimeMillis() + <span class="number">15000L</span>;</span><br><span class="line">        <span class="keyword">while</span> (running &amp;&amp; System.currentTimeMillis() &lt; end) &#123;</span><br><span class="line">            Thread.sleep(<span class="number">200</span>);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">cancel</span><span class="params">()</span> &#123;</span><br><span class="line">        running = <span class="literal">false</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>在 <code>processElement</code> 里用三种方式注册定时器：</p>
+<table>
+<thead>
+<tr>
+<th>注册方式</th>
+<th>触发次数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同一时刻注册两次</td>
+<td>1 次</td>
+</tr>
+<tr>
+<td>两个不同的时刻各注册一次</td>
+<td>2 次</td>
+</tr>
+<tr>
+<td>注册一次，再用 <code>deleteProcessingTimeTimer</code> 删除</td>
+<td>0 次</td>
+</tr>
+</tbody></table>
+<p>所以上一节的例子里，第二次收到 <code>hello</code> 时注册的是 23:34:08 这个新的时刻，所以多出一个定时器。</p>
+<h3 id="3-5-进阶：让计时重新开始"><a href="#3-5-进阶：让计时重新开始" class="headerlink" title="3.5 进阶：让计时重新开始"></a>3.5 进阶：让计时重新开始</h3><p>很多时候我们想要的效果是”最后一次收到数据后 5 秒才提醒”，而不是每收到一次就多一个定时器。做法有三步：</p>
+<ol>
+<li>用一个状态变量记住上一次注册的定时器时刻</li>
+<li>收到新数据时，先删除旧的定时器</li>
+<li>再注册一个新的定时器，并更新状态变量</li>
+</ol>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">RebindTimer</span> <span class="keyword">extends</span> <span class="title class_">KeyedProcessFunction</span>&lt;String, SensorReading, String&gt; &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">transient</span> ValueState&lt;Long&gt; timerTime;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">open</span><span class="params">(Configuration parameters)</span> &#123;</span><br><span class="line">        timerTime = getRuntimeContext().getState(</span><br><span class="line">                <span class="keyword">new</span> <span class="title class_">ValueStateDescriptor</span>&lt;Long&gt;(<span class="string">&quot;timerTime&quot;</span>, Long.class));</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">processElement</span><span class="params">(SensorReading r, Context ctx, Collector&lt;String&gt; out)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="comment">// 1. 取出旧的定时器时刻</span></span><br><span class="line">        <span class="type">Long</span> <span class="variable">old</span> <span class="operator">=</span> timerTime.value();</span><br><span class="line">        <span class="keyword">if</span> (old != <span class="literal">null</span>) &#123;</span><br><span class="line">            <span class="comment">// 2. 删除旧的定时器</span></span><br><span class="line">            ctx.timerService().deleteProcessingTimeTimer(old);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="comment">// 3. 注册新的定时器，并记住它的时刻</span></span><br><span class="line">        <span class="type">long</span> <span class="variable">fireAt</span> <span class="operator">=</span> ctx.timerService().currentProcessingTime() + <span class="number">3000L</span>;</span><br><span class="line">        ctx.timerService().registerProcessingTimeTimer(fireAt);</span><br><span class="line">        timerTime.update(fireAt);</span><br><span class="line"></span><br><span class="line">        out.collect(<span class="string">&quot;收到 &quot;</span> + r.temperature);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onTimer</span><span class="params">(<span class="type">long</span> timestamp, OnTimerContext ctx, Collector&lt;String&gt; out)</span> &#123;</span><br><span class="line">        out.collect(<span class="string">&quot;3 秒没有新数据了&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>（每隔 1 秒输入一条数据：20.0、5.0、45.0、30.0）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">主流&gt; 收到 20.0</span><br><span class="line">主流&gt; 收到 5.0</span><br><span class="line">主流&gt; 收到 45.0</span><br><span class="line">主流&gt; 收到 30.0</span><br><span class="line">主流&gt; 3 秒没有新数据了</span><br></pre></td></tr></table></figure>
+
+<p>四条数据一共注册了四个定时器，但前三个都被删除了，所以最后的提醒只出现了一次，而且是在最后一条数据之后 3 秒。</p>
+<hr>
+<h2 id="4-处理时间定时器与事件时间定时器"><a href="#4-处理时间定时器与事件时间定时器" class="headerlink" title="4. 处理时间定时器与事件时间定时器"></a>4. 处理时间定时器与事件时间定时器</h2><p>定时器有两种，区别在于”到点”是按哪个时间判断的。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>处理时间定时器</th>
+<th>事件时间定时器</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>注册方法</td>
+<td><code>registerProcessingTimeTimer(时刻)</code></td>
+<td><code>registerEventTimeTimer(时刻)</code></td>
+</tr>
+<tr>
+<td>什么时候触发</td>
+<td>机器时钟到达这个时刻</td>
+<td>水位线到达或超过这个时刻</td>
+</tr>
+<tr>
+<td>删除方法</td>
+<td><code>deleteProcessingTimeTimer(时刻)</code></td>
+<td><code>deleteEventTimeTimer(时刻)</code></td>
+</tr>
+</tbody></table>
+<h3 id="4-1-事件时间定时器的例子"><a href="#4-1-事件时间定时器的例子" class="headerlink" title="4.1 事件时间定时器的例子"></a>4.1 事件时间定时器的例子</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">processElement</span><span class="params">(SensorReading r, Context ctx, Collector&lt;String&gt; out)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">    <span class="comment">// 在这条数据的事件时间 10 秒后触发</span></span><br><span class="line">    ctx.timerService().registerEventTimeTimer(r.ts + <span class="number">10000L</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>水位线到达 <code>r.ts + 10000</code> 时，<code>onTimer</code> 被调用。</p>
+<h3 id="4-2-怎么选"><a href="#4-2-怎么选" class="headerlink" title="4.2 怎么选"></a>4.2 怎么选</h3><ul>
+<li>关心”真实过去了多久”（例如超时检测）：用<strong>处理时间定时器</strong></li>
+<li>需要结果可重复（例如故障恢复后结果不变）：用<strong>事件时间定时器</strong></li>
+</ul>
+<p>处理时间定时器依赖机器时钟，作业重启后，定时器到点的时刻和重启前不一样，结果可能不同。事件时间定时器跟随水位线，不受重启影响。</p>
+<hr>
+<h2 id="5-侧输出流"><a href="#5-侧输出流" class="headerlink" title="5. 侧输出流"></a>5. 侧输出流</h2><h3 id="5-1-什么是侧输出流"><a href="#5-1-什么是侧输出流" class="headerlink" title="5.1 什么是侧输出流"></a>5.1 什么是侧输出流</h3><p>一个算子默认只有一条输出，叫作<strong>主流</strong>。侧输出流（Side Output）让你从同一个算子输出<strong>多条</strong>类型可以不同的流。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">                         ┌──→ 主流：正常数据 ──→ ...</span><br><span class="line">输入 ──→ [ Monitor ] ────┤</span><br><span class="line">                         └──→ 侧输出流：异常数据 ──→ ...</span><br></pre></td></tr></table></figure>
+
+<p>它适合用来<strong>分流</strong>：</p>
+<ul>
+<li>把正常数据和异常数据分开处理</li>
+<li>把迟到数据单独收集起来（第 6 章）</li>
+</ul>
+<h3 id="5-2-使用步骤"><a href="#5-2-使用步骤" class="headerlink" title="5.2 使用步骤"></a>5.2 使用步骤</h3><p><strong>第一步：定义输出标签</strong></p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.util.OutputTag;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> OutputTag&lt;String&gt; LOW_TEMP = <span class="keyword">new</span> <span class="title class_">OutputTag</span>&lt;String&gt;(<span class="string">&quot;lowTemp&quot;</span>) &#123;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>注意两点：</p>
+<ul>
+<li>标签必须是 <code>static final</code> 的。作业重启后，Flink 靠这个标签找到对应的侧输出流</li>
+<li>匿名子类的写法 <code>new OutputTag&lt;String&gt;(&quot;lowTemp&quot;) &#123; &#125;</code> 是为了保留泛型信息，不能省略大括号</li>
+</ul>
+<p><strong>第二步：在算子里发到侧输出</strong></p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ctx.output(LOW_TEMP, <span class="string">&quot;s1 温度过低：5.0&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><strong>第三步：取出侧输出流</strong></p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">SingleOutputStreamOperator&lt;String&gt; main = events.keyBy(r -&gt; r.id).process(<span class="keyword">new</span> <span class="title class_">Monitor</span>());</span><br><span class="line">DataStream&lt;String&gt; side = main.getSideOutput(LOW_TEMP);</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>注意</strong>：<code>getSideOutput</code> 定义在 <code>SingleOutputStreamOperator</code> 上。如果把结果声明成 <code>DataStream&lt;String&gt;</code> 类型，调用 <code>getSideOutput</code> 会编译报错”找不到符号”。所以变量要声明为 <code>SingleOutputStreamOperator</code>。</p>
+</blockquote>
+<h3 id="5-3-多条侧输出流"><a href="#5-3-多条侧输出流" class="headerlink" title="5.3 多条侧输出流"></a>5.3 多条侧输出流</h3><p>一个算子可以有多个侧输出流，定义多个标签即可：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> OutputTag&lt;String&gt; LOW_TEMP = <span class="keyword">new</span> <span class="title class_">OutputTag</span>&lt;String&gt;(<span class="string">&quot;lowTemp&quot;</span>) &#123;</span><br><span class="line">&#125;;</span><br><span class="line"><span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> OutputTag&lt;String&gt; HIGH_TEMP = <span class="keyword">new</span> <span class="title class_">OutputTag</span>&lt;String&gt;(<span class="string">&quot;highTemp&quot;</span>) &#123;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 发送</span></span><br><span class="line"><span class="keyword">if</span> (r.temperature &lt; <span class="number">10.0</span>) &#123;</span><br><span class="line">    ctx.output(LOW_TEMP, r.id + <span class="string">&quot; 温度过低：&quot;</span> + r.temperature);</span><br><span class="line">&#125; <span class="keyword">else</span> <span class="keyword">if</span> (r.temperature &gt; <span class="number">40.0</span>) &#123;</span><br><span class="line">    ctx.output(HIGH_TEMP, r.id + <span class="string">&quot; 温度过高：&quot;</span> + r.temperature);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 取出</span></span><br><span class="line">DataStream&lt;String&gt; low = main.getSideOutput(LOW_TEMP);</span><br><span class="line">DataStream&lt;String&gt; high = main.getSideOutput(HIGH_TEMP);</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>（依次输入 20.0、5.0、45.0）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">正常&gt; s1 温度正常：20.0</span><br><span class="line">过低&gt; s1 温度过低：5.0</span><br><span class="line">过高&gt; s1 温度过高：45.0</span><br></pre></td></tr></table></figure>
+
+<p>三条数据按照温度被分到了三条不同的流里。</p>
+<hr>
+<h2 id="6-KeyedProcessFunction-与-ProcessFunction-的区别"><a href="#6-KeyedProcessFunction-与-ProcessFunction-的区别" class="headerlink" title="6. KeyedProcessFunction 与 ProcessFunction 的区别"></a>6. KeyedProcessFunction 与 ProcessFunction 的区别</h2><table>
+<thead>
+<tr>
+<th></th>
+<th><code>ProcessFunction</code></th>
+<th><code>KeyedProcessFunction</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用在什么地方</td>
+<td>没有分组的流上</td>
+<td><code>keyBy</code> 之后</td>
+</tr>
+<tr>
+<td>泛型参数</td>
+<td>输入、输出</td>
+<td>KEY、输入、输出</td>
+</tr>
+<tr>
+<td>使用键控状态</td>
+<td>不可以</td>
+<td>可以</td>
+</tr>
+<tr>
+<td><code>ctx.getCurrentKey()</code></td>
+<td>没有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>定时器按什么区分</td>
+<td>每个子任务</td>
+<td>每个 key</td>
+</tr>
+</tbody></table>
+<p><strong>记忆方法</strong>：需要”按 key 记住东西”或”按 key 设置定时器”，就用 <code>KeyedProcessFunction</code>。</p>
+<p>本章第 2 节的 <code>Monitor</code> 用了键控状态和定时器，所以它是 <code>KeyedProcessFunction</code>。如果不关心 key，只想把一条流拆成多条，用 <code>ProcessFunction</code> 就够了。</p>
+<hr>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li><code>ProcessFunction</code> 是最灵活的算子，能访问状态、注册定时器、输出到多条流</li>
+<li><code>processElement</code> 处理每条数据，<code>onTimer</code> 在定时器到点时执行</li>
+<li>处理时间定时器按机器时钟触发，事件时间定时器按水位线触发</li>
+<li>侧输出流：定义 <code>OutputTag</code> 标签，用 <code>ctx.output</code> 发送，用 <code>getSideOutput</code> 取出</li>
+<li>需要 <code>keyBy</code> 时使用 <code>KeyedProcessFunction</code></li>
+</ul>
+<hr>
+<p><strong>上一章：</strong> <a href="../state/">07 状态管理</a><br><strong>下一章：</strong> <a href="../fault-tolerance/">09 容错：检查点与重启策略</a><br><strong>返回：</strong> <a href="../home.html">教程首页</a></p>
+
+          </div>
+        </article>
+        
+<section id="post-comment" class="site-comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">评论与讨论</h2>
+  <p class="comments-note">评论保存在 GitHub Issues，登录 GitHub 后即可参与讨论。</p>
+  
+    <p class="comments-note">评论暂未开放，站点管理员尚未配置 GitHub OAuth。</p>
+  
+  <a class="comments-issues" href="https://github.com/shengnoah/markdown/issues" target="_blank" rel="noopener noreferrer">前往 GitHub Issues</a>
+</section>
+<link rel="stylesheet" href="/css/comments.css?v=mxeg8hxc">
+
+
+      </div>
+
+      
+    </div>
+  </div>
+
+  <!-- 右侧栏：当前页面目录（TOC） -->
+  <div id="book-right" class="book-right">
+    <div class="book-top-links">
+      <h3>目录</h3>
+      
+      
+        <div class="book-article-toc"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#08-ProcessFunction-%E4%B8%8E%E4%BE%A7%E8%BE%93%E5%87%BA"><span class="toc-text">08 ProcessFunction 与侧输出</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95"><span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-ProcessFunction-%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-text">1. ProcessFunction 是什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E7%AC%AC%E4%B8%80%E4%B8%AA%E4%BE%8B%E5%AD%90%EF%BC%9A%E7%9B%91%E6%8E%A7%E4%BC%A0%E6%84%9F%E5%99%A8"><span class="toc-text">2. 第一个例子：监控传感器</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E5%AE%8C%E6%95%B4%E4%BB%A3%E7%A0%81"><span class="toc-text">2.1 完整代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E8%BF%90%E8%A1%8C%E7%BB%93%E6%9E%9C"><span class="toc-text">2.2 运行结果</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E4%B8%89%E4%B8%AA%E6%B3%9B%E5%9E%8B%E5%8F%82%E6%95%B0"><span class="toc-text">2.3 三个泛型参数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-4-%E4%B8%A4%E4%B8%AA%E6%96%B9%E6%B3%95"><span class="toc-text">2.4 两个方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-5-Context-%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88"><span class="toc-text">2.5 Context 能做什么</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%AE%9A%E6%97%B6%E5%99%A8"><span class="toc-text">3. 定时器</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E6%80%8E%E4%B9%88%E4%BD%BF%E7%94%A8%E5%AE%9A%E6%97%B6%E5%99%A8"><span class="toc-text">3.1 怎么使用定时器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E4%B8%80%E4%B8%AA%E4%BE%8B%E5%AD%90%EF%BC%9A5-%E7%A7%92%E6%B2%A1%E6%9C%89%E6%96%B0%E6%95%B0%E6%8D%AE%E5%B0%B1%E6%8F%90%E9%86%92"><span class="toc-text">3.2 一个例子：5 秒没有新数据就提醒</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E7%BB%93%E6%9E%9C%E8%A7%A3%E8%AF%BB"><span class="toc-text">3.3 结果解读</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-%E5%90%8C%E4%B8%80%E6%97%B6%E5%88%BB%E7%9A%84%E5%AE%9A%E6%97%B6%E5%99%A8%E5%8F%AA%E4%BC%9A%E6%9C%89%E4%B8%80%E4%B8%AA"><span class="toc-text">3.4 同一时刻的定时器只会有一个</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-%E8%BF%9B%E9%98%B6%EF%BC%9A%E8%AE%A9%E8%AE%A1%E6%97%B6%E9%87%8D%E6%96%B0%E5%BC%80%E5%A7%8B"><span class="toc-text">3.5 进阶：让计时重新开始</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%A4%84%E7%90%86%E6%97%B6%E9%97%B4%E5%AE%9A%E6%97%B6%E5%99%A8%E4%B8%8E%E4%BA%8B%E4%BB%B6%E6%97%B6%E9%97%B4%E5%AE%9A%E6%97%B6%E5%99%A8"><span class="toc-text">4. 处理时间定时器与事件时间定时器</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E4%BA%8B%E4%BB%B6%E6%97%B6%E9%97%B4%E5%AE%9A%E6%97%B6%E5%99%A8%E7%9A%84%E4%BE%8B%E5%AD%90"><span class="toc-text">4.1 事件时间定时器的例子</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E6%80%8E%E4%B9%88%E9%80%89"><span class="toc-text">4.2 怎么选</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E4%BE%A7%E8%BE%93%E5%87%BA%E6%B5%81"><span class="toc-text">5. 侧输出流</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E4%BB%80%E4%B9%88%E6%98%AF%E4%BE%A7%E8%BE%93%E5%87%BA%E6%B5%81"><span class="toc-text">5.1 什么是侧输出流</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E4%BD%BF%E7%94%A8%E6%AD%A5%E9%AA%A4"><span class="toc-text">5.2 使用步骤</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E5%A4%9A%E6%9D%A1%E4%BE%A7%E8%BE%93%E5%87%BA%E6%B5%81"><span class="toc-text">5.3 多条侧输出流</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-KeyedProcessFunction-%E4%B8%8E-ProcessFunction-%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-text">6. KeyedProcessFunction 与 ProcessFunction 的区别</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li></ol></li></ol></div>
+      
+    </div>
+  </div>
+
+  <!-- Book 布局脚本 -->
+  <script src="/js/book-layout.js?v=mxijbmxc"></script>
+</body>
+</html>

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="通俗理解 Flink 的状态：为什么需要状态，算子状态与键控状态的区别，ValueState、ListState、MapState 的用法，Rich 函数的生命周期，以及状态生存时间 TTL。">
+  <meta name="keywords" content="markdown, 编辑器, xianbao, 写作">
+  <meta name="author" content="Xianbao">
+  <title>07 状态管理 — Xianbao</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Book 布局样式 -->
+  <link rel="stylesheet" href="/css/book-layout.css?v=mxijhzbk">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="book-layout">
+
+  
+
+  <!-- 移动端右上角菜单按钮（切换左侧目录侧边栏） -->
+  <button class="book-topnav-toggle" type="button" aria-label="打开菜单">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- 顶部导航 -->
+  <nav id="nav">
+    <span id="blog-info">
+      <a href="/" title="Xianbao">
+        <span class="site-name">Xianbao</span>
+      </a>
+    </span>
+    <div id="menus">
+      <div class="menus_items">
+        <div class="menus_item">
+          <a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a>
+        </div>
+        
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 产品</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/#features"><span>功能特性</span></a>
+                  
+                
+                  
+                    <a href="/#themes"><span>主题</span></a>
+                  
+                
+                  
+                    <a href="/#download"><span>下载安装</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 教程</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/cobol/home.html"><span>COBOL</span></a>
+                  
+                
+                  
+                    <a href="/fbasic/home.html"><span>FBASIC 与 6502</span></a>
+                  
+                
+                  
+                    <a href="/flink/home.html"><span>Flink 1.9.2</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 在线工具</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <span class="menus_dropdown-heading">实用工具</span>
+                  
+                
+                  
+                    <a href="/keyboard/"><span>键盘测试</span></a>
+                  
+                
+                  
+                    <a href="/games/"><span>小游戏</span></a>
+                  
+                
+                  
+                    <span class="menus_dropdown-heading">算法演示</span>
+                  
+                
+                  
+                    <a href="/bubble-sort/"><span>冒泡排序</span></a>
+                  
+                
+                  
+                    <a href="/eight-queens/"><span>八皇后</span></a>
+                  
+                
+                  
+                    <a href="/linked-list/"><span>链表</span></a>
+                  
+                
+                  
+                    <a href="/quick-sort/"><span>快速排序</span></a>
+                  
+                
+                  
+                    <a href="/selection-sort/"><span>选择排序</span></a>
+                  
+                
+                  
+                    <a href="/stack/"><span>堆栈</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/fbasic/"><span> FBASIC 模拟器</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/lua/"><span> Lua 在线运行</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/archives/"><span> 博客</span></a>
+            </div>
+          
+        
+      </div>
+    </div>
+  </nav>
+
+  <!-- Book 布局容器 -->
+  <div id="book-container" class="book-container">
+
+    <!-- 左侧边栏：教程目录 -->
+    <div id="book-sidebar" class="book-sidebar">
+      <a class="book-back-home" href="/" title="返回首页">返回首页</a>
+
+      <div class="book-brand">
+        <div class="book-brand-header">
+          
+            <a href="/flink/home.html"><h2>Flink 1.9.2 学习教程</h2></a>
+          
+          <a class="book-brand-home" href="/" title="返回首页">返回首页</a>
+        </div>
+      </div>
+
+      <div class="book-menu">
+        <div class="menu-nav">
+          
+            
+              <h3>入门篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/home.html">教程首页</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/basics/">01 认识 Flink</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/setup/">02 环境准备与第一个程序</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/stream-basics/">03 流处理基本概念</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>核心篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/operators/">04 常用转换算子</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/time/">05 时间语义与水位线</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/windows/">06 窗口</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/state/">07 状态管理</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/process-function/">08 ProcessFunction 与侧输出</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>进阶篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/fault-tolerance/">09 容错：检查点与重启策略</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/parallelism/">10 并行度与任务链</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>实战篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/table-api/">11 Table API 与 SQL</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/socket-wordcount/">12 实战：Socket 词频统计部署到集群</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/faq/">13 常见问题与学习路线</a>
+                    
+                  </li>
+                
+              </ul>
+            
+          
+        </div>
+
+        
+        
+          <div class="book-all-tutorials">
+            <h3>📚 全部教程</h3>
+            <ul>
+              
+                <li>
+                  <a href="/cobol/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> COBOL 语言教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/fbasic/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> FBASIC 与 6502 教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/flink/home.html" class="current-tutorial">
+                    <i class="fas fa-book-open"></i>
+                    <span> Flink 1.9.2 学习教程</span>
+                  </a>
+                </li>
+              
+            </ul>
+          </div>
+        
+
+        
+
+        
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="book-main">
+      <div class="book-content">
+        <article id="book-article">
+          
+            <h1 class="book-title">07 状态管理</h1>
+          
+          <div id="article-container" class="book-body">
+            <h1 id="07-状态管理"><a href="#07-状态管理" class="headerlink" title="07 状态管理"></a>07 状态管理</h1><blockquote>
+<p>很多计算需要”记住之前发生过什么”。Flink 把”记住的东西”叫作状态，并且帮你管理它。</p>
+</blockquote>
+<h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>
+<li><a href="#1-%E4%BB%80%E4%B9%88%E6%98%AF%E7%8A%B6%E6%80%81">什么是状态</a></li>
+<li><a href="#2-%E4%B8%A4%E7%A7%8D%E7%8A%B6%E6%80%81%EF%BC%9A%E7%AE%97%E5%AD%90%E7%8A%B6%E6%80%81%E4%B8%8E%E9%94%AE%E6%8E%A7%E7%8A%B6%E6%80%81">两种状态：算子状态与键控状态</a></li>
+<li><a href="#3-Rich-%E5%87%BD%E6%95%B0%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F">Rich 函数与生命周期</a></li>
+<li><a href="#4-%E4%BD%BF%E7%94%A8-ValueState">使用 ValueState</a></li>
+<li><a href="#5-%E5%85%B6%E4%BB%96%E7%8A%B6%E6%80%81%E7%B1%BB%E5%9E%8B%EF%BC%9AListState-%E4%B8%8E-MapState">其他状态类型：ListState 与 MapState</a></li>
+<li><a href="#6-%E7%8A%B6%E6%80%81%E7%94%9F%E5%AD%98%E6%97%B6%E9%97%B4-TTL">状态生存时间 TTL</a></li>
+<li><a href="#7-%E7%8A%B6%E6%80%81%E5%90%8E%E7%AB%AF">状态后端</a></li>
+</ol>
+<hr>
+<h2 id="1-什么是状态"><a href="#1-什么是状态" class="headerlink" title="1. 什么是状态"></a>1. 什么是状态</h2><p>先看一个需求：<strong>温度比上一次升高超过 1 度就报警。</strong></p>
+<p>要判断”比上一次升高了多少”，程序必须记住<strong>上一次的温度</strong>。记住的这个值就是状态。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">收到 s1 20.0 度  →  没有上一次的记录，不报警，记住 20.0</span><br><span class="line">收到 s1 23.0 度  →  上一次是 20.0，升高 3.0 度，报警！记住 23.0</span><br><span class="line">收到 s2 30.0 度  →  这是 s2 的第一条，不报警，记住 30.0</span><br><span class="line">收到 s1 22.5 度  →  上一次是 23.0，变化 0.5 度，不报警，记住 22.5</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-1-为什么不能直接用变量"><a href="#1-1-为什么不能直接用变量" class="headerlink" title="1.1 为什么不能直接用变量"></a>1.1 为什么不能直接用变量</h3><p>在普通的 Java 程序里，可以用一个成员变量来记住上一次的温度。但在 Flink 里这样做有问题：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>程序会崩</td>
+<td>机器故障后程序重启，成员变量里的值就丢了</td>
+</tr>
+<tr>
+<td>需要手动加锁</td>
+<td>一个子任务可能被多个线程调用，成员变量需要自己保证线程安全</td>
+</tr>
+<tr>
+<td>数据要按 key 区分</td>
+<td>s1 和 s2 的”上一次温度”要分开记，用 Map 自己管理很麻烦</td>
+</tr>
+</tbody></table>
+<p>Flink 的状态管理解决了这些问题：</p>
+<ul>
+<li>状态会随<strong>检查点</strong>保存，程序重启后能恢复（第 9 章）</li>
+<li>状态的访问是线程安全的</li>
+<li>键控状态自动按 key 隔离</li>
+</ul>
+<h3 id="1-2-哪些地方已经在用状态"><a href="#1-2-哪些地方已经在用状态" class="headerlink" title="1.2 哪些地方已经在用状态"></a>1.2 哪些地方已经在用状态</h3><p>其实前面的章节已经在用状态了，只是 Flink 在背后管理：</p>
+<table>
+<thead>
+<tr>
+<th>算子</th>
+<th>用状态记住什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sum</code>、<code>max</code>、<code>reduce</code></td>
+<td>至今为止的累加结果</td>
+</tr>
+<tr>
+<td>窗口</td>
+<td>窗口里的数据或中间结果</td>
+</tr>
+</tbody></table>
+<p>这些叫作”隐式状态”。本章讲的是<strong>自己显式地使用状态</strong>，这能实现更灵活的逻辑。</p>
+<hr>
+<h2 id="2-两种状态：算子状态与键控状态"><a href="#2-两种状态：算子状态与键控状态" class="headerlink" title="2. 两种状态：算子状态与键控状态"></a>2. 两种状态：算子状态与键控状态</h2><p>Flink 的状态分为两类：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>算子状态（Operator State）</th>
+<th>键控状态（Keyed State）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>作用范围</td>
+<td>一个算子（一个子任务）</td>
+<td>一个 key</td>
+</tr>
+<tr>
+<td>前提</td>
+<td>不需要 <code>keyBy</code></td>
+<td>必须先 <code>keyBy</code></td>
+</tr>
+<tr>
+<td>典型用途</td>
+<td>数据源记录读取进度、 Sink 记录输出情况</td>
+<td>绝大多数业务逻辑</td>
+</tr>
+</tbody></table>
+<h3 id="2-1-一个比方"><a href="#2-1-一个比方" class="headerlink" title="2.1 一个比方"></a>2.1 一个比方</h3><p>把一个 Flink 子任务想象成一位客服：</p>
+<ul>
+<li><strong>算子状态</strong>是这位客服自己的笔记本，记录的是这位客服的工作情况</li>
+<li><strong>键控状态</strong>是一柜子文件夹，每个客户（key）一个文件夹。客户 s1 的资料和客户 s2 的资料互不干扰</li>
+</ul>
+<p>本章主要讲<strong>键控状态</strong>，它是日常开发中最常用的。</p>
+<hr>
+<h2 id="3-Rich-函数与生命周期"><a href="#3-Rich-函数与生命周期" class="headerlink" title="3. Rich 函数与生命周期"></a>3. Rich 函数与生命周期</h2><p>使用状态需要实现 <strong>Rich 函数</strong>，例如 <code>RichFlatMapFunction</code>、<code>RichMapFunction</code>。Rich 函数比普通函数多了<strong>生命周期方法</strong>。</p>
+<h3 id="3-1-生命周期方法"><a href="#3-1-生命周期方法" class="headerlink" title="3.1 生命周期方法"></a>3.1 生命周期方法</h3><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>什么时候调用</th>
+<th>适合做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>open(Configuration)</code></td>
+<td>算子开始工作之前，调用一次</td>
+<td>初始化状态、建立数据库连接</td>
+</tr>
+<tr>
+<td>业务方法（如 <code>flatMap</code>）</td>
+<td>每来一条数据调用一次</td>
+<td>处理数据</td>
+</tr>
+<tr>
+<td><code>close()</code></td>
+<td>算子结束时，调用一次</td>
+<td>关闭连接、释放资源</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-观察-open-和-close"><a href="#3-2-观察-open-和-close" class="headerlink" title="3.2 观察 open 和 close"></a>3.2 观察 open 和 close</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.functions.RichFlatMapFunction;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.configuration.Configuration;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.util.Collector;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">LifecycleDemo</span> <span class="keyword">extends</span> <span class="title class_">RichFlatMapFunction</span>&lt;SensorReading, String&gt; &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">transient</span> <span class="type">int</span> subtask;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">open</span><span class="params">(Configuration parameters)</span> &#123;</span><br><span class="line">        subtask = getRuntimeContext().getIndexOfThisSubtask();</span><br><span class="line">        System.out.println(<span class="string">&quot;open() 被调用，子任务 &quot;</span> + subtask);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">flatMap</span><span class="params">(SensorReading r, Collector&lt;String&gt; out)</span> &#123;</span><br><span class="line">        out.collect(r.id + <span class="string">&quot; 由子任务 &quot;</span> + subtask + <span class="string">&quot; 处理&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">close</span><span class="params">()</span> &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;close() 被调用，子任务 &quot;</span> + subtask);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>（输入 4 条数据）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">open() 被调用，子任务 0</span><br><span class="line">生命周期&gt; s1 由子任务 0 处理</span><br><span class="line">生命周期&gt; s2 由子任务 0 处理</span><br><span class="line">生命周期&gt; s1 由子任务 0 处理</span><br><span class="line">生命周期&gt; s1 由子任务 0 处理</span><br><span class="line">close() 被调用，子任务 0</span><br></pre></td></tr></table></figure>
+
+<p><code>open()</code> 和 <code>close()</code> 各只执行了一次，中间的 <code>flatMap</code> 执行了 4 次。</p>
+<blockquote>
+<p><strong>为什么在 open 里初始化状态</strong>：获取状态需要 <code>getRuntimeContext()</code>，它只有在算子开始工作以后才能使用。在构造方法里调用会出错。</p>
+</blockquote>
+<hr>
+<h2 id="4-使用-ValueState"><a href="#4-使用-ValueState" class="headerlink" title="4. 使用 ValueState"></a>4. 使用 ValueState</h2><p><code>ValueState&lt;T&gt;</code> 是最简单的状态：<strong>每个 key 保存一个值</strong>。</p>
+<h3 id="4-1-完整代码：温度跳变告警"><a href="#4-1-完整代码：温度跳变告警" class="headerlink" title="4.1 完整代码：温度跳变告警"></a>4.1 完整代码：温度跳变告警</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.functions.RichFlatMapFunction;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.state.ValueState;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.state.ValueStateDescriptor;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.configuration.Configuration;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.util.Collector;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">TemperatureAlert</span> <span class="keyword">extends</span> <span class="title class_">RichFlatMapFunction</span>&lt;SensorReading, String&gt; &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">transient</span> ValueState&lt;Double&gt; lastTemp;    <span class="comment">// 记住每个传感器的上一次温度</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> <span class="type">double</span> threshold;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">TemperatureAlert</span><span class="params">(<span class="type">double</span> threshold)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.threshold = threshold;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">open</span><span class="params">(Configuration parameters)</span> &#123;</span><br><span class="line">        <span class="comment">// 描述符：给状态起个名字，并指定值的类型</span></span><br><span class="line">        ValueStateDescriptor&lt;Double&gt; descriptor =</span><br><span class="line">                <span class="keyword">new</span> <span class="title class_">ValueStateDescriptor</span>&lt;Double&gt;(<span class="string">&quot;lastTemp&quot;</span>, Double.class);</span><br><span class="line">        lastTemp = getRuntimeContext().getState(descriptor);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">flatMap</span><span class="params">(SensorReading r, Collector&lt;String&gt; out)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="type">Double</span> <span class="variable">last</span> <span class="operator">=</span> lastTemp.value();          <span class="comment">// 读取：取出这个 key 上一次的温度</span></span><br><span class="line">        <span class="keyword">if</span> (last != <span class="literal">null</span>) &#123;</span><br><span class="line">            <span class="type">double</span> <span class="variable">diff</span> <span class="operator">=</span> Math.abs(r.temperature - last);</span><br><span class="line">            <span class="keyword">if</span> (diff &gt; threshold) &#123;</span><br><span class="line">                out.collect(r.id + <span class="string">&quot; 温度变化 &quot;</span> + String.format(<span class="string">&quot;%.1f&quot;</span>, diff));</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">        lastTemp.update(r.temperature);          <span class="comment">// 写入：记住这次的温度</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>使用：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.typeinfo.Types;</span><br><span class="line"></span><br><span class="line">env.fromElements(</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">1000L</span>, <span class="number">20.0</span>),</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">2000L</span>, <span class="number">23.0</span>),</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s2&quot;</span>, <span class="number">3000L</span>, <span class="number">30.0</span>),</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">4000L</span>, <span class="number">22.5</span>))</span><br><span class="line">        .keyBy(r -&gt; r.id)</span><br><span class="line">        .flatMap(<span class="keyword">new</span> <span class="title class_">TemperatureAlert</span>(<span class="number">1.0</span>))</span><br><span class="line">        .returns(Types.STRING)</span><br><span class="line">        .print(<span class="string">&quot;告警&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">告警&gt; s1 温度变化 3.0</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-2-逐项理解"><a href="#4-2-逐项理解" class="headerlink" title="4.2 逐项理解"></a>4.2 逐项理解</h3><p><strong><code>keyBy(r -&gt; r.id)</code> 是前提</strong></p>
+<p>键控状态必须用在 <code>keyBy</code> 之后。Flink 会按 key 自动隔离状态：处理 s1 的数据时，<code>lastTemp</code> 读写的是 s1 的值；处理 s2 的数据时，读写的是 s2 的值。</p>
+<p><strong><code>ValueStateDescriptor</code></strong></p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">new</span> <span class="title class_">ValueStateDescriptor</span>&lt;Double&gt;(<span class="string">&quot;lastTemp&quot;</span>, Double.class)</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&quot;lastTemp&quot;</code></td>
+<td>状态的名字。同一个算子里的状态名字不能重复</td>
+</tr>
+<tr>
+<td><code>Double.class</code></td>
+<td>状态里存的值的类型</td>
+</tr>
+</tbody></table>
+<p><strong>状态的三个基本操作</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>lastTemp.value()</code></td>
+<td>读取。如果没有保存过，返回 <code>null</code></td>
+</tr>
+<tr>
+<td><code>lastTemp.update(新值)</code></td>
+<td>写入</td>
+</tr>
+<tr>
+<td><code>lastTemp.clear()</code></td>
+<td>清除这个 key 的状态</td>
+</tr>
+</tbody></table>
+<h3 id="4-3-为什么状态变量声明为-transient"><a href="#4-3-为什么状态变量声明为-transient" class="headerlink" title="4.3 为什么状态变量声明为 transient"></a>4.3 为什么状态变量声明为 transient</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="keyword">transient</span> ValueState&lt;Double&gt; lastTemp;</span><br></pre></td></tr></table></figure>
+
+<p><code>transient</code> 表示这个变量不参与 Java 序列化。因为 <code>ValueState</code> 对象本身不保存数据，它只是一个”访问句柄”，真正的数据由 Flink 管理。算子被序列化传到其他机器时，不需要带上它，到了目的地以后再在 <code>open()</code> 里重新获取。</p>
+<hr>
+<h2 id="5-其他状态类型：ListState-与-MapState"><a href="#5-其他状态类型：ListState-与-MapState" class="headerlink" title="5. 其他状态类型：ListState 与 MapState"></a>5. 其他状态类型：ListState 与 MapState</h2><p>除了 <code>ValueState</code>，Flink 还提供了另外两种常用的键控状态。</p>
+<table>
+<thead>
+<tr>
+<th>状态类型</th>
+<th>结构</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ValueState&lt;T&gt;</code></td>
+<td>一个值</td>
+<td>记录上一次的值、标志位</td>
+</tr>
+<tr>
+<td><code>ListState&lt;T&gt;</code></td>
+<td>一个列表</td>
+<td>记录最近 N 条数据</td>
+</tr>
+<tr>
+<td><code>MapState&lt;K, V&gt;</code></td>
+<td>一个映射</td>
+<td>按 key 下的子键分别计数</td>
+</tr>
+</tbody></table>
+<h3 id="5-1-ListState"><a href="#5-1-ListState" class="headerlink" title="5.1 ListState"></a>5.1 ListState</h3><p><code>ListState</code> 为每个 key 保存一个列表。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.state.ListState;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.state.ListStateDescriptor;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">transient</span> ListState&lt;Double&gt; recentTemps;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">open</span><span class="params">(Configuration parameters)</span> &#123;</span><br><span class="line">    ListStateDescriptor&lt;Double&gt; descriptor =</span><br><span class="line">            <span class="keyword">new</span> <span class="title class_">ListStateDescriptor</span>&lt;Double&gt;(<span class="string">&quot;recentTemps&quot;</span>, Double.class);</span><br><span class="line">    recentTemps = getRuntimeContext().getListState(descriptor);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">flatMap</span><span class="params">(SensorReading r, Collector&lt;String&gt; out)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">    recentTemps.add(r.temperature);              <span class="comment">// 追加一条</span></span><br><span class="line"></span><br><span class="line">    <span class="type">int</span> <span class="variable">count</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line">    <span class="type">double</span> <span class="variable">sum</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">for</span> (Double t : recentTemps.get()) &#123;         <span class="comment">// 遍历整个列表</span></span><br><span class="line">        count++;</span><br><span class="line">        sum += t;</span><br><span class="line">    &#125;</span><br><span class="line">    out.collect(r.id + <span class="string">&quot; 最近 &quot;</span> + count + <span class="string">&quot; 次的平均温度：&quot;</span> + sum / count);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>add(值)</code></td>
+<td>追加一个元素</td>
+</tr>
+<tr>
+<td><code>get()</code></td>
+<td>取出整个列表（<code>Iterable</code>）</td>
+</tr>
+<tr>
+<td><code>update(列表)</code></td>
+<td>用一个新列表替换原来的内容</td>
+</tr>
+<tr>
+<td><code>clear()</code></td>
+<td>清空</td>
+</tr>
+</tbody></table>
+<p><strong>运行结果</strong>（依次输入 s1 的三条读数 20.0、22.0、24.0）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ListState&gt; s1 最近 1 次的平均温度：20.0</span><br><span class="line">ListState&gt; s1 最近 2 次的平均温度：21.0</span><br><span class="line">ListState&gt; s1 最近 3 次的平均温度：22.0</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-2-MapState"><a href="#5-2-MapState" class="headerlink" title="5.2 MapState"></a>5.2 MapState</h3><p><code>MapState</code> 为每个 key 保存一个映射。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.state.MapState;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.state.MapStateDescriptor;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">transient</span> MapState&lt;String, Integer&gt; counts;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">open</span><span class="params">(Configuration parameters)</span> &#123;</span><br><span class="line">    MapStateDescriptor&lt;String, Integer&gt; descriptor =</span><br><span class="line">            <span class="keyword">new</span> <span class="title class_">MapStateDescriptor</span>&lt;String, Integer&gt;(<span class="string">&quot;counts&quot;</span>, String.class, Integer.class);</span><br><span class="line">    counts = getRuntimeContext().getMapState(descriptor);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">flatMap</span><span class="params">(String word, Collector&lt;String&gt; out)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">    <span class="type">Integer</span> <span class="variable">old</span> <span class="operator">=</span> counts.get(word);              <span class="comment">// 读取：没有则返回 null</span></span><br><span class="line">    <span class="type">int</span> <span class="variable">next</span> <span class="operator">=</span> (old == <span class="literal">null</span>) ? <span class="number">1</span> : old + <span class="number">1</span>;</span><br><span class="line">    counts.put(word, next);                      <span class="comment">// 写入</span></span><br><span class="line">    out.collect(word + <span class="string">&quot; 出现了 &quot;</span> + next + <span class="string">&quot; 次&quot;</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>get(键)</code></td>
+<td>取出某个键对应的值</td>
+</tr>
+<tr>
+<td><code>put(键, 值)</code></td>
+<td>写入或更新</td>
+</tr>
+<tr>
+<td><code>contains(键)</code></td>
+<td>是否包含某个键</td>
+</tr>
+<tr>
+<td><code>entries()</code>、<code>keys()</code>、<code>values()</code></td>
+<td>遍历</td>
+</tr>
+</tbody></table>
+<p><strong>运行结果</strong>（依次输入 a、b、a、a）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">MapState&gt; a 出现了 1 次</span><br><span class="line">MapState&gt; b 出现了 1 次</span><br><span class="line">MapState&gt; a 出现了 2 次</span><br><span class="line">MapState&gt; a 出现了 3 次</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-3-还有一种：ReducingState-与-AggregatingState"><a href="#5-3-还有一种：ReducingState-与-AggregatingState" class="headerlink" title="5.3 还有一种：ReducingState 与 AggregatingState"></a>5.3 还有一种：ReducingState 与 AggregatingState</h3><p>这两种状态每加入一个新值，就和已有的值做一次聚合，只保存聚合结果，适合”只关心总和、不关心明细”的场景。初学阶段了解即可，通常直接用 <code>sum</code>、<code>aggregate</code> 就够了。</p>
+<hr>
+<h2 id="6-状态生存时间-TTL"><a href="#6-状态生存时间-TTL" class="headerlink" title="6. 状态生存时间 TTL"></a>6. 状态生存时间 TTL</h2><p>状态会一直保留。如果 key 的数量不断增加（例如每个用户是一个 key），状态占用的内存会越来越大。</p>
+<p><strong>状态生存时间（TTL）</strong>可以为状态设置一个有效期，长时间没有读写的状态会被自动清理。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.state.StateTtlConfig;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.time.Time;</span><br><span class="line"></span><br><span class="line"><span class="type">StateTtlConfig</span> <span class="variable">ttlConfig</span> <span class="operator">=</span> StateTtlConfig</span><br><span class="line">        .newBuilder(Time.seconds(<span class="number">60</span>))                                    <span class="comment">// 有效期 60 秒</span></span><br><span class="line">        .setUpdateType(StateTtlConfig.UpdateType.OnCreateAndWrite)       <span class="comment">// 什么时候重新计时</span></span><br><span class="line">        .setStateVisibility(StateTtlConfig.StateVisibility.NeverReturnExpired)  <span class="comment">// 过期后能否读到</span></span><br><span class="line">        .build();</span><br><span class="line"></span><br><span class="line">ValueStateDescriptor&lt;Double&gt; descriptor = <span class="keyword">new</span> <span class="title class_">ValueStateDescriptor</span>&lt;Double&gt;(<span class="string">&quot;lastTemp&quot;</span>, Double.class);</span><br><span class="line">descriptor.enableTimeToLive(ttlConfig);        <span class="comment">// 给这个状态开启 TTL</span></span><br><span class="line"></span><br><span class="line">lastTemp = getRuntimeContext().getState(descriptor);</span><br></pre></td></tr></table></figure>
+
+<p><strong>逐项解释：</strong></p>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Time.seconds(60)</code></td>
+<td>有效期。一个状态 60 秒没有被访问，就算过期</td>
+</tr>
+<tr>
+<td><code>OnCreateAndWrite</code></td>
+<td>每次创建或写入状态时，重新开始计时</td>
+</tr>
+<tr>
+<td><code>NeverReturnExpired</code></td>
+<td>过期的状态读取时返回 <code>null</code>，就像不存在一样</td>
+</tr>
+</tbody></table>
+<p><code>setUpdateType</code> 的另一个选项是 <code>OnReadAndWrite</code>，表示读取状态也会重新计时。</p>
+<blockquote>
+<p><strong>提醒</strong>：在 Flink 1.9.2 中，TTL 只支持<strong>处理时间</strong>，也就是按机器时钟计时。一个状态 60 秒没有被读写就算过期，与数据自带的事件时间无关。</p>
+</blockquote>
+<hr>
+<h2 id="7-状态后端"><a href="#7-状态后端" class="headerlink" title="7. 状态后端"></a>7. 状态后端</h2><p>状态存在哪里、怎样保存，由<strong>状态后端</strong>决定。</p>
+<table>
+<thead>
+<tr>
+<th>状态后端</th>
+<th>状态存放在</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MemoryStateBackend</code></td>
+<td>Java 堆内存</td>
+<td>测试、小状态</td>
+</tr>
+<tr>
+<td><code>FsStateBackend</code></td>
+<td>Java 堆内存，检查点写入文件系统</td>
+<td>一般生产环境，状态较大、需要持久化</td>
+</tr>
+<tr>
+<td><code>RocksDBStateBackend</code></td>
+<td>RocksDB（磁盘上的嵌入式数据库）</td>
+<td>状态非常大、窗口很长</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>说明</strong>：<code>RocksDBStateBackend</code> 在 1.9 中需要单独引入依赖 <code>flink-statebackend-rocksdb_2.11</code>。</p>
+</blockquote>
+<p>设置方法：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.runtime.state.filesystem.FsStateBackend;</span><br><span class="line"></span><br><span class="line">env.setStateBackend(<span class="keyword">new</span> <span class="title class_">FsStateBackend</span>(<span class="string">&quot;hdfs:///flink/checkpoints&quot;</span>, <span class="literal">true</span>));</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>第一个参数是检查点的存储位置</li>
+<li>第二个参数为 <code>true</code> 表示异步保存检查点，不会阻塞数据处理</li>
+</ul>
+<p>检查点的详细用法见第 9 章。</p>
+<hr>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>状态是程序”记住的东西”。Flink 帮你保存、恢复、隔离状态</li>
+<li>键控状态按 key 隔离，必须用在 <code>keyBy</code> 之后</li>
+<li>使用状态的三个步骤：定义描述符、在 <code>open()</code> 中获取状态、在业务方法中读写</li>
+<li><code>ValueState</code> 存一个值，<code>ListState</code> 存列表，<code>MapState</code> 存映射</li>
+<li>TTL 可以为状态设置有效期，避免状态无限增长</li>
+</ul>
+<hr>
+<p><strong>上一章：</strong> <a href="../windows/">06 窗口</a><br><strong>下一章：</strong> <a href="../process-function/">08 ProcessFunction 与侧输出</a><br><strong>返回：</strong> <a href="../home.html">教程首页</a></p>
+
+          </div>
+        </article>
+        
+<section id="post-comment" class="site-comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">评论与讨论</h2>
+  <p class="comments-note">评论保存在 GitHub Issues，登录 GitHub 后即可参与讨论。</p>
+  
+    <p class="comments-note">评论暂未开放，站点管理员尚未配置 GitHub OAuth。</p>
+  
+  <a class="comments-issues" href="https://github.com/shengnoah/markdown/issues" target="_blank" rel="noopener noreferrer">前往 GitHub Issues</a>
+</section>
+<link rel="stylesheet" href="/css/comments.css?v=mxeg8hxc">
+
+
+      </div>
+
+      
+    </div>
+  </div>
+
+  <!-- 右侧栏：当前页面目录（TOC） -->
+  <div id="book-right" class="book-right">
+    <div class="book-top-links">
+      <h3>目录</h3>
+      
+      
+        <div class="book-article-toc"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#07-%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86"><span class="toc-text">07 状态管理</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95"><span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%BB%80%E4%B9%88%E6%98%AF%E7%8A%B6%E6%80%81"><span class="toc-text">1. 什么是状态</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E7%94%A8%E5%8F%98%E9%87%8F"><span class="toc-text">1.1 为什么不能直接用变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E5%93%AA%E4%BA%9B%E5%9C%B0%E6%96%B9%E5%B7%B2%E7%BB%8F%E5%9C%A8%E7%94%A8%E7%8A%B6%E6%80%81"><span class="toc-text">1.2 哪些地方已经在用状态</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E4%B8%A4%E7%A7%8D%E7%8A%B6%E6%80%81%EF%BC%9A%E7%AE%97%E5%AD%90%E7%8A%B6%E6%80%81%E4%B8%8E%E9%94%AE%E6%8E%A7%E7%8A%B6%E6%80%81"><span class="toc-text">2. 两种状态：算子状态与键控状态</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E4%B8%80%E4%B8%AA%E6%AF%94%E6%96%B9"><span class="toc-text">2.1 一个比方</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-Rich-%E5%87%BD%E6%95%B0%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-text">3. Rich 函数与生命周期</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E6%96%B9%E6%B3%95"><span class="toc-text">3.1 生命周期方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E8%A7%82%E5%AF%9F-open-%E5%92%8C-close"><span class="toc-text">3.2 观察 open 和 close</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E4%BD%BF%E7%94%A8-ValueState"><span class="toc-text">4. 使用 ValueState</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E5%AE%8C%E6%95%B4%E4%BB%A3%E7%A0%81%EF%BC%9A%E6%B8%A9%E5%BA%A6%E8%B7%B3%E5%8F%98%E5%91%8A%E8%AD%A6"><span class="toc-text">4.1 完整代码：温度跳变告警</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E9%80%90%E9%A1%B9%E7%90%86%E8%A7%A3"><span class="toc-text">4.2 逐项理解</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E4%B8%BA%E4%BB%80%E4%B9%88%E7%8A%B6%E6%80%81%E5%8F%98%E9%87%8F%E5%A3%B0%E6%98%8E%E4%B8%BA-transient"><span class="toc-text">4.3 为什么状态变量声明为 transient</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%85%B6%E4%BB%96%E7%8A%B6%E6%80%81%E7%B1%BB%E5%9E%8B%EF%BC%9AListState-%E4%B8%8E-MapState"><span class="toc-text">5. 其他状态类型：ListState 与 MapState</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-ListState"><span class="toc-text">5.1 ListState</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-MapState"><span class="toc-text">5.2 MapState</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E8%BF%98%E6%9C%89%E4%B8%80%E7%A7%8D%EF%BC%9AReducingState-%E4%B8%8E-AggregatingState"><span class="toc-text">5.3 还有一种：ReducingState 与 AggregatingState</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E7%8A%B6%E6%80%81%E7%94%9F%E5%AD%98%E6%97%B6%E9%97%B4-TTL"><span class="toc-text">6. 状态生存时间 TTL</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E7%8A%B6%E6%80%81%E5%90%8E%E7%AB%AF"><span class="toc-text">7. 状态后端</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li></ol></li></ol></div>
+      
+    </div>
+  </div>
+
+  <!-- Book 布局脚本 -->
+  <script src="/js/book-layout.js?v=mxijbmxc"></script>
+</body>
+</html>

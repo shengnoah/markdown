@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Flink DataStream API 常用转换算子详解：map、flatMap、filter、keyBy、reduce 以及 sum、min、max、minBy、maxBy 滚动聚合，配合传感器温度实例与真实运行结果。">
+  <meta name="keywords" content="markdown, 编辑器, xianbao, 写作">
+  <meta name="author" content="Xianbao">
+  <title>04 常用转换算子 — Xianbao</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Book 布局样式 -->
+  <link rel="stylesheet" href="/css/book-layout.css?v=mxijhzbk">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="book-layout">
+
+  
+
+  <!-- 移动端右上角菜单按钮（切换左侧目录侧边栏） -->
+  <button class="book-topnav-toggle" type="button" aria-label="打开菜单">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- 顶部导航 -->
+  <nav id="nav">
+    <span id="blog-info">
+      <a href="/" title="Xianbao">
+        <span class="site-name">Xianbao</span>
+      </a>
+    </span>
+    <div id="menus">
+      <div class="menus_items">
+        <div class="menus_item">
+          <a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a>
+        </div>
+        
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 产品</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/#features"><span>功能特性</span></a>
+                  
+                
+                  
+                    <a href="/#themes"><span>主题</span></a>
+                  
+                
+                  
+                    <a href="/#download"><span>下载安装</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 教程</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/cobol/home.html"><span>COBOL</span></a>
+                  
+                
+                  
+                    <a href="/fbasic/home.html"><span>FBASIC 与 6502</span></a>
+                  
+                
+                  
+                    <a href="/flink/home.html"><span>Flink 1.9.2</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 在线工具</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <span class="menus_dropdown-heading">实用工具</span>
+                  
+                
+                  
+                    <a href="/keyboard/"><span>键盘测试</span></a>
+                  
+                
+                  
+                    <a href="/games/"><span>小游戏</span></a>
+                  
+                
+                  
+                    <span class="menus_dropdown-heading">算法演示</span>
+                  
+                
+                  
+                    <a href="/bubble-sort/"><span>冒泡排序</span></a>
+                  
+                
+                  
+                    <a href="/eight-queens/"><span>八皇后</span></a>
+                  
+                
+                  
+                    <a href="/linked-list/"><span>链表</span></a>
+                  
+                
+                  
+                    <a href="/quick-sort/"><span>快速排序</span></a>
+                  
+                
+                  
+                    <a href="/selection-sort/"><span>选择排序</span></a>
+                  
+                
+                  
+                    <a href="/stack/"><span>堆栈</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/fbasic/"><span> FBASIC 模拟器</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/lua/"><span> Lua 在线运行</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/archives/"><span> 博客</span></a>
+            </div>
+          
+        
+      </div>
+    </div>
+  </nav>
+
+  <!-- Book 布局容器 -->
+  <div id="book-container" class="book-container">
+
+    <!-- 左侧边栏：教程目录 -->
+    <div id="book-sidebar" class="book-sidebar">
+      <a class="book-back-home" href="/" title="返回首页">返回首页</a>
+
+      <div class="book-brand">
+        <div class="book-brand-header">
+          
+            <a href="/flink/home.html"><h2>Flink 1.9.2 学习教程</h2></a>
+          
+          <a class="book-brand-home" href="/" title="返回首页">返回首页</a>
+        </div>
+      </div>
+
+      <div class="book-menu">
+        <div class="menu-nav">
+          
+            
+              <h3>入门篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/home.html">教程首页</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/basics/">01 认识 Flink</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/setup/">02 环境准备与第一个程序</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/stream-basics/">03 流处理基本概念</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>核心篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/operators/">04 常用转换算子</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/time/">05 时间语义与水位线</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/windows/">06 窗口</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/state/">07 状态管理</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/process-function/">08 ProcessFunction 与侧输出</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>进阶篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/fault-tolerance/">09 容错：检查点与重启策略</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/parallelism/">10 并行度与任务链</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>实战篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/table-api/">11 Table API 与 SQL</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/socket-wordcount/">12 实战：Socket 词频统计部署到集群</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/faq/">13 常见问题与学习路线</a>
+                    
+                  </li>
+                
+              </ul>
+            
+          
+        </div>
+
+        
+        
+          <div class="book-all-tutorials">
+            <h3>📚 全部教程</h3>
+            <ul>
+              
+                <li>
+                  <a href="/cobol/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> COBOL 语言教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/fbasic/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> FBASIC 与 6502 教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/flink/home.html" class="current-tutorial">
+                    <i class="fas fa-book-open"></i>
+                    <span> Flink 1.9.2 学习教程</span>
+                  </a>
+                </li>
+              
+            </ul>
+          </div>
+        
+
+        
+
+        
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="book-main">
+      <div class="book-content">
+        <article id="book-article">
+          
+            <h1 class="book-title">04 常用转换算子</h1>
+          
+          <div id="article-container" class="book-body">
+            <h1 id="04-常用转换算子"><a href="#04-常用转换算子" class="headerlink" title="04 常用转换算子"></a>04 常用转换算子</h1><blockquote>
+<p>算子（Operator）就是数据流图上的一个”工位”。本章介绍最常用的几个算子：每个数据来了以后做什么。</p>
+</blockquote>
+<h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>
+<li><a href="#1-%E4%B8%80%E5%BC%A0%E8%A1%A8%E7%9C%8B%E6%87%82%E5%B8%B8%E7%94%A8%E7%AE%97%E5%AD%90">一张表看懂常用算子</a></li>
+<li><a href="#2-map%EF%BC%9A%E4%B8%80%E8%BF%9B%E4%B8%80%E5%87%BA">map：一进一出</a></li>
+<li><a href="#3-flatMap%EF%BC%9A%E4%B8%80%E8%BF%9B%E5%A4%9A%E5%87%BA">flatMap：一进多出</a></li>
+<li><a href="#4-filter%EF%BC%9A%E7%AD%9B%E9%80%89">filter：筛选</a></li>
+<li><a href="#5-reduce%EF%BC%9A%E4%B8%A4%E4%B8%A4%E5%90%88%E5%B9%B6">reduce：两两合并</a></li>
+<li><a href="#6-%E6%BB%9A%E5%8A%A8%E8%81%9A%E5%90%88%EF%BC%9Asum%E3%80%81min%E3%80%81max%E3%80%81minBy%E3%80%81maxBy">滚动聚合：sum、min、max、minBy、maxBy</a></li>
+<li><a href="#7-max-%E4%B8%8E-maxBy-%E7%9A%84%E5%8C%BA%E5%88%AB">max 与 maxBy 的区别</a></li>
+<li><a href="#8-%E7%AE%97%E5%AD%90%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BC%A0%E6%84%9F%E5%99%A8%E6%B8%A9%E5%BA%A6%E5%A4%84%E7%90%86">算子实战：传感器温度处理</a></li>
+</ol>
+<hr>
+<h2 id="1-一张表看懂常用算子"><a href="#1-一张表看懂常用算子" class="headerlink" title="1. 一张表看懂常用算子"></a>1. 一张表看懂常用算子</h2><table>
+<thead>
+<tr>
+<th>算子</th>
+<th>输入一条数据，输出几条</th>
+<th>用途</th>
+<th>是否需要先 keyBy</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>map</code></td>
+<td>恰好 1 条</td>
+<td>转换：把一种数据变成另一种</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>flatMap</code></td>
+<td>0 条、1 条或多条</td>
+<td>拆分：把一条拆成多条，或丢弃</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>filter</code></td>
+<td>0 条或 1 条</td>
+<td>筛选：只留下满足条件的数据</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>keyBy</code></td>
+<td>1 条（数据不变）</td>
+<td>分组：相同 key 的数据去同一个子任务</td>
+<td>本身就是分组</td>
+</tr>
+<tr>
+<td><code>reduce</code></td>
+<td>每来一条输出 1 条</td>
+<td>聚合：把两条数据合并成一条</td>
+<td><strong>是</strong></td>
+</tr>
+<tr>
+<td><code>sum</code> &#x2F; <code>min</code> &#x2F; <code>max</code> 等</td>
+<td>每来一条输出 1 条</td>
+<td>聚合：对某个字段持续累加或取最值</td>
+<td><strong>是</strong></td>
+</tr>
+</tbody></table>
+<p><strong>怎么记：</strong></p>
+<ul>
+<li>前三个（<code>map</code>、<code>flatMap</code>、<code>filter</code>）是<strong>单条数据的加工</strong></li>
+<li>后几个（<code>reduce</code>、<code>sum</code> 等）是<strong>多条数据的汇总</strong>，汇总前必须先 <code>keyBy</code> 分组</li>
+</ul>
+<hr>
+<h2 id="2-map：一进一出"><a href="#2-map：一进一出" class="headerlink" title="2. map：一进一出"></a>2. map：一进一出</h2><p><code>map</code> 对每条数据做一个转换，输入一条，输出一条。就像流水线上的”贴标签”工位。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">DataStream&lt;Long&gt; numbers = env.fromElements(<span class="number">1L</span>, <span class="number">2L</span>, <span class="number">3L</span>);</span><br><span class="line"></span><br><span class="line">numbers.map(x -&gt; x * <span class="number">2</span>).returns(Types.LONG).print(<span class="string">&quot;map&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">map&gt; 2</span><br><span class="line">map&gt; 4</span><br><span class="line">map&gt; 6</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-1-用具名类写"><a href="#2-1-用具名类写" class="headerlink" title="2.1 用具名类写"></a>2.1 用具名类写</h3><p>Lambda 写法需要 <code>returns</code>。用实现 <code>MapFunction</code> 接口的类来写，就不需要：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.functions.MapFunction;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">DoubleMapper</span> <span class="keyword">implements</span> <span class="title class_">MapFunction</span>&lt;Long, Long&gt; &#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> Long <span class="title function_">map</span><span class="params">(Long value)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> value * <span class="number">2</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用</span></span><br><span class="line">numbers.map(<span class="keyword">new</span> <span class="title class_">DoubleMapper</span>()).print(<span class="string">&quot;map&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><code>MapFunction&lt;Integer, Long&gt;</code> 的两个类型参数依次是：输入类型、输出类型。</p>
+<hr>
+<h2 id="3-flatMap：一进多出"><a href="#3-flatMap：一进多出" class="headerlink" title="3. flatMap：一进多出"></a>3. flatMap：一进多出</h2><p><code>flatMap</code> 比较灵活：输入一条，可以输出任意多条，也可以一条都不输出。</p>
+<p>典型用途是”拆分”：一篇文章拆成段落，一个段落拆成句子，一个句子拆成单词。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">DataStream&lt;String&gt; lines = env.fromElements(<span class="string">&quot;hello world&quot;</span>, <span class="string">&quot;hi flink&quot;</span>);</span><br><span class="line"></span><br><span class="line">lines.flatMap((String line, Collector&lt;String&gt; out) -&gt; &#123;</span><br><span class="line">    <span class="keyword">for</span> (String w : line.split(<span class="string">&quot; &quot;</span>)) &#123;</span><br><span class="line">        out.collect(w);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;).returns(Types.STRING).print(<span class="string">&quot;flatMap&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">flatMap&gt; hello</span><br><span class="line">flatMap&gt; world</span><br><span class="line">flatMap&gt; hi</span><br><span class="line">flatMap&gt; flink</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-1-输出零条：flatMap-可以代替-filter"><a href="#3-1-输出零条：flatMap-可以代替-filter" class="headerlink" title="3.1 输出零条：flatMap 可以代替 filter"></a>3.1 输出零条：flatMap 可以代替 filter</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">lines.flatMap((String line, Collector&lt;String&gt; out) -&gt; &#123;</span><br><span class="line">    <span class="keyword">if</span> (line.contains(<span class="string">&quot;hello&quot;</span>)) &#123;   <span class="comment">// 不包含 hello 的行，什么都不输出</span></span><br><span class="line">        out.collect(line);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;).returns(Types.STRING);</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-map、flatMap、filter-的关系"><a href="#3-2-map、flatMap、filter-的关系" class="headerlink" title="3.2 map、flatMap、filter 的关系"></a>3.2 map、flatMap、filter 的关系</h3><table>
+<thead>
+<tr>
+<th>算子</th>
+<th align="center">输出 0 条</th>
+<th align="center">输出 1 条</th>
+<th align="center">输出多条</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>map</code></td>
+<td align="center">不可以</td>
+<td align="center">可以</td>
+<td align="center">不可以</td>
+</tr>
+<tr>
+<td><code>filter</code></td>
+<td align="center">可以</td>
+<td align="center">可以</td>
+<td align="center">不可以</td>
+</tr>
+<tr>
+<td><code>flatMap</code></td>
+<td align="center">可以</td>
+<td align="center">可以</td>
+<td align="center">可以</td>
+</tr>
+</tbody></table>
+<p><code>flatMap</code> 的能力最强，但能用 <code>map</code> 或 <code>filter</code> 表达时，优先用它们，代码的意思更清楚。</p>
+<hr>
+<h2 id="4-filter：筛选"><a href="#4-filter：筛选" class="headerlink" title="4. filter：筛选"></a>4. filter：筛选</h2><p><code>filter</code> 接收一条数据，返回 <code>true</code> 表示保留，返回 <code>false</code> 表示丢弃。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">DataStream&lt;Long&gt; numbers = env.fromElements(<span class="number">1L</span>, <span class="number">2L</span>, <span class="number">3L</span>, <span class="number">4L</span>);</span><br><span class="line"></span><br><span class="line">numbers.filter(x -&gt; x % <span class="number">2</span> == <span class="number">0</span>).print(<span class="string">&quot;filter&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">filter&gt; 2</span><br><span class="line">filter&gt; 4</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-1-多个条件"><a href="#4-1-多个条件" class="headerlink" title="4.1 多个条件"></a>4.1 多个条件</h3><p>多个 <code>filter</code> 可以串联，也可以在一个 <code>filter</code> 里用 <code>&amp;&amp;</code> 合并条件：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 写法 1：串联两个 filter</span></span><br><span class="line">numbers.filter(x -&gt; x &gt; <span class="number">1</span>).filter(x -&gt; x % <span class="number">2</span> == <span class="number">0</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 写法 2：合并成一个</span></span><br><span class="line">numbers.filter(x -&gt; x &gt; <span class="number">1</span> &amp;&amp; x % <span class="number">2</span> == <span class="number">0</span>);</span><br></pre></td></tr></table></figure>
+
+<p>两种写法结果相同。</p>
+<hr>
+<h2 id="5-reduce：两两合并"><a href="#5-reduce：两两合并" class="headerlink" title="5. reduce：两两合并"></a>5. reduce：两两合并</h2><p><code>reduce</code> 必须用在 <code>keyBy</code> 之后。它把<strong>上一次的合并结果</strong>和<strong>新来的数据</strong>合并成一条新的结果。</p>
+<p>可以把 <code>reduce</code> 想成”滚雪球”：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">第 1 条数据来了：  (a, 1)        雪球 = 1</span><br><span class="line">第 2 条数据来了：  (a, 2)        雪球 = 1 + 2 = 3</span><br><span class="line">第 3 条数据来了：  (a, 5)        雪球 = 3 + 5 = 8</span><br></pre></td></tr></table></figure>
+
+<p>每滚一次，输出一次当前的雪球。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.functions.ReduceFunction;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.api.java.tuple.Tuple2;</span><br><span class="line"></span><br><span class="line">env.fromElements(Tuple2.of(<span class="string">&quot;a&quot;</span>, <span class="number">1</span>), Tuple2.of(<span class="string">&quot;b&quot;</span>, <span class="number">1</span>), Tuple2.of(<span class="string">&quot;a&quot;</span>, <span class="number">2</span>))</span><br><span class="line">        .keyBy(<span class="number">0</span>)</span><br><span class="line">        .reduce(<span class="keyword">new</span> <span class="title class_">ReduceFunction</span>&lt;Tuple2&lt;String, Integer&gt;&gt;() &#123;</span><br><span class="line">            <span class="meta">@Override</span></span><br><span class="line">            <span class="keyword">public</span> Tuple2&lt;String, Integer&gt; <span class="title function_">reduce</span><span class="params">(Tuple2&lt;String, Integer&gt; v1,</span></span><br><span class="line"><span class="params">                                                  Tuple2&lt;String, Integer&gt; v2)</span> &#123;</span><br><span class="line">                <span class="comment">// v1 是之前的雪球，v2 是新来的数据</span></span><br><span class="line">                <span class="keyword">return</span> Tuple2.of(v1.f0, v1.f1 + v2.f1);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;)</span><br><span class="line">        .print(<span class="string">&quot;reduce&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>（并行度设为 1）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">reduce&gt; (a,1)</span><br><span class="line">reduce&gt; (b,1)</span><br><span class="line">reduce&gt; (a,3)</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-1-注意-reduce-的类型"><a href="#5-1-注意-reduce-的类型" class="headerlink" title="5.1 注意 reduce 的类型"></a>5.1 注意 reduce 的类型</h3><p><code>reduce</code> 的输入和输出必须是<strong>同一种类型</strong>。上面的例子输入是 <code>Tuple2&lt;String, Integer&gt;</code>，输出也必须是 <code>Tuple2&lt;String, Integer&gt;</code>。</p>
+<p>如果想把 <code>Tuple2</code> 变成 <code>String</code>，<code>reduce</code> 做不到，需要用 <code>map</code> 或 <code>aggregate</code>。</p>
+<hr>
+<h2 id="6-滚动聚合：sum、min、max、minBy、maxBy"><a href="#6-滚动聚合：sum、min、max、minBy、maxBy" class="headerlink" title="6. 滚动聚合：sum、min、max、minBy、maxBy"></a>6. 滚动聚合：sum、min、max、minBy、maxBy</h2><p>这五个算子是 <code>reduce</code> 的”简写”，都用在 <code>keyBy</code> 之后，都对某个字段做持续的聚合。</p>
+<table>
+<thead>
+<tr>
+<th>算子</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sum(字段)</code></td>
+<td>持续求和</td>
+</tr>
+<tr>
+<td><code>min(字段)</code></td>
+<td>持续取最小值</td>
+</tr>
+<tr>
+<td><code>max(字段)</code></td>
+<td>持续取最大值</td>
+</tr>
+<tr>
+<td><code>minBy(字段)</code></td>
+<td>持续输出字段最小的那条<strong>完整记录</strong></td>
+</tr>
+<tr>
+<td><code>maxBy(字段)</code></td>
+<td>持续输出字段最大的那条<strong>完整记录</strong></td>
+</tr>
+</tbody></table>
+<p>用上一章的词频统计举例，<code>.sum(1)</code> 就是对第 1 个字段持续求和：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">(hello,1)  →  (hello,1)</span><br><span class="line">(hello,1)  →  (hello,2)</span><br><span class="line">(hello,1)  →  (hello,3)</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="7-max-与-maxBy-的区别"><a href="#7-max-与-maxBy-的区别" class="headerlink" title="7. max 与 maxBy 的区别"></a>7. max 与 maxBy 的区别</h2><p>这是新手最容易混淆的地方。它们都是”取最大值”，但输出不一样：</p>
+<ul>
+<li><strong><code>max</code><strong>：只把</strong>指定的那个字段</strong>换成最大值，<strong>其他字段保持不变</strong></li>
+<li><strong><code>maxBy</code><strong>：输出</strong>至今为止字段最大的那一条完整记录</strong></li>
+</ul>
+<p>用传感器温度来说明。数据依次到达：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">s1  ts=1  温度 30.0</span><br><span class="line">s1  ts=2  温度 35.0</span><br><span class="line">s1  ts=3  温度 28.0</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">env.fromElements(</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">1L</span>, <span class="number">30.0</span>),</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">2L</span>, <span class="number">35.0</span>),</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">3L</span>, <span class="number">28.0</span>))</span><br><span class="line">        .keyBy(<span class="string">&quot;id&quot;</span>)</span><br><span class="line">        .max(<span class="string">&quot;temperature&quot;</span>)</span><br><span class="line">        .print(<span class="string">&quot;max&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">max&gt; SensorReading&#123;id=&#x27;s1&#x27;, ts=1, temperature=30.0&#125;</span><br><span class="line">max&gt; SensorReading&#123;id=&#x27;s1&#x27;, ts=1, temperature=35.0&#125;</span><br><span class="line">max&gt; SensorReading&#123;id=&#x27;s1&#x27;, ts=1, temperature=35.0&#125;</span><br></pre></td></tr></table></figure>
+
+<p>观察第二行：温度变成了 35.0，但 ts 还是 1。<code>max</code> 只负责温度这一个字段，ts 没有被更新。第三行来的是 28.0，比 35.0 小，最大值仍然是 35.0，所以输出不变。</p>
+<p>再看 <code>maxBy</code>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">env.fromElements(</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">1L</span>, <span class="number">30.0</span>),</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">2L</span>, <span class="number">35.0</span>),</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">3L</span>, <span class="number">28.0</span>))</span><br><span class="line">        .keyBy(<span class="string">&quot;id&quot;</span>)</span><br><span class="line">        .maxBy(<span class="string">&quot;temperature&quot;</span>)</span><br><span class="line">        .print(<span class="string">&quot;maxBy&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">maxBy&gt; SensorReading&#123;id=&#x27;s1&#x27;, ts=1, temperature=30.0&#125;</span><br><span class="line">maxBy&gt; SensorReading&#123;id=&#x27;s1&#x27;, ts=2, temperature=35.0&#125;</span><br><span class="line">maxBy&gt; SensorReading&#123;id=&#x27;s1&#x27;, ts=2, temperature=35.0&#125;</span><br></pre></td></tr></table></figure>
+
+<p>第二行输出的 ts 变成了 2：35.0 来自 ts&#x3D;2 的那条数据，<code>maxBy</code> 输出的是那条完整的记录。</p>
+<h3 id="7-1-对比"><a href="#7-1-对比" class="headerlink" title="7.1 对比"></a>7.1 对比</h3><table>
+<thead>
+<tr>
+<th>到达的数据</th>
+<th><code>max</code> 的输出</th>
+<th><code>maxBy</code> 的输出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ts&#x3D;1，30.0</td>
+<td>ts&#x3D;1，30.0</td>
+<td>ts&#x3D;1，30.0</td>
+</tr>
+<tr>
+<td>ts&#x3D;2，35.0</td>
+<td>ts&#x3D;<strong>1</strong>，35.0</td>
+<td>ts&#x3D;<strong>2</strong>，35.0</td>
+</tr>
+<tr>
+<td>ts&#x3D;3，28.0</td>
+<td>ts&#x3D;1，35.0</td>
+<td>ts&#x3D;2，35.0</td>
+</tr>
+</tbody></table>
+<p>区别在第二行：</p>
+<ul>
+<li><code>max</code> 输出 <code>ts=1</code>：温度字段换成了最大值 35.0，但 ts 字段还是第一次输出的 1</li>
+<li><code>maxBy</code> 输出 <code>ts=2</code>：它输出的是 35.0 那条数据的<strong>完整记录</strong></li>
+</ul>
+<p><strong>记忆方法：</strong></p>
+<ul>
+<li><code>max</code> 只管一个字段，像”只换电池，不换整个遥控器”</li>
+<li><code>maxBy</code> 输出整条记录，像”把最好的那台机器整个搬过来”</li>
+</ul>
+<blockquote>
+<p><strong>注意</strong>：<code>max</code> 的输出是一条”拼接”出来的记录，它的其他字段可能来自不同的数据，不一定有实际意义。如果你需要完整的记录，请用 <code>maxBy</code>。</p>
+</blockquote>
+<hr>
+<h2 id="8-算子实战：传感器温度处理"><a href="#8-算子实战：传感器温度处理" class="headerlink" title="8. 算子实战：传感器温度处理"></a>8. 算子实战：传感器温度处理</h2><p>把本章的算子串起来，完成一个小任务：<strong>找出温度高于 20 度的读数，并把温度从摄氏度换算成华氏度。</strong></p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.functions.FilterFunction;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.functions.MapFunction;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.datastream.DataStream;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;</span><br><span class="line"></span><br><span class="line"><span class="type">StreamExecutionEnvironment</span> <span class="variable">env</span> <span class="operator">=</span> StreamExecutionEnvironment.getExecutionEnvironment();</span><br><span class="line">env.setParallelism(<span class="number">1</span>);</span><br><span class="line"></span><br><span class="line">DataStream&lt;SensorReading&gt; readings = env.fromElements(        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">1L</span>, <span class="number">18.0</span>),</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">2L</span>, <span class="number">25.0</span>),</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s2&quot;</span>, <span class="number">3L</span>, <span class="number">30.0</span>),</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s2&quot;</span>, <span class="number">4L</span>, <span class="number">19.0</span>));</span><br><span class="line"></span><br><span class="line">DataStream&lt;String&gt; result = readings</span><br><span class="line">        .filter(<span class="keyword">new</span> <span class="title class_">FilterFunction</span>&lt;SensorReading&gt;() &#123;</span><br><span class="line">            <span class="meta">@Override</span></span><br><span class="line">            <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">filter</span><span class="params">(SensorReading r)</span> &#123;</span><br><span class="line">                <span class="keyword">return</span> r.temperature &gt; <span class="number">20.0</span>;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;)</span><br><span class="line">        .map(<span class="keyword">new</span> <span class="title class_">MapFunction</span>&lt;SensorReading, String&gt;() &#123;</span><br><span class="line">            <span class="meta">@Override</span></span><br><span class="line">            <span class="keyword">public</span> String <span class="title function_">map</span><span class="params">(SensorReading r)</span> &#123;</span><br><span class="line">                <span class="type">double</span> <span class="variable">fahrenheit</span> <span class="operator">=</span> r.temperature * <span class="number">9</span> / <span class="number">5</span> + <span class="number">32</span>;</span><br><span class="line">                <span class="keyword">return</span> r.id + <span class="string">&quot; 在 &quot;</span> + r.ts + <span class="string">&quot; 时刻的温度：&quot;</span> + r.temperature + <span class="string">&quot; 度 = &quot;</span> + fahrenheit + <span class="string">&quot; 华氏度&quot;</span>;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;);</span><br><span class="line"></span><br><span class="line">result.print(<span class="string">&quot;换算&quot;</span>);</span><br><span class="line"></span><br><span class="line">env.execute(<span class="string">&quot;sensor-transform&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">换算&gt; s1 在 2 时刻的温度：25.0 度 = 77.0 华氏度</span><br><span class="line">换算&gt; s2 在 3 时刻的温度：30.0 度 = 86.0 华氏度</span><br></pre></td></tr></table></figure>
+
+<p>18.0 度和 19.0 度的两条数据被 <code>filter</code> 丢弃了，所以没有输出。</p>
+<hr>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li><code>map</code> 一进一出，<code>flatMap</code> 一进多出，<code>filter</code> 一进零或一出</li>
+<li><code>reduce</code> 和滚动聚合必须用在 <code>keyBy</code> 之后</li>
+<li><code>reduce</code> 的输入和输出类型必须相同</li>
+<li><code>max</code> 只更新指定字段，<code>maxBy</code> 输出完整的记录</li>
+</ul>
+<hr>
+<p><strong>上一章：</strong> <a href="../stream-basics/">03 流处理基本概念</a><br><strong>下一章：</strong> <a href="../time/">05 时间语义与水位线</a><br><strong>返回：</strong> <a href="../home.html">教程首页</a></p>
+
+          </div>
+        </article>
+        
+<section id="post-comment" class="site-comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">评论与讨论</h2>
+  <p class="comments-note">评论保存在 GitHub Issues，登录 GitHub 后即可参与讨论。</p>
+  
+    <p class="comments-note">评论暂未开放，站点管理员尚未配置 GitHub OAuth。</p>
+  
+  <a class="comments-issues" href="https://github.com/shengnoah/markdown/issues" target="_blank" rel="noopener noreferrer">前往 GitHub Issues</a>
+</section>
+<link rel="stylesheet" href="/css/comments.css?v=mxeg8hxc">
+
+
+      </div>
+
+      
+    </div>
+  </div>
+
+  <!-- 右侧栏：当前页面目录（TOC） -->
+  <div id="book-right" class="book-right">
+    <div class="book-top-links">
+      <h3>目录</h3>
+      
+      
+        <div class="book-article-toc"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#04-%E5%B8%B8%E7%94%A8%E8%BD%AC%E6%8D%A2%E7%AE%97%E5%AD%90"><span class="toc-text">04 常用转换算子</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95"><span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%B8%80%E5%BC%A0%E8%A1%A8%E7%9C%8B%E6%87%82%E5%B8%B8%E7%94%A8%E7%AE%97%E5%AD%90"><span class="toc-text">1. 一张表看懂常用算子</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-map%EF%BC%9A%E4%B8%80%E8%BF%9B%E4%B8%80%E5%87%BA"><span class="toc-text">2. map：一进一出</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E7%94%A8%E5%85%B7%E5%90%8D%E7%B1%BB%E5%86%99"><span class="toc-text">2.1 用具名类写</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-flatMap%EF%BC%9A%E4%B8%80%E8%BF%9B%E5%A4%9A%E5%87%BA"><span class="toc-text">3. flatMap：一进多出</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E8%BE%93%E5%87%BA%E9%9B%B6%E6%9D%A1%EF%BC%9AflatMap-%E5%8F%AF%E4%BB%A5%E4%BB%A3%E6%9B%BF-filter"><span class="toc-text">3.1 输出零条：flatMap 可以代替 filter</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-map%E3%80%81flatMap%E3%80%81filter-%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-text">3.2 map、flatMap、filter 的关系</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-filter%EF%BC%9A%E7%AD%9B%E9%80%89"><span class="toc-text">4. filter：筛选</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E5%A4%9A%E4%B8%AA%E6%9D%A1%E4%BB%B6"><span class="toc-text">4.1 多个条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-reduce%EF%BC%9A%E4%B8%A4%E4%B8%A4%E5%90%88%E5%B9%B6"><span class="toc-text">5. reduce：两两合并</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E6%B3%A8%E6%84%8F-reduce-%E7%9A%84%E7%B1%BB%E5%9E%8B"><span class="toc-text">5.1 注意 reduce 的类型</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E6%BB%9A%E5%8A%A8%E8%81%9A%E5%90%88%EF%BC%9Asum%E3%80%81min%E3%80%81max%E3%80%81minBy%E3%80%81maxBy"><span class="toc-text">6. 滚动聚合：sum、min、max、minBy、maxBy</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-max-%E4%B8%8E-maxBy-%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-text">7. max 与 maxBy 的区别</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E5%AF%B9%E6%AF%94"><span class="toc-text">7.1 对比</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E7%AE%97%E5%AD%90%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BC%A0%E6%84%9F%E5%99%A8%E6%B8%A9%E5%BA%A6%E5%A4%84%E7%90%86"><span class="toc-text">8. 算子实战：传感器温度处理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li></ol></li></ol></div>
+      
+    </div>
+  </div>
+
+  <!-- Book 布局脚本 -->
+  <script src="/js/book-layout.js?v=mxijbmxc"></script>
+</body>
+</html>

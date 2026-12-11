@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="什么是 Apache Flink，它能做什么，批处理与流处理的区别，Flink 的四个特点，以及 Flink 1.9.2 在版本历史中的位置。">
+  <meta name="keywords" content="markdown, 编辑器, xianbao, 写作">
+  <meta name="author" content="Xianbao">
+  <title>01 认识 Flink — Xianbao</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Book 布局样式 -->
+  <link rel="stylesheet" href="/css/book-layout.css?v=mxijhzbk">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="book-layout">
+
+  
+
+  <!-- 移动端右上角菜单按钮（切换左侧目录侧边栏） -->
+  <button class="book-topnav-toggle" type="button" aria-label="打开菜单">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- 顶部导航 -->
+  <nav id="nav">
+    <span id="blog-info">
+      <a href="/" title="Xianbao">
+        <span class="site-name">Xianbao</span>
+      </a>
+    </span>
+    <div id="menus">
+      <div class="menus_items">
+        <div class="menus_item">
+          <a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a>
+        </div>
+        
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 产品</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/#features"><span>功能特性</span></a>
+                  
+                
+                  
+                    <a href="/#themes"><span>主题</span></a>
+                  
+                
+                  
+                    <a href="/#download"><span>下载安装</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 教程</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/cobol/home.html"><span>COBOL</span></a>
+                  
+                
+                  
+                    <a href="/fbasic/home.html"><span>FBASIC 与 6502</span></a>
+                  
+                
+                  
+                    <a href="/flink/home.html"><span>Flink 1.9.2</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 在线工具</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <span class="menus_dropdown-heading">实用工具</span>
+                  
+                
+                  
+                    <a href="/keyboard/"><span>键盘测试</span></a>
+                  
+                
+                  
+                    <a href="/games/"><span>小游戏</span></a>
+                  
+                
+                  
+                    <span class="menus_dropdown-heading">算法演示</span>
+                  
+                
+                  
+                    <a href="/bubble-sort/"><span>冒泡排序</span></a>
+                  
+                
+                  
+                    <a href="/eight-queens/"><span>八皇后</span></a>
+                  
+                
+                  
+                    <a href="/linked-list/"><span>链表</span></a>
+                  
+                
+                  
+                    <a href="/quick-sort/"><span>快速排序</span></a>
+                  
+                
+                  
+                    <a href="/selection-sort/"><span>选择排序</span></a>
+                  
+                
+                  
+                    <a href="/stack/"><span>堆栈</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/fbasic/"><span> FBASIC 模拟器</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/lua/"><span> Lua 在线运行</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/archives/"><span> 博客</span></a>
+            </div>
+          
+        
+      </div>
+    </div>
+  </nav>
+
+  <!-- Book 布局容器 -->
+  <div id="book-container" class="book-container">
+
+    <!-- 左侧边栏：教程目录 -->
+    <div id="book-sidebar" class="book-sidebar">
+      <a class="book-back-home" href="/" title="返回首页">返回首页</a>
+
+      <div class="book-brand">
+        <div class="book-brand-header">
+          
+            <a href="/flink/home.html"><h2>Flink 1.9.2 学习教程</h2></a>
+          
+          <a class="book-brand-home" href="/" title="返回首页">返回首页</a>
+        </div>
+      </div>
+
+      <div class="book-menu">
+        <div class="menu-nav">
+          
+            
+              <h3>入门篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/home.html">教程首页</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/basics/">01 认识 Flink</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/setup/">02 环境准备与第一个程序</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/stream-basics/">03 流处理基本概念</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>核心篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/operators/">04 常用转换算子</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/time/">05 时间语义与水位线</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/windows/">06 窗口</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/state/">07 状态管理</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/process-function/">08 ProcessFunction 与侧输出</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>进阶篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/fault-tolerance/">09 容错：检查点与重启策略</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/parallelism/">10 并行度与任务链</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>实战篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/table-api/">11 Table API 与 SQL</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/socket-wordcount/">12 实战：Socket 词频统计部署到集群</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/faq/">13 常见问题与学习路线</a>
+                    
+                  </li>
+                
+              </ul>
+            
+          
+        </div>
+
+        
+        
+          <div class="book-all-tutorials">
+            <h3>📚 全部教程</h3>
+            <ul>
+              
+                <li>
+                  <a href="/cobol/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> COBOL 语言教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/fbasic/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> FBASIC 与 6502 教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/flink/home.html" class="current-tutorial">
+                    <i class="fas fa-book-open"></i>
+                    <span> Flink 1.9.2 学习教程</span>
+                  </a>
+                </li>
+              
+            </ul>
+          </div>
+        
+
+        
+
+        
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="book-main">
+      <div class="book-content">
+        <article id="book-article">
+          
+            <h1 class="book-title">01 认识 Flink</h1>
+          
+          <div id="article-container" class="book-body">
+            <h1 id="01-认识-Flink"><a href="#01-认识-Flink" class="headerlink" title="01 认识 Flink"></a>01 认识 Flink</h1><blockquote>
+<p>本章不写代码，先搞清楚三个问题：Flink 是什么？它和别的工具比有什么不同？为什么要学 1.9.2 这个版本？</p>
+</blockquote>
+<h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>
+<li><a href="#1-Flink-%E6%98%AF%E4%BB%80%E4%B9%88">Flink 是什么</a></li>
+<li><a href="#2-%E6%89%B9%E5%A4%84%E7%90%86%E4%B8%8E%E6%B5%81%E5%A4%84%E7%90%86">批处理与流处理</a></li>
+<li><a href="#3-Flink-%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88">Flink 能做什么</a></li>
+<li><a href="#4-Flink-%E7%9A%84%E5%9B%9B%E4%B8%AA%E7%89%B9%E7%82%B9">Flink 的四个特点</a></li>
+<li><a href="#5-Flink-%E4%B8%8E-Spark%E3%80%81Storm-%E7%9A%84%E5%AF%B9%E6%AF%94">Flink 与 Spark、Storm 的对比</a></li>
+<li><a href="#6-%E5%85%B3%E4%BA%8E-1-9-2-%E8%BF%99%E4%B8%AA%E7%89%88%E6%9C%AC">关于 1.9.2 这个版本</a></li>
+</ol>
+<hr>
+<h2 id="1-Flink-是什么"><a href="#1-Flink-是什么" class="headerlink" title="1. Flink 是什么"></a>1. Flink 是什么</h2><p>Apache Flink 是一个<strong>分布式计算引擎</strong>。你把要做的计算告诉它，它会自动把计算分发到多台机器上并行执行。</p>
+<p>一句话概括：<strong>Flink 擅长处理”一直在来”的数据。</strong></p>
+<p>“一直在来”的数据叫作<strong>数据流（Stream）</strong>，生活中的例子有：</p>
+<ul>
+<li>网站上用户不断产生的点击</li>
+<li>传感器每隔几秒上报的温度</li>
+<li>手机 App 持续上报的位置</li>
+<li>交易系统里一笔一笔的订单</li>
+</ul>
+<h3 id="一个比方"><a href="#一个比方" class="headerlink" title="一个比方"></a>一个比方</h3><p>把数据处理想象成一条<strong>洗车流水线</strong>：</p>
+<ul>
+<li><strong>数据</strong>是一辆一辆开进来的车</li>
+<li><strong>Flink 程序</strong>是流水线上的各个工位：冲水、打泡沫、擦干</li>
+<li>车流不停，流水线就一直工作</li>
+</ul>
+<p>每一辆车站在这条流水线上，都会被逐个工位处理。在 Flink 里，这条流水线叫作<strong>数据流图</strong>，工位叫作<strong>算子（Operator）</strong>。</p>
+<hr>
+<h2 id="2-批处理与流处理"><a href="#2-批处理与流处理" class="headerlink" title="2. 批处理与流处理"></a>2. 批处理与流处理</h2><p>处理数据有两种思路，理解它们的区别是理解 Flink 的关键。</p>
+<h3 id="2-1-两种思路"><a href="#2-1-两种思路" class="headerlink" title="2.1 两种思路"></a>2.1 两种思路</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>批处理</th>
+<th>流处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据像什么</td>
+<td>一桶水（有头有尾）</td>
+<td>一条河（一直流）</td>
+</tr>
+<tr>
+<td>什么时候算</td>
+<td>数据攒齐了再算</td>
+<td>数据来了就算</td>
+</tr>
+<tr>
+<td>出结果</td>
+<td>一次出全部结果</td>
+<td>结果不断更新</td>
+</tr>
+<tr>
+<td>典型工具</td>
+<td>MapReduce、Hive、Spark（批模式）</td>
+<td>Flink、Storm</td>
+</tr>
+<tr>
+<td>适合的场景</td>
+<td>月度报表、历史数据迁移</td>
+<td>实时大屏、实时告警</td>
+</tr>
+</tbody></table>
+<h3 id="2-2-用”数人数”来理解"><a href="#2-2-用”数人数”来理解" class="headerlink" title="2.2 用”数人数”来理解"></a>2.2 用”数人数”来理解</h3><p>假设你要统计一个商场今天的客流。</p>
+<p><strong>批处理的做法</strong>：等到晚上商场关门，把全天所有进门记录拿出来数一遍，得到”今天共 5000 人”。结果很准，但要等到关门才知道。</p>
+<p><strong>流处理的做法</strong>：在门口放一个计数器，每进一个人就加 1。任何时刻你都能知道”到现在为止进了多少人”，但这个数一直在变。</p>
+<h3 id="2-3-一个有意思的区别：早到的数据可能”迟到了”"><a href="#2-3-一个有意思的区别：早到的数据可能”迟到了”" class="headerlink" title="2.3 一个有意思的区别：早到的数据可能”迟到了”"></a>2.3 一个有意思的区别：早到的数据可能”迟到了”</h3><p>批处理没有这个问题，因为数据都到齐了才开始算。</p>
+<p>流处理则不一样。看这组传感器数据，每个括号里是（发送时间，温度）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">设备 A 在 10:00:03 发出 25 度</span><br><span class="line">设备 B 在 10:00:01 发出 22 度   ← 它的时间更早，但更晚才到达</span><br></pre></td></tr></table></figure>
+
+<p>设备 B 的数据”时间更早”，却”来得更晚”，这种现象叫作<strong>乱序（Out of Order）</strong>。网络延迟、设备重传都会造成乱序。</p>
+<p>如果简单认为”时间到了就不再等”，那么设备 B 的这条数据就会被漏掉。Flink 用<strong>水位线（Watermark）</strong>来解决这个问题，第 5 章会详细讲。现在只要记住：<strong>流处理里，”什么时候算”和”数据的时间”是两回事。</strong></p>
+<hr>
+<h2 id="3-Flink-能做什么"><a href="#3-Flink-能做什么" class="headerlink" title="3. Flink 能做什么"></a>3. Flink 能做什么</h2><h3 id="3-1-典型场景"><a href="#3-1-典型场景" class="headerlink" title="3.1 典型场景"></a>3.1 典型场景</h3><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>实时大屏</td>
+<td>双 11 大屏上的成交额，每秒都在刷新</td>
+</tr>
+<tr>
+<td>实时告警</td>
+<td>信用卡 1 分钟内连续刷 5 次，马上报警</td>
+</tr>
+<tr>
+<td>实时 ETL</td>
+<td>把业务数据库的变更实时同步到数据仓库</td>
+</tr>
+<tr>
+<td>实时报表</td>
+<td>每分钟统计一次各商品的销量</td>
+</tr>
+<tr>
+<td>复杂事件处理</td>
+<td>用户”浏览 → 加购 → 下单”三步在 10 分钟内完成时发放优惠券</td>
+</tr>
+<tr>
+<td>搜索引擎的实时索引</td>
+<td>新商品上架后几秒内就能被搜到</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-一个贯穿本教程的例子"><a href="#3-2-一个贯穿本教程的例子" class="headerlink" title="3.2 一个贯穿本教程的例子"></a>3.2 一个贯穿本教程的例子</h3><p>后面的章节会反复用到”传感器温度”这个例子：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">传感器编号, 时间戳, 温度</span><br><span class="line">s1, 1000, 20.0</span><br><span class="line">s2, 2000, 30.0</span><br><span class="line">s1, 3000, 23.0</span><br></pre></td></tr></table></figure>
+
+<p>围绕这份数据，本教程会做这些事：</p>
+<ul>
+<li>每隔 5 秒统计一次每个传感器的平均温度（<strong>窗口</strong>）</li>
+<li>温度比上一次升高超过 5 度就告警（<strong>状态</strong>）</li>
+<li>温度低于 10 度的数据单独挑出来（<strong>侧输出</strong>）</li>
+<li>程序中途挂掉，重启后接着之前的数继续算（<strong>检查点</strong>）</li>
+</ul>
+<hr>
+<h2 id="4-Flink-的四个特点"><a href="#4-Flink-的四个特点" class="headerlink" title="4. Flink 的四个特点"></a>4. Flink 的四个特点</h2><h3 id="4-1-真正的流处理"><a href="#4-1-真正的流处理" class="headerlink" title="4.1 真正的流处理"></a>4.1 真正的流处理</h3><p>Flink 把一切数据都看作流：无限的数据是流，有限的数据是”有头有尾的流”。所以同一套代码既能做流处理，也能做批处理。</p>
+<h3 id="4-2-事件时间"><a href="#4-2-事件时间" class="headerlink" title="4.2 事件时间"></a>4.2 事件时间</h3><p>Flink 可以按照<strong>数据自身携带的时间</strong>来计算，而不是按照”机器收到数据的时间”。数据晚到、乱序也能被正确处理。</p>
+<h3 id="4-3-有状态"><a href="#4-3-有状态" class="headerlink" title="4.3 有状态"></a>4.3 有状态</h3><p>“状态”就是程序运行过程中记住的东西，比如”到目前为止的累计和”。Flink 自带状态管理，你不需要自己写数据库来保存中间结果。</p>
+<h3 id="4-4-容错"><a href="#4-4-容错" class="headerlink" title="4.4 容错"></a>4.4 容错</h3><p>机器会坏，程序会崩。Flink 通过<strong>检查点（Checkpoint）</strong>定期保存状态，程序崩了可以从上一次保存的地方继续，而且<strong>不丢数据、不重复计算</strong>。</p>
+<hr>
+<h2 id="5-Flink-与-Spark、Storm-的对比"><a href="#5-Flink-与-Spark、Storm-的对比" class="headerlink" title="5. Flink 与 Spark、Storm 的对比"></a>5. Flink 与 Spark、Storm 的对比</h2><table>
+<thead>
+<tr>
+<th></th>
+<th>Storm</th>
+<th>Spark Streaming</th>
+<th>Flink</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>处理方式</td>
+<td>一条一条处理</td>
+<td>把流切成小批处理</td>
+<td>一条一条处理</td>
+</tr>
+<tr>
+<td>延迟</td>
+<td>很低（毫秒级）</td>
+<td>较高（秒级）</td>
+<td>很低（毫秒级）</td>
+</tr>
+<tr>
+<td>事件时间</td>
+<td>不支持</td>
+<td>支持</td>
+<td>支持，且是核心设计</td>
+</tr>
+<tr>
+<td>状态管理</td>
+<td>需要自己实现</td>
+<td>有</td>
+<td>有，功能完整</td>
+</tr>
+<tr>
+<td>容错</td>
+<td>记录每条消息（至少一次）</td>
+<td>检查点</td>
+<td>检查点，精确一次</td>
+</tr>
+</tbody></table>
+<p><strong>怎么选？</strong></p>
+<ul>
+<li>秒级延迟就能满足、已经在用 Spark：继续用 Spark 即可</li>
+<li>需要毫秒级延迟、复杂的时间计算、精确一次：选 Flink</li>
+</ul>
+<hr>
+<h2 id="6-关于-1-9-2-这个版本"><a href="#6-关于-1-9-2-这个版本" class="headerlink" title="6. 关于 1.9.2 这个版本"></a>6. 关于 1.9.2 这个版本</h2><p>Flink 的版本更新很快，API 也有过几次大变化。下表是 1.9.2 前后的关键变化：</p>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>发布时间</th>
+<th>与本教程相关的变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1.9</td>
+<td>2019 年 8 月</td>
+<td>加入 Blink Planner</td>
+</tr>
+<tr>
+<td><strong>1.9.2</strong></td>
+<td><strong>2020 年 1 月</strong></td>
+<td><strong>本教程使用的版本，1.9 系列的修复版</strong></td>
+</tr>
+<tr>
+<td>1.11</td>
+<td>2020 年 7 月</td>
+<td>加入 <code>WatermarkStrategy</code></td>
+</tr>
+<tr>
+<td>1.13</td>
+<td>2021 年 4 月</td>
+<td>Kafka 连接器中已有 <code>KafkaSource</code></td>
+</tr>
+</tbody></table>
+<p>表中的发布时间来自 Flink 官网的发布列表。</p>
+<h3 id="为什么版本很重要"><a href="#为什么版本很重要" class="headerlink" title="为什么版本很重要"></a>为什么版本很重要</h3><p>网上很多教程是按新版本写的。如果你在 1.9.2 上照着写，会遇到这些问题：</p>
+<table>
+<thead>
+<tr>
+<th>新版本的写法</th>
+<th>在 1.9.2 上的情况</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>WatermarkStrategy.forBoundedOutOfOrderness(...)</code></td>
+<td>没有这个类，改用 <code>BoundedOutOfOrdernessTimestampExtractor</code></td>
+</tr>
+<tr>
+<td><code>env.fromSource(kafkaSource, ...)</code></td>
+<td>1.9.2 没有 <code>KafkaSource</code>，改用 <code>addSource</code> 配合 Kafka 连接器</td>
+</tr>
+</tbody></table>
+<p><strong>所以：学 1.9.2，请使用 1.9.2 的写法。</strong> 本教程的每一行代码都在 1.9.2 上实际运行过，可以放心照抄。</p>
+<hr>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>Flink 是分布式流处理引擎，擅长处理”一直在来”的数据</li>
+<li>批处理是”攒够了再算”，流处理是”来了就算”</li>
+<li>流处理的两个难题：数据乱序、程序会崩。Flink 用水位线和检查点解决它们</li>
+<li>Flink 1.9.2 与新版本的 API 差异很大，学习时务必注意版本</li>
+</ul>
+<hr>
+<p><strong>下一章：</strong> <a href="../setup/">02 环境准备与第一个程序</a><br><strong>返回：</strong> <a href="../home.html">教程首页</a></p>
+
+          </div>
+        </article>
+        
+<section id="post-comment" class="site-comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">评论与讨论</h2>
+  <p class="comments-note">评论保存在 GitHub Issues，登录 GitHub 后即可参与讨论。</p>
+  
+    <p class="comments-note">评论暂未开放，站点管理员尚未配置 GitHub OAuth。</p>
+  
+  <a class="comments-issues" href="https://github.com/shengnoah/markdown/issues" target="_blank" rel="noopener noreferrer">前往 GitHub Issues</a>
+</section>
+<link rel="stylesheet" href="/css/comments.css?v=mxeg8hxc">
+
+
+      </div>
+
+      
+    </div>
+  </div>
+
+  <!-- 右侧栏：当前页面目录（TOC） -->
+  <div id="book-right" class="book-right">
+    <div class="book-top-links">
+      <h3>目录</h3>
+      
+      
+        <div class="book-article-toc"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#01-%E8%AE%A4%E8%AF%86-Flink"><span class="toc-text">01 认识 Flink</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95"><span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-Flink-%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-text">1. Flink 是什么</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E6%AF%94%E6%96%B9"><span class="toc-text">一个比方</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%89%B9%E5%A4%84%E7%90%86%E4%B8%8E%E6%B5%81%E5%A4%84%E7%90%86"><span class="toc-text">2. 批处理与流处理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E4%B8%A4%E7%A7%8D%E6%80%9D%E8%B7%AF"><span class="toc-text">2.1 两种思路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E7%94%A8%E2%80%9D%E6%95%B0%E4%BA%BA%E6%95%B0%E2%80%9D%E6%9D%A5%E7%90%86%E8%A7%A3"><span class="toc-text">2.2 用”数人数”来理解</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E4%B8%80%E4%B8%AA%E6%9C%89%E6%84%8F%E6%80%9D%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9A%E6%97%A9%E5%88%B0%E7%9A%84%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%83%BD%E2%80%9D%E8%BF%9F%E5%88%B0%E4%BA%86%E2%80%9D"><span class="toc-text">2.3 一个有意思的区别：早到的数据可能”迟到了”</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-Flink-%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88"><span class="toc-text">3. Flink 能做什么</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E5%85%B8%E5%9E%8B%E5%9C%BA%E6%99%AF"><span class="toc-text">3.1 典型场景</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E4%B8%80%E4%B8%AA%E8%B4%AF%E7%A9%BF%E6%9C%AC%E6%95%99%E7%A8%8B%E7%9A%84%E4%BE%8B%E5%AD%90"><span class="toc-text">3.2 一个贯穿本教程的例子</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-Flink-%E7%9A%84%E5%9B%9B%E4%B8%AA%E7%89%B9%E7%82%B9"><span class="toc-text">4. Flink 的四个特点</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E7%9C%9F%E6%AD%A3%E7%9A%84%E6%B5%81%E5%A4%84%E7%90%86"><span class="toc-text">4.1 真正的流处理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E4%BA%8B%E4%BB%B6%E6%97%B6%E9%97%B4"><span class="toc-text">4.2 事件时间</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E6%9C%89%E7%8A%B6%E6%80%81"><span class="toc-text">4.3 有状态</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-4-%E5%AE%B9%E9%94%99"><span class="toc-text">4.4 容错</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-Flink-%E4%B8%8E-Spark%E3%80%81Storm-%E7%9A%84%E5%AF%B9%E6%AF%94"><span class="toc-text">5. Flink 与 Spark、Storm 的对比</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E5%85%B3%E4%BA%8E-1-9-2-%E8%BF%99%E4%B8%AA%E7%89%88%E6%9C%AC"><span class="toc-text">6. 关于 1.9.2 这个版本</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E7%89%88%E6%9C%AC%E5%BE%88%E9%87%8D%E8%A6%81"><span class="toc-text">为什么版本很重要</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li></ol></li></ol></div>
+      
+    </div>
+  </div>
+
+  <!-- Book 布局脚本 -->
+  <script src="/js/book-layout.js?v=mxijbmxc"></script>
+</body>
+</html>

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Flink 1.9.2 学习过程中常见的问题：编译报错、运行时异常、窗口不触发、定时器不触发的原因与解决办法，以及学完本教程后的进阶路线。">
+  <meta name="keywords" content="markdown, 编辑器, xianbao, 写作">
+  <meta name="author" content="Xianbao">
+  <title>13 常见问题与学习路线 — Xianbao</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Book 布局样式 -->
+  <link rel="stylesheet" href="/css/book-layout.css?v=mxijhzbk">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="book-layout">
+
+  
+
+  <!-- 移动端右上角菜单按钮（切换左侧目录侧边栏） -->
+  <button class="book-topnav-toggle" type="button" aria-label="打开菜单">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- 顶部导航 -->
+  <nav id="nav">
+    <span id="blog-info">
+      <a href="/" title="Xianbao">
+        <span class="site-name">Xianbao</span>
+      </a>
+    </span>
+    <div id="menus">
+      <div class="menus_items">
+        <div class="menus_item">
+          <a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a>
+        </div>
+        
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 产品</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/#features"><span>功能特性</span></a>
+                  
+                
+                  
+                    <a href="/#themes"><span>主题</span></a>
+                  
+                
+                  
+                    <a href="/#download"><span>下载安装</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 教程</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/cobol/home.html"><span>COBOL</span></a>
+                  
+                
+                  
+                    <a href="/fbasic/home.html"><span>FBASIC 与 6502</span></a>
+                  
+                
+                  
+                    <a href="/flink/home.html"><span>Flink 1.9.2</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 在线工具</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <span class="menus_dropdown-heading">实用工具</span>
+                  
+                
+                  
+                    <a href="/keyboard/"><span>键盘测试</span></a>
+                  
+                
+                  
+                    <a href="/games/"><span>小游戏</span></a>
+                  
+                
+                  
+                    <span class="menus_dropdown-heading">算法演示</span>
+                  
+                
+                  
+                    <a href="/bubble-sort/"><span>冒泡排序</span></a>
+                  
+                
+                  
+                    <a href="/eight-queens/"><span>八皇后</span></a>
+                  
+                
+                  
+                    <a href="/linked-list/"><span>链表</span></a>
+                  
+                
+                  
+                    <a href="/quick-sort/"><span>快速排序</span></a>
+                  
+                
+                  
+                    <a href="/selection-sort/"><span>选择排序</span></a>
+                  
+                
+                  
+                    <a href="/stack/"><span>堆栈</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/fbasic/"><span> FBASIC 模拟器</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/lua/"><span> Lua 在线运行</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/archives/"><span> 博客</span></a>
+            </div>
+          
+        
+      </div>
+    </div>
+  </nav>
+
+  <!-- Book 布局容器 -->
+  <div id="book-container" class="book-container">
+
+    <!-- 左侧边栏：教程目录 -->
+    <div id="book-sidebar" class="book-sidebar">
+      <a class="book-back-home" href="/" title="返回首页">返回首页</a>
+
+      <div class="book-brand">
+        <div class="book-brand-header">
+          
+            <a href="/flink/home.html"><h2>Flink 1.9.2 学习教程</h2></a>
+          
+          <a class="book-brand-home" href="/" title="返回首页">返回首页</a>
+        </div>
+      </div>
+
+      <div class="book-menu">
+        <div class="menu-nav">
+          
+            
+              <h3>入门篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/home.html">教程首页</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/basics/">01 认识 Flink</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/setup/">02 环境准备与第一个程序</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/stream-basics/">03 流处理基本概念</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>核心篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/operators/">04 常用转换算子</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/time/">05 时间语义与水位线</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/windows/">06 窗口</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/state/">07 状态管理</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/process-function/">08 ProcessFunction 与侧输出</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>进阶篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/fault-tolerance/">09 容错：检查点与重启策略</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/parallelism/">10 并行度与任务链</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>实战篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/table-api/">11 Table API 与 SQL</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/socket-wordcount/">12 实战：Socket 词频统计部署到集群</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/faq/">13 常见问题与学习路线</a>
+                    
+                  </li>
+                
+              </ul>
+            
+          
+        </div>
+
+        
+        
+          <div class="book-all-tutorials">
+            <h3>📚 全部教程</h3>
+            <ul>
+              
+                <li>
+                  <a href="/cobol/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> COBOL 语言教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/fbasic/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> FBASIC 与 6502 教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/flink/home.html" class="current-tutorial">
+                    <i class="fas fa-book-open"></i>
+                    <span> Flink 1.9.2 学习教程</span>
+                  </a>
+                </li>
+              
+            </ul>
+          </div>
+        
+
+        
+
+        
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="book-main">
+      <div class="book-content">
+        <article id="book-article">
+          
+            <h1 class="book-title">13 常见问题与学习路线</h1>
+          
+          <div id="article-container" class="book-body">
+            <h1 id="13-常见问题与学习路线"><a href="#13-常见问题与学习路线" class="headerlink" title="13 常见问题与学习路线"></a>13 常见问题与学习路线</h1><blockquote>
+<p>这一章把前面各章提到过的错误集中起来，方便遇到问题时查阅。最后给出继续学习的建议。</p>
+</blockquote>
+<h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>
+<li><a href="#1-%E7%BC%96%E8%AF%91%E9%94%99%E8%AF%AF">编译错误</a></li>
+<li><a href="#2-%E8%BF%90%E8%A1%8C%E6%97%B6%E5%BC%82%E5%B8%B8">运行时异常</a></li>
+<li><a href="#3-%E7%A8%8B%E5%BA%8F%E8%BF%90%E8%A1%8C%E4%BA%86%EF%BC%8C%E4%BD%86%E6%B2%A1%E6%9C%89%E8%BE%93%E5%87%BA">程序运行了，但没有输出</a></li>
+<li><a href="#4-%E7%AA%97%E5%8F%A3%E6%B2%A1%E6%9C%89%E8%BE%93%E5%87%BA%E7%BB%93%E6%9E%9C">窗口没有输出结果</a></li>
+<li><a href="#5-%E5%AE%9A%E6%97%B6%E5%99%A8%E6%B2%A1%E6%9C%89%E8%A7%A6%E5%8F%91">定时器没有触发</a></li>
+<li><a href="#6-%E6%8F%90%E4%BA%A4%E5%88%B0%E9%9B%86%E7%BE%A4%E5%A4%B1%E8%B4%A5">提交到集群失败</a></li>
+<li><a href="#7-%E6%A3%80%E6%9F%A5%E9%97%AE%E9%A2%98%E7%9A%84%E4%B8%80%E8%88%AC%E6%96%B9%E6%B3%95">检查问题的一般方法</a></li>
+<li><a href="#8-%E7%BB%A7%E7%BB%AD%E5%AD%A6%E4%B9%A0%E7%9A%84%E8%B7%AF%E7%BA%BF">继续学习的路线</a></li>
+</ol>
+<hr>
+<h2 id="1-编译错误"><a href="#1-编译错误" class="headerlink" title="1. 编译错误"></a>1. 编译错误</h2><h3 id="1-1-找不到符号-CheckpointingMode"><a href="#1-1-找不到符号-CheckpointingMode" class="headerlink" title="1.1 找不到符号 CheckpointingMode"></a>1.1 找不到符号 <code>CheckpointingMode</code></h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">错误: 找不到符号</span><br><span class="line">  符号:   类 CheckpointingMode</span><br></pre></td></tr></table></figure>
+
+<p><strong>原因</strong>：导入的包不对。<code>CheckpointingMode</code> 在 <code>org.apache.flink.streaming.api</code> 包中。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 错误</span></span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.environment.CheckpointingMode;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 正确</span></span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.CheckpointingMode;</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-2-找不到符号-getRuntimeContext"><a href="#1-2-找不到符号-getRuntimeContext" class="headerlink" title="1.2 找不到符号 getRuntimeContext()"></a>1.2 找不到符号 <code>getRuntimeContext()</code></h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">错误: 找不到符号</span><br><span class="line">  符号:   方法 getRuntimeContext()</span><br></pre></td></tr></table></figure>
+
+<p><strong>原因</strong>：在普通的 <code>MapFunction</code> 或 <code>FlatMapFunction</code> 中调用了 <code>getRuntimeContext()</code>。这个方法只有 Rich 函数才有。</p>
+<p><strong>解决办法</strong>：把函数的父类换成带 Rich 前缀的类，例如 <code>RichMapFunction</code>、<code>RichFlatMapFunction</code>。</p>
+<h3 id="1-3-找不到符号-getSideOutput"><a href="#1-3-找不到符号-getSideOutput" class="headerlink" title="1.3 找不到符号 getSideOutput"></a>1.3 找不到符号 <code>getSideOutput</code></h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">错误: 找不到符号</span><br><span class="line">  符号:   方法 getSideOutput(OutputTag&lt;String&gt;)</span><br></pre></td></tr></table></figure>
+
+<p><strong>原因</strong>：<code>getSideOutput</code> 只能用在 <code>SingleOutputStreamOperator</code> 类型的对象上。如果变量声明成了 <code>DataStream</code>，就不能调用它。</p>
+<p><strong>解决办法</strong>：把接收结果的变量声明为 <code>SingleOutputStreamOperator</code>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">SingleOutputStreamOperator&lt;String&gt; main = stream.process(<span class="keyword">new</span> <span class="title class_">Monitor</span>());</span><br><span class="line">DataStream&lt;String&gt; side = main.getSideOutput(LOW_TEMP);</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-4-process-方法“找不到合适的方法”"><a href="#1-4-process-方法“找不到合适的方法”" class="headerlink" title="1.4 process 方法“找不到合适的方法”"></a>1.4 process 方法“找不到合适的方法”</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">对于process(CountWithWindow)，找不到合适的方法</span><br><span class="line">  (参数不匹配; CountWithWindow无法转换为</span><br><span class="line">   ProcessWindowFunction&lt;SensorReading,R,Tuple,TimeWindow&gt;)</span><br></pre></td></tr></table></figure>
+
+<p><strong>原因</strong>：<code>keyBy(&quot;id&quot;)</code> 用字段名做 key 时，key 的类型是 <code>Tuple</code>。窗口函数或处理函数中声明的 KEY 类型却是 <code>String</code>。</p>
+<p><strong>解决办法</strong>：把第三个泛型参数改成 <code>Tuple</code>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ProcessWindowFunction&lt;SensorReading, String, Tuple, TimeWindow&gt;</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-5-提示程序包不存在"><a href="#1-5-提示程序包不存在" class="headerlink" title="1.5 提示程序包不存在"></a>1.5 提示程序包不存在</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">错误: 程序包org.apache.flink.xxx不存在</span><br></pre></td></tr></table></figure>
+
+<p><strong>原因</strong>：依赖没有下载成功，或者用到的类不在已引入的依赖中。</p>
+<p><strong>解决办法</strong>：先确认 <code>pom.xml</code> 保存后重新加载了 Maven 项目，再确认镜像配置可用。如果是 Table 相关的类，检查是否引入了 <code>flink-table-api-java-bridge_2.11</code> 和规划器的依赖。</p>
+<h3 id="1-6-找不到-WatermarkStrategy"><a href="#1-6-找不到-WatermarkStrategy" class="headerlink" title="1.6 找不到 WatermarkStrategy"></a>1.6 找不到 <code>WatermarkStrategy</code></h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">错误: 找不到符号</span><br><span class="line">  符号:   类 WatermarkStrategy</span><br></pre></td></tr></table></figure>
+
+<p><strong>原因</strong>：<code>WatermarkStrategy</code> 是 Flink 1.11 才加入的，1.9.2 中没有这个类。</p>
+<p><strong>解决办法</strong>：在 1.9.2 中使用 <code>BoundedOutOfOrdernessTimestampExtractor</code>，写法见第 5 章。</p>
+<hr>
+<h2 id="2-运行时异常"><a href="#2-运行时异常" class="headerlink" title="2. 运行时异常"></a>2. 运行时异常</h2><h3 id="2-1-InvalidTypesException：无法确定返回类型"><a href="#2-1-InvalidTypesException：无法确定返回类型" class="headerlink" title="2.1 InvalidTypesException：无法确定返回类型"></a>2.1 InvalidTypesException：无法确定返回类型</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">InvalidTypesException: The return type of function &#x27;main(...)&#x27; could not be determined automatically,</span><br><span class="line">due to type erasure.</span><br><span class="line">Caused by: InvalidTypesException: The generic type parameters of &#x27;Collector&#x27; are missing.</span><br></pre></td></tr></table></figure>
+
+<p><strong>原因</strong>：Lambda 表达式中丢失了泛型信息，Flink 推断不出输出的类型。</p>
+<p><strong>解决办法</strong>：在算子后面加上 <code>.returns(...)</code>，或者改用实现接口的具名类。详见第 3 章第 8 节。</p>
+<h3 id="2-2-Connection-refused"><a href="#2-2-Connection-refused" class="headerlink" title="2.2 Connection refused"></a>2.2 Connection refused</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">java.net.ConnectException: Connection refused (Connection refused)</span><br></pre></td></tr></table></figure>
+
+<p><strong>原因</strong>：使用 <code>socketTextStream</code> 时，指定的端口上没有程序在监听。常见的情况是先启动了 Flink 程序，后启动 <code>nc</code>。</p>
+<p><strong>解决办法</strong>：先在另一个终端执行 <code>nc -lk 9999</code>，再启动 Flink 程序。</p>
+<h3 id="2-3-Could-not-instantiate-the-executor"><a href="#2-3-Could-not-instantiate-the-executor" class="headerlink" title="2.3 Could not instantiate the executor"></a>2.3 Could not instantiate the executor</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">TableException: Could not instantiate the executor. Make sure a planner module is on the classpath</span><br></pre></td></tr></table></figure>
+
+<p><strong>原因</strong>：代码中指定了一种规划器，但是 <code>pom.xml</code> 中没有引入对应的规划器依赖。</p>
+<p><strong>解决办法</strong>：确认设置中的规划器与依赖相对应，详见第 11 章第 6 节。</p>
+<h3 id="2-4-NoClassDefFoundError：ContextEnvironment"><a href="#2-4-NoClassDefFoundError：ContextEnvironment" class="headerlink" title="2.4 NoClassDefFoundError：ContextEnvironment"></a>2.4 NoClassDefFoundError：ContextEnvironment</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">java.lang.NoClassDefFoundError: org/apache/flink/client/program/ContextEnvironment</span><br></pre></td></tr></table></figure>
+
+<p><strong>原因</strong>：在 IDEA 中运行程序时，类路径上没有 <code>flink-clients</code>。</p>
+<p><strong>解决办法</strong>：在 <code>pom.xml</code> 中引入 <code>flink-clients_2.11</code> 依赖，详见第 2 章第 5 节。</p>
+<hr>
+<h2 id="3-程序运行了，但没有输出"><a href="#3-程序运行了，但没有输出" class="headerlink" title="3. 程序运行了，但没有输出"></a>3. 程序运行了，但没有输出</h2><p>按下面的顺序检查：</p>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>是否调用了 <code>env.execute()</code></td>
+<td>Flink 是惰性执行的，没有这一行程序不会真正计算</td>
+</tr>
+<tr>
+<td>是否连接了输出算子</td>
+<td>例如 <code>print()</code>，或者 <code>addSink(...)</code></td>
+</tr>
+<tr>
+<td>读取数据的方式是否正确</td>
+<td><code>socketTextStream</code> 需要数据源先启动，并且输入后要回车</td>
+</tr>
+<tr>
+<td>过滤条件是否太严格</td>
+<td><code>filter</code> 可能把所有数据都丢弃了</td>
+</tr>
+</tbody></table>
+<p>可以用一个最简单的程序确认环境是否正常：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">env.fromElements(<span class="string">&quot;hello&quot;</span>).print();</span><br><span class="line">env.execute(<span class="string">&quot;test&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>如果这个程序有输出，说明环境正常，问题出在程序的逻辑上。</p>
+<hr>
+<h2 id="4-窗口没有输出结果"><a href="#4-窗口没有输出结果" class="headerlink" title="4. 窗口没有输出结果"></a>4. 窗口没有输出结果</h2><h3 id="4-1-数据源是有限的"><a href="#4-1-数据源是有限的" class="headerlink" title="4.1 数据源是有限的"></a>4.1 数据源是有限的</h3><p>用 <code>fromElements</code> 或 <code>readTextFile</code> 创建的流，数据会很快处理完。这种情况下的表现是：窗口的结果在程序结束时一次性全部输出。</p>
+<p>这是正常现象。Flink 在输入结束时把水位线推到最大值，所有还开着的窗口都被触发。</p>
+<h3 id="4-2-数据源是持续的，但窗口一直不触发"><a href="#4-2-数据源是持续的，但窗口一直不触发" class="headerlink" title="4.2 数据源是持续的，但窗口一直不触发"></a>4.2 数据源是持续的，但窗口一直不触发</h3><p>事件时间窗口由水位线触发。水位线没有到达窗口的结束时间，窗口就不会输出。可能的原因有：</p>
+<table>
+<thead>
+<tr>
+<th>原因</th>
+<th>检查方法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>没有分配时间戳和水位线</td>
+<td>确认调用了 <code>assignTimestampsAndWatermarks</code></td>
+</tr>
+<tr>
+<td>没有设置事件时间</td>
+<td>确认调用了 <code>env.setStreamTimeCharacteristic(TimeCharacteristic.EventTime)</code></td>
+</tr>
+<tr>
+<td>等待时间设置得太长</td>
+<td>水位线等于最大事件时间减去等待时间，等待时间越长窗口越晚触发</td>
+</tr>
+<tr>
+<td>某个数据源一直没有数据</td>
+<td>多个输入时，水位线取所有输入中最小的那个</td>
+</tr>
+<tr>
+<td>数据的事件时间本身没有推进</td>
+<td>检查 <code>extractTimestamp</code> 返回的是不是正确的时间戳字段</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="5-定时器没有触发"><a href="#5-定时器没有触发" class="headerlink" title="5. 定时器没有触发"></a>5. 定时器没有触发</h2><h3 id="5-1-作业在定时器到点之前就结束了"><a href="#5-1-作业在定时器到点之前就结束了" class="headerlink" title="5.1 作业在定时器到点之前就结束了"></a>5.1 作业在定时器到点之前就结束了</h3><p>处理时间定时器到点时，作业必须还在运行。用 <code>fromElements</code> 创建的流，数据一瞬间就处理完了，作业在定时器触发之前就已经结束。</p>
+<p><strong>解决办法</strong>：使用持续的数据源，例如 <code>socketTextStream</code>。</p>
+<h3 id="5-2-事件时间定时器"><a href="#5-2-事件时间定时器" class="headerlink" title="5.2 事件时间定时器"></a>5.2 事件时间定时器</h3><p>事件时间定时器由水位线触发。水位线没有到达注册的时刻，定时器就不会触发。排查方法与第 4 节相同。</p>
+<h3 id="5-3-同一时刻只会有一个定时器"><a href="#5-3-同一时刻只会有一个定时器" class="headerlink" title="5.3 同一时刻只会有一个定时器"></a>5.3 同一时刻只会有一个定时器</h3><p>每个 key 在同一个时刻最多只有一个定时器。如果希望每次收到数据都重新开始计时，需要先删除旧的定时器，再注册新的，写法见第 8 章第 3 节。</p>
+<hr>
+<h2 id="6-提交到集群失败"><a href="#6-提交到集群失败" class="headerlink" title="6. 提交到集群失败"></a>6. 提交到集群失败</h2><h3 id="6-1-找不到入口类"><a href="#6-1-找不到入口类" class="headerlink" title="6.1 找不到入口类"></a>6.1 找不到入口类</h3><p>提交作业时需要用 <code>-c</code> 指定入口类。类名要写完整的包名，例如 <code>com.example.SocketWordCount</code>。</p>
+<h3 id="6-2-作业一直在等待，最后失败"><a href="#6-2-作业一直在等待，最后失败" class="headerlink" title="6.2 作业一直在等待，最后失败"></a>6.2 作业一直在等待，最后失败</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">NoResourceAvailableException: Could not allocate all requires slots within timeout of 300000 ms.</span><br></pre></td></tr></table></figure>
+
+<p><strong>原因</strong>：集群上的 slot 数量少于作业需要的数量。</p>
+<p><strong>解决办法</strong>：增加 TaskManager 的 slot 数量（修改 <code>flink-conf.yaml</code> 中的 <code>taskmanager.numberOfTaskSlots</code>），或者降低作业的并行度。</p>
+<h3 id="6-3-作业需要的-Flink-版本或-Scala-版本与集群不一致"><a href="#6-3-作业需要的-Flink-版本或-Scala-版本与集群不一致" class="headerlink" title="6.3 作业需要的 Flink 版本或 Scala 版本与集群不一致"></a>6.3 作业需要的 Flink 版本或 Scala 版本与集群不一致</h3><p>提交到集群的 jar 包，要使用与集群相同版本、相同 Scala 版本的 Flink 依赖。</p>
+<hr>
+<h2 id="7-检查问题的一般方法"><a href="#7-检查问题的一般方法" class="headerlink" title="7. 检查问题的一般方法"></a>7. 检查问题的一般方法</h2><p>遇到问题时，可以按下面的步骤排查：</p>
+<ol>
+<li><strong>读完整的前几行报错信息。</strong> 报错信息通常直接说明了原因，例如“找不到符号”“无法分配 slot”</li>
+<li><strong>找到第一行 <code>Caused by</code>。</strong> 异常信息可能很长，最根本的原因通常在最下面的 <code>Caused by</code> 中</li>
+<li><strong>缩小范围。</strong> 把程序简化到只剩出问题的那一步，用一个最简单的例子单独测试</li>
+<li><strong>打印中间结果。</strong> 在出问题的算子前后各加一个 <code>print(&quot;标签&quot;)</code>，观察数据是什么样子</li>
+<li><strong>确认版本。</strong> 网上查到的资料如果是按新版本写的，写法在 1.9.2 中可能不适用</li>
+<li><strong>查看日志。</strong> 集群上的作业出错时，在 Web UI 的作业页面可以查看异常信息</li>
+</ol>
+<hr>
+<h2 id="8-继续学习的路线"><a href="#8-继续学习的路线" class="headerlink" title="8. 继续学习的路线"></a>8. 继续学习的路线</h2><p>学完本教程，你已经掌握了 Flink 最核心的概念。下面是继续学习的建议。</p>
+<h3 id="8-1-第一步：做一个完整的项目"><a href="#8-1-第一步：做一个完整的项目" class="headerlink" title="8.1 第一步：做一个完整的项目"></a>8.1 第一步：做一个完整的项目</h3><p>把学到的知识用起来，建议从这两个练习中选择：</p>
+<table>
+<thead>
+<tr>
+<th>练习</th>
+<th>用到的知识</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>实时订单统计：每 10 秒统计一次各商品的销售额</td>
+<td>socket 数据源、窗口、聚合</td>
+</tr>
+<tr>
+<td>设备离线告警：设备 30 秒没有上报数据就告警</td>
+<td>键控状态、定时器、侧输出</td>
+</tr>
+</tbody></table>
+<p>练习时注意加入检查点和重启策略，让程序能够在出错后恢复。</p>
+<h3 id="8-2-第二步：接入真实的数据源"><a href="#8-2-第二步：接入真实的数据源" class="headerlink" title="8.2 第二步：接入真实的数据源"></a>8.2 第二步：接入真实的数据源</h3><p>本教程使用 socket 和自定义数据源来学习。实际项目中常用的数据源是 <strong>Kafka</strong>。</p>
+<p>在 1.9.2 中，连接 Kafka 需要引入与 Flink 版本对应的连接器，例如 <code>flink-connector-kafka_2.11</code>，版本号与 Flink 版本相同。</p>
+<h3 id="8-3-第三步：学习更多算子"><a href="#8-3-第三步：学习更多算子" class="headerlink" title="8.3 第三步：学习更多算子"></a>8.3 第三步：学习更多算子</h3><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>双流连接（<code>join</code>、<code>intervalJoin</code>、<code>coProcess</code>）</td>
+<td>把两条流的数据按 key 或时间关联起来</td>
+</tr>
+<tr>
+<td>广播状态</td>
+<td>把规则或配置发给所有的子任务</td>
+</tr>
+<tr>
+<td>异步 IO（<code>AsyncFunction</code>）</td>
+<td>查询外部数据库而不阻塞整个数据流</td>
+</tr>
+<tr>
+<td>CEP（复杂事件处理）</td>
+<td>识别”先浏览、再加购、后下单”这样的事件序列</td>
+</tr>
+</tbody></table>
+<h3 id="8-4-第四步：了解运维知识"><a href="#8-4-第四步：了解运维知识" class="headerlink" title="8.4 第四步：了解运维知识"></a>8.4 第四步：了解运维知识</h3><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Flink on YARN 或 Kubernetes</td>
+<td>在集群资源管理器上运行 Flink</td>
+</tr>
+<tr>
+<td>RocksDB 状态后端</td>
+<td>状态非常大、放不进内存时使用</td>
+</tr>
+<tr>
+<td>指标监控</td>
+<td>观察作业的处理速度、延迟和反压</td>
+</tr>
+</tbody></table>
+<h3 id="8-5-关于版本"><a href="#8-5-关于版本" class="headerlink" title="8.5 关于版本"></a>8.5 关于版本</h3><p>Flink 1.9.2 是 2020 年 1 月发布的版本。新版本的 API 有一些变化，例如：</p>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>1.9.2</th>
+<th>新版本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分配水位线</td>
+<td><code>BoundedOutOfOrdernessTimestampExtractor</code></td>
+<td><code>WatermarkStrategy</code>（1.11 起）</td>
+</tr>
+<tr>
+<td>Kafka 数据源</td>
+<td><code>addSource</code> 配合 <code>FlinkKafkaConsumer</code></td>
+<td><code>KafkaSource</code>（1.13 起）</td>
+</tr>
+</tbody></table>
+<p>如果以后要使用新版本，核心概念（时间、水位线、窗口、状态、检查点）是相通的，需要重新学习的主要是 API 的写法。</p>
+<hr>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>编译错误多数是导入的包不对，或者函数的类型不对</li>
+<li>没有输出时，先检查是否调用了 <code>env.execute()</code>，以及是否连接了输出算子</li>
+<li>窗口和事件时间定时器由水位线触发，没有触发时先检查水位线</li>
+<li>处理时间定时器要求作业在到点时还在运行</li>
+<li>遇到问题时，先读报错信息，再缩小范围，最后确认版本</li>
+</ul>
+<hr>
+<p><strong>上一章：</strong> <a href="../socket-wordcount/">12 实战：Socket 词频统计部署到集群</a><br><strong>返回：</strong> <a href="../home.html">教程首页</a></p>
+
+          </div>
+        </article>
+        
+<section id="post-comment" class="site-comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">评论与讨论</h2>
+  <p class="comments-note">评论保存在 GitHub Issues，登录 GitHub 后即可参与讨论。</p>
+  
+    <p class="comments-note">评论暂未开放，站点管理员尚未配置 GitHub OAuth。</p>
+  
+  <a class="comments-issues" href="https://github.com/shengnoah/markdown/issues" target="_blank" rel="noopener noreferrer">前往 GitHub Issues</a>
+</section>
+<link rel="stylesheet" href="/css/comments.css?v=mxeg8hxc">
+
+
+      </div>
+
+      
+    </div>
+  </div>
+
+  <!-- 右侧栏：当前页面目录（TOC） -->
+  <div id="book-right" class="book-right">
+    <div class="book-top-links">
+      <h3>目录</h3>
+      
+      
+        <div class="book-article-toc"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#13-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF"><span class="toc-text">13 常见问题与学习路线</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95"><span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E7%BC%96%E8%AF%91%E9%94%99%E8%AF%AF"><span class="toc-text">1. 编译错误</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E6%89%BE%E4%B8%8D%E5%88%B0%E7%AC%A6%E5%8F%B7-CheckpointingMode"><span class="toc-text">1.1 找不到符号 CheckpointingMode</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E6%89%BE%E4%B8%8D%E5%88%B0%E7%AC%A6%E5%8F%B7-getRuntimeContext"><span class="toc-text">1.2 找不到符号 getRuntimeContext()</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E6%89%BE%E4%B8%8D%E5%88%B0%E7%AC%A6%E5%8F%B7-getSideOutput"><span class="toc-text">1.3 找不到符号 getSideOutput</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-4-process-%E6%96%B9%E6%B3%95%E2%80%9C%E6%89%BE%E4%B8%8D%E5%88%B0%E5%90%88%E9%80%82%E7%9A%84%E6%96%B9%E6%B3%95%E2%80%9D"><span class="toc-text">1.4 process 方法“找不到合适的方法”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-5-%E6%8F%90%E7%A4%BA%E7%A8%8B%E5%BA%8F%E5%8C%85%E4%B8%8D%E5%AD%98%E5%9C%A8"><span class="toc-text">1.5 提示程序包不存在</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-6-%E6%89%BE%E4%B8%8D%E5%88%B0-WatermarkStrategy"><span class="toc-text">1.6 找不到 WatermarkStrategy</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E8%BF%90%E8%A1%8C%E6%97%B6%E5%BC%82%E5%B8%B8"><span class="toc-text">2. 运行时异常</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-InvalidTypesException%EF%BC%9A%E6%97%A0%E6%B3%95%E7%A1%AE%E5%AE%9A%E8%BF%94%E5%9B%9E%E7%B1%BB%E5%9E%8B"><span class="toc-text">2.1 InvalidTypesException：无法确定返回类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-Connection-refused"><span class="toc-text">2.2 Connection refused</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-Could-not-instantiate-the-executor"><span class="toc-text">2.3 Could not instantiate the executor</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-4-NoClassDefFoundError%EF%BC%9AContextEnvironment"><span class="toc-text">2.4 NoClassDefFoundError：ContextEnvironment</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E7%A8%8B%E5%BA%8F%E8%BF%90%E8%A1%8C%E4%BA%86%EF%BC%8C%E4%BD%86%E6%B2%A1%E6%9C%89%E8%BE%93%E5%87%BA"><span class="toc-text">3. 程序运行了，但没有输出</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E7%AA%97%E5%8F%A3%E6%B2%A1%E6%9C%89%E8%BE%93%E5%87%BA%E7%BB%93%E6%9E%9C"><span class="toc-text">4. 窗口没有输出结果</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E6%95%B0%E6%8D%AE%E6%BA%90%E6%98%AF%E6%9C%89%E9%99%90%E7%9A%84"><span class="toc-text">4.1 数据源是有限的</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E6%95%B0%E6%8D%AE%E6%BA%90%E6%98%AF%E6%8C%81%E7%BB%AD%E7%9A%84%EF%BC%8C%E4%BD%86%E7%AA%97%E5%8F%A3%E4%B8%80%E7%9B%B4%E4%B8%8D%E8%A7%A6%E5%8F%91"><span class="toc-text">4.2 数据源是持续的，但窗口一直不触发</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%AE%9A%E6%97%B6%E5%99%A8%E6%B2%A1%E6%9C%89%E8%A7%A6%E5%8F%91"><span class="toc-text">5. 定时器没有触发</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E4%BD%9C%E4%B8%9A%E5%9C%A8%E5%AE%9A%E6%97%B6%E5%99%A8%E5%88%B0%E7%82%B9%E4%B9%8B%E5%89%8D%E5%B0%B1%E7%BB%93%E6%9D%9F%E4%BA%86"><span class="toc-text">5.1 作业在定时器到点之前就结束了</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E4%BA%8B%E4%BB%B6%E6%97%B6%E9%97%B4%E5%AE%9A%E6%97%B6%E5%99%A8"><span class="toc-text">5.2 事件时间定时器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E5%90%8C%E4%B8%80%E6%97%B6%E5%88%BB%E5%8F%AA%E4%BC%9A%E6%9C%89%E4%B8%80%E4%B8%AA%E5%AE%9A%E6%97%B6%E5%99%A8"><span class="toc-text">5.3 同一时刻只会有一个定时器</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E6%8F%90%E4%BA%A4%E5%88%B0%E9%9B%86%E7%BE%A4%E5%A4%B1%E8%B4%A5"><span class="toc-text">6. 提交到集群失败</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E6%89%BE%E4%B8%8D%E5%88%B0%E5%85%A5%E5%8F%A3%E7%B1%BB"><span class="toc-text">6.1 找不到入口类</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E4%BD%9C%E4%B8%9A%E4%B8%80%E7%9B%B4%E5%9C%A8%E7%AD%89%E5%BE%85%EF%BC%8C%E6%9C%80%E5%90%8E%E5%A4%B1%E8%B4%A5"><span class="toc-text">6.2 作业一直在等待，最后失败</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-%E4%BD%9C%E4%B8%9A%E9%9C%80%E8%A6%81%E7%9A%84-Flink-%E7%89%88%E6%9C%AC%E6%88%96-Scala-%E7%89%88%E6%9C%AC%E4%B8%8E%E9%9B%86%E7%BE%A4%E4%B8%8D%E4%B8%80%E8%87%B4"><span class="toc-text">6.3 作业需要的 Flink 版本或 Scala 版本与集群不一致</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E6%A3%80%E6%9F%A5%E9%97%AE%E9%A2%98%E7%9A%84%E4%B8%80%E8%88%AC%E6%96%B9%E6%B3%95"><span class="toc-text">7. 检查问题的一般方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E7%BB%A7%E7%BB%AD%E5%AD%A6%E4%B9%A0%E7%9A%84%E8%B7%AF%E7%BA%BF"><span class="toc-text">8. 继续学习的路线</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#8-1-%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E5%81%9A%E4%B8%80%E4%B8%AA%E5%AE%8C%E6%95%B4%E7%9A%84%E9%A1%B9%E7%9B%AE"><span class="toc-text">8.1 第一步：做一个完整的项目</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-2-%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E6%8E%A5%E5%85%A5%E7%9C%9F%E5%AE%9E%E7%9A%84%E6%95%B0%E6%8D%AE%E6%BA%90"><span class="toc-text">8.2 第二步：接入真实的数据源</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-3-%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E5%AD%A6%E4%B9%A0%E6%9B%B4%E5%A4%9A%E7%AE%97%E5%AD%90"><span class="toc-text">8.3 第三步：学习更多算子</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-4-%E7%AC%AC%E5%9B%9B%E6%AD%A5%EF%BC%9A%E4%BA%86%E8%A7%A3%E8%BF%90%E7%BB%B4%E7%9F%A5%E8%AF%86"><span class="toc-text">8.4 第四步：了解运维知识</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-5-%E5%85%B3%E4%BA%8E%E7%89%88%E6%9C%AC"><span class="toc-text">8.5 关于版本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li></ol></li></ol></div>
+      
+    </div>
+  </div>
+
+  <!-- Book 布局脚本 -->
+  <script src="/js/book-layout.js?v=mxijbmxc"></script>
+</body>
+</html>

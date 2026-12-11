@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Flink 窗口详解：为什么需要窗口，滚动窗口、滑动窗口、会话窗口和计数窗口的区别，窗口的边界与触发时机，reduce、aggregate 和 ProcessWindowFunction 三种窗口函数的用法。">
+  <meta name="keywords" content="markdown, 编辑器, xianbao, 写作">
+  <meta name="author" content="Xianbao">
+  <title>06 窗口 — Xianbao</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Book 布局样式 -->
+  <link rel="stylesheet" href="/css/book-layout.css?v=mxijhzbk">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="book-layout">
+
+  
+
+  <!-- 移动端右上角菜单按钮（切换左侧目录侧边栏） -->
+  <button class="book-topnav-toggle" type="button" aria-label="打开菜单">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- 顶部导航 -->
+  <nav id="nav">
+    <span id="blog-info">
+      <a href="/" title="Xianbao">
+        <span class="site-name">Xianbao</span>
+      </a>
+    </span>
+    <div id="menus">
+      <div class="menus_items">
+        <div class="menus_item">
+          <a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a>
+        </div>
+        
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 产品</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/#features"><span>功能特性</span></a>
+                  
+                
+                  
+                    <a href="/#themes"><span>主题</span></a>
+                  
+                
+                  
+                    <a href="/#download"><span>下载安装</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 教程</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/cobol/home.html"><span>COBOL</span></a>
+                  
+                
+                  
+                    <a href="/fbasic/home.html"><span>FBASIC 与 6502</span></a>
+                  
+                
+                  
+                    <a href="/flink/home.html"><span>Flink 1.9.2</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 在线工具</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <span class="menus_dropdown-heading">实用工具</span>
+                  
+                
+                  
+                    <a href="/keyboard/"><span>键盘测试</span></a>
+                  
+                
+                  
+                    <a href="/games/"><span>小游戏</span></a>
+                  
+                
+                  
+                    <span class="menus_dropdown-heading">算法演示</span>
+                  
+                
+                  
+                    <a href="/bubble-sort/"><span>冒泡排序</span></a>
+                  
+                
+                  
+                    <a href="/eight-queens/"><span>八皇后</span></a>
+                  
+                
+                  
+                    <a href="/linked-list/"><span>链表</span></a>
+                  
+                
+                  
+                    <a href="/quick-sort/"><span>快速排序</span></a>
+                  
+                
+                  
+                    <a href="/selection-sort/"><span>选择排序</span></a>
+                  
+                
+                  
+                    <a href="/stack/"><span>堆栈</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/fbasic/"><span> FBASIC 模拟器</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/lua/"><span> Lua 在线运行</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/archives/"><span> 博客</span></a>
+            </div>
+          
+        
+      </div>
+    </div>
+  </nav>
+
+  <!-- Book 布局容器 -->
+  <div id="book-container" class="book-container">
+
+    <!-- 左侧边栏：教程目录 -->
+    <div id="book-sidebar" class="book-sidebar">
+      <a class="book-back-home" href="/" title="返回首页">返回首页</a>
+
+      <div class="book-brand">
+        <div class="book-brand-header">
+          
+            <a href="/flink/home.html"><h2>Flink 1.9.2 学习教程</h2></a>
+          
+          <a class="book-brand-home" href="/" title="返回首页">返回首页</a>
+        </div>
+      </div>
+
+      <div class="book-menu">
+        <div class="menu-nav">
+          
+            
+              <h3>入门篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/home.html">教程首页</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/basics/">01 认识 Flink</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/setup/">02 环境准备与第一个程序</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/stream-basics/">03 流处理基本概念</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>核心篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/operators/">04 常用转换算子</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/time/">05 时间语义与水位线</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/windows/">06 窗口</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/state/">07 状态管理</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/process-function/">08 ProcessFunction 与侧输出</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>进阶篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/fault-tolerance/">09 容错：检查点与重启策略</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/parallelism/">10 并行度与任务链</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>实战篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/table-api/">11 Table API 与 SQL</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/socket-wordcount/">12 实战：Socket 词频统计部署到集群</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/faq/">13 常见问题与学习路线</a>
+                    
+                  </li>
+                
+              </ul>
+            
+          
+        </div>
+
+        
+        
+          <div class="book-all-tutorials">
+            <h3>📚 全部教程</h3>
+            <ul>
+              
+                <li>
+                  <a href="/cobol/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> COBOL 语言教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/fbasic/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> FBASIC 与 6502 教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/flink/home.html" class="current-tutorial">
+                    <i class="fas fa-book-open"></i>
+                    <span> Flink 1.9.2 学习教程</span>
+                  </a>
+                </li>
+              
+            </ul>
+          </div>
+        
+
+        
+
+        
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="book-main">
+      <div class="book-content">
+        <article id="book-article">
+          
+            <h1 class="book-title">06 窗口</h1>
+          
+          <div id="article-container" class="book-body">
+            <h1 id="06-窗口"><a href="#06-窗口" class="headerlink" title="06 窗口"></a>06 窗口</h1><blockquote>
+<p>数据流是无限的，”统计所有数据的平均值”没有意义，因为永远算不完。窗口就是把无限的数据流切成一段一段有限的”小批量”。</p>
+</blockquote>
+<h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>
+<li><a href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E7%AA%97%E5%8F%A3">为什么需要窗口</a></li>
+<li><a href="#2-%E7%AA%97%E5%8F%A3%E7%9A%84%E4%B8%A4%E6%AD%A5%EF%BC%9A%E5%88%86%E9%85%8D%E4%B8%8E%E8%AE%A1%E7%AE%97">窗口的两步：分配与计算</a></li>
+<li><a href="#3-%E6%BB%9A%E5%8A%A8%E7%AA%97%E5%8F%A3">滚动窗口</a></li>
+<li><a href="#4-%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3">滑动窗口</a></li>
+<li><a href="#5-%E4%BC%9A%E8%AF%9D%E7%AA%97%E5%8F%A3">会话窗口</a></li>
+<li><a href="#6-%E8%AE%A1%E6%95%B0%E7%AA%97%E5%8F%A3">计数窗口</a></li>
+<li><a href="#7-%E7%AA%97%E5%8F%A3%E7%9A%84%E8%A7%A6%E5%8F%91%E6%97%B6%E6%9C%BA">窗口的触发时机</a></li>
+<li><a href="#8-%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%9A%84%E4%B8%89%E7%A7%8D%E5%86%99%E6%B3%95">窗口函数的三种写法</a></li>
+<li><a href="#9-%E8%BF%9F%E5%88%B0%E6%95%B0%E6%8D%AE%E4%B8%8E-allowedLateness">迟到数据与 allowedLateness</a></li>
+</ol>
+<hr>
+<h2 id="1-为什么需要窗口"><a href="#1-为什么需要窗口" class="headerlink" title="1. 为什么需要窗口"></a>1. 为什么需要窗口</h2><p>第 4 章的 <code>sum</code>、<code>max</code> 是”来一条算一条”，结果一直在变。但很多时候我们想要的是：</p>
+<ul>
+<li>每隔 5 秒，统计这 5 秒内的平均温度</li>
+<li>每分钟，统计这一分钟内的订单数</li>
+<li>用户停止操作 30 秒后，统计这一次访问的浏览量</li>
+</ul>
+<p>这些需求的共同点是：<strong>把数据按时间分成一段一段，每段单独计算。</strong> 这个”一段”就是窗口。</p>
+<h3 id="1-1-一个比方"><a href="#1-1-一个比方" class="headerlink" title="1.1 一个比方"></a>1.1 一个比方</h3><p>把数据流想象成传送带上不断送来的零件，窗口就是<strong>定时打包的箱子</strong>：</p>
+<ul>
+<li>每隔 5 秒换一个新箱子（滚动窗口）</li>
+<li>每 5 秒打包一次，但每个箱子装最近 10 秒的零件（滑动窗口）</li>
+<li>传送带停了 30 秒就把当前的箱子封上（会话窗口）</li>
+</ul>
+<hr>
+<h2 id="2-窗口的两步：分配与计算"><a href="#2-窗口的两步：分配与计算" class="headerlink" title="2. 窗口的两步：分配与计算"></a>2. 窗口的两步：分配与计算</h2><p>使用窗口的代码固定是两步：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">stream</span><br><span class="line">    .keyBy(<span class="string">&quot;id&quot;</span>)                    <span class="comment">// 第 0 步：先分组</span></span><br><span class="line">    .window(窗口分配器)              <span class="comment">// 第 1 步：每条数据应该放进哪个窗口</span></span><br><span class="line">    .窗口函数;                       <span class="comment">// 第 2 步：窗口触发时怎么计算</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>做什么</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>窗口分配器</td>
+<td>决定每条数据属于哪个窗口</td>
+<td><code>TumblingEventTimeWindows.of(Time.seconds(5))</code></td>
+</tr>
+<tr>
+<td>窗口函数</td>
+<td>窗口关闭时，对窗口里的数据做计算</td>
+<td><code>reduce</code>、<code>aggregate</code>、<code>process</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>注意</strong>：<code>window()</code> 只能用在 <code>keyBy</code> 之后。如果不分组、所有数据一起算，要用 <code>windowAll()</code>。</p>
+</blockquote>
+<hr>
+<h2 id="3-滚动窗口"><a href="#3-滚动窗口" class="headerlink" title="3. 滚动窗口"></a>3. 滚动窗口</h2><p>滚动窗口把时间切成<strong>首尾相接、不重叠</strong>的一段一段。每条数据只属于一个窗口。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">数据：        1    2         3    4</span><br><span class="line">时间：   0 ────┼────┼────┬────┼────┼──── 10000</span><br><span class="line">窗口：   |──── [0, 5000) ────|──── [5000, 10000) ────|</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-1-代码"><a href="#3-1-代码" class="headerlink" title="3.1 代码"></a>3.1 代码</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.api.java.tuple.Tuple;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.windowing.assigners.TumblingEventTimeWindows;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.windowing.time.Time;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.windowing.windows.TimeWindow;</span><br><span class="line"></span><br><span class="line">timed</span><br><span class="line">    .keyBy(<span class="string">&quot;id&quot;</span>)</span><br><span class="line">    .window(TumblingEventTimeWindows.of(Time.seconds(<span class="number">5</span>)))</span><br><span class="line">    .process(<span class="keyword">new</span> <span class="title class_">CountWithWindow</span>())</span><br><span class="line">    .print(<span class="string">&quot;滚动&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><code>CountWithWindow</code> 输出窗口的起止时间和窗口内的数据条数：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.functions.windowing.ProcessWindowFunction;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.util.Collector;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">CountWithWindow</span></span><br><span class="line">        <span class="keyword">extends</span> <span class="title class_">ProcessWindowFunction</span>&lt;SensorReading, String, Tuple, TimeWindow&gt; &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">process</span><span class="params">(Tuple key, Context ctx, Iterable&lt;SensorReading&gt; elements,</span></span><br><span class="line"><span class="params">            Collector&lt;String&gt; out)</span> &#123;</span><br><span class="line">        <span class="type">int</span> <span class="variable">count</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">for</span> (SensorReading e : elements) &#123;</span><br><span class="line">            count++;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="type">TimeWindow</span> <span class="variable">w</span> <span class="operator">=</span> ctx.window();</span><br><span class="line">        out.collect(<span class="string">&quot;窗口 [&quot;</span> + w.getStart() + <span class="string">&quot;, &quot;</span> + w.getEnd() + <span class="string">&quot;) 共 &quot;</span> + count + <span class="string">&quot; 条&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-运行结果"><a href="#3-2-运行结果" class="headerlink" title="3.2 运行结果"></a>3.2 运行结果</h3><p>输入四条数据，时间戳分别是 1000、2000、7000、8000：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">滚动&gt; 窗口 [0, 5000) 共 2 条</span><br><span class="line">滚动&gt; 窗口 [5000, 10000) 共 2 条</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>1000 和 2000 落在 <code>[0, 5000)</code></li>
+<li>7000 和 8000 落在 <code>[5000, 10000)</code></li>
+</ul>
+<h3 id="3-3-一个容易出错的细节：KEY-的类型是-Tuple"><a href="#3-3-一个容易出错的细节：KEY-的类型是-Tuple" class="headerlink" title="3.3 一个容易出错的细节：KEY 的类型是 Tuple"></a>3.3 一个容易出错的细节：KEY 的类型是 Tuple</h3><p>注意 <code>CountWithWindow</code> 的第三个类型参数是 <code>Tuple</code>，不是 <code>String</code>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ProcessWindowFunction&lt;SensorReading, String, Tuple, TimeWindow&gt;</span><br><span class="line"><span class="comment">//                 输入类型        输出类型  KEY类型  窗口类型</span></span><br></pre></td></tr></table></figure>
+
+<p>因为 <code>keyBy(&quot;id&quot;)</code> 用的是<strong>字段名</strong>，Flink 会把 key 包装成 <code>Tuple</code>。如果写成 <code>String</code>，编译会报错：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">对于process(CountWithWindow)，找不到合适的方法</span><br><span class="line">  (无法推断类型变量 R</span><br><span class="line">    (参数不匹配; CountWithWindow无法转换为</span><br><span class="line">     ProcessWindowFunction&lt;SensorReading,R,Tuple,TimeWindow&gt;))</span><br></pre></td></tr></table></figure>
+
+<p><strong>记忆方法：</strong></p>
+<table>
+<thead>
+<tr>
+<th>keyBy 的写法</th>
+<th>KEY 的类型</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>keyBy(r -&gt; r.id)</code></td>
+<td><code>String</code></td>
+</tr>
+<tr>
+<td><code>keyBy(&quot;id&quot;)</code> 或 <code>keyBy(0)</code></td>
+<td><code>Tuple</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="4-滑动窗口"><a href="#4-滑动窗口" class="headerlink" title="4. 滑动窗口"></a>4. 滑动窗口</h2><p>滑动窗口像一把”滑动的尺子”：窗口长度固定，每隔一个<strong>步长</strong>向前滑动一次。因为步长小于窗口长度，窗口之间会<strong>重叠</strong>，一条数据可能同时属于多个窗口。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">数据：        1    2              3    4</span><br><span class="line">时间：   0 ────┼────┼──────┬──────┼────┼────── 10000</span><br><span class="line">窗口 A： |──────────── [0, 10000) ─────────────|</span><br><span class="line">窗口 B：      |───── [5000, 15000) ─────|</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-1-代码"><a href="#4-1-代码" class="headerlink" title="4.1 代码"></a>4.1 代码</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.windowing.assigners.SlidingEventTimeWindows;</span><br><span class="line"></span><br><span class="line">timed</span><br><span class="line">    .keyBy(<span class="string">&quot;id&quot;</span>)</span><br><span class="line">    .window(SlidingEventTimeWindows.of(Time.seconds(<span class="number">10</span>), Time.seconds(<span class="number">5</span>)))</span><br><span class="line">    .process(<span class="keyword">new</span> <span class="title class_">CountWithWindow</span>())</span><br><span class="line">    .print(<span class="string">&quot;滑动&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><code>of(窗口长度, 步长)</code>：窗口长度 10 秒，每隔 5 秒滑动一次。</p>
+<h3 id="4-2-运行结果"><a href="#4-2-运行结果" class="headerlink" title="4.2 运行结果"></a>4.2 运行结果</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">滑动&gt; 窗口 [-5000, 5000) 共 2 条</span><br><span class="line">滑动&gt; 窗口 [0, 10000) 共 4 条</span><br><span class="line">滑动&gt; 窗口 [5000, 15000) 共 2 条</span><br></pre></td></tr></table></figure>
+
+<p>两点说明：</p>
+<ul>
+<li><strong>一条数据可以同时属于多个窗口</strong>：1000 和 2000 属于 <code>[-5000, 5000)</code> 和 <code>[0, 10000)</code>，7000 和 8000 属于 <code>[0, 10000)</code> 和 <code>[5000, 15000)</code>。所以中间那个窗口里有全部 4 条数据</li>
+<li><strong>第一个窗口的起点是 -5000</strong>，不是 0。滑动窗口的起点按窗口长度对齐到时间轴上，所以会出现负的时间。实际使用中很少关心窗口的绝对起点，只关心它包含哪些数据</li>
+</ul>
+<h3 id="4-3-滑动窗口的用途"><a href="#4-3-滑动窗口的用途" class="headerlink" title="4.3 滑动窗口的用途"></a>4.3 滑动窗口的用途</h3><p>适合”最近一段时间”的统计，例如”最近 10 分钟的销量，每 5 分钟更新一次”。</p>
+<hr>
+<h2 id="5-会话窗口"><a href="#5-会话窗口" class="headerlink" title="5. 会话窗口"></a>5. 会话窗口</h2><p>会话窗口没有固定的长度。它把<strong>间隔小于某个值</strong>的数据归为一组，一旦数据之间的间隔超过这个值，就切分出一个新的窗口。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">数据：        1    2                   3    4</span><br><span class="line">时间：   0 ────┼────┼─────────┬────────┼────┼────</span><br><span class="line">会话 A： |────── [1000, 5000) ──|</span><br><span class="line">会话 B：                            |────── [7000, 11000) ──|</span><br><span class="line">                         ↑</span><br><span class="line">              2 和 3 之间间隔 5 秒，超过了 3 秒，分成两个会话</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-1-代码"><a href="#5-1-代码" class="headerlink" title="5.1 代码"></a>5.1 代码</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.windowing.assigners.EventTimeSessionWindows;</span><br><span class="line"></span><br><span class="line">timed</span><br><span class="line">    .keyBy(<span class="string">&quot;id&quot;</span>)</span><br><span class="line">    .window(EventTimeSessionWindows.withGap(Time.seconds(<span class="number">3</span>)))</span><br><span class="line">    .process(<span class="keyword">new</span> <span class="title class_">CountWithWindow</span>())</span><br><span class="line">    .print(<span class="string">&quot;会话&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><code>withGap(Time.seconds(3))</code> 表示：两条数据之间的间隔超过 3 秒，就分成两个会话。</p>
+<h3 id="5-2-运行结果"><a href="#5-2-运行结果" class="headerlink" title="5.2 运行结果"></a>5.2 运行结果</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">会话&gt; 窗口 [1000, 5000) 共 2 条</span><br><span class="line">会话&gt; 窗口 [7000, 11000) 共 2 条</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>1000 和 2000 之间只隔 1 秒，属于同一个会话</li>
+<li>2000 到 7000 隔了 5 秒，超过 3 秒，所以分成两个会话</li>
+<li>会话窗口的起点是第一条数据的时间（1000），终点是最后一条数据的时间加上间隔（2000 + 3000 &#x3D; 5000）</li>
+</ul>
+<h3 id="5-3-会话窗口的用途"><a href="#5-3-会话窗口的用途" class="headerlink" title="5.3 会话窗口的用途"></a>5.3 会话窗口的用途</h3><p>适合分析用户行为，例如”一次访问”、”一局游戏”。这类活动的长度不固定，用固定窗口很难切分。</p>
+<blockquote>
+<p><strong>注意</strong>：会话窗口需要合并，比滚动和滑动窗口的开销更大。</p>
+</blockquote>
+<hr>
+<h2 id="6-计数窗口"><a href="#6-计数窗口" class="headerlink" title="6. 计数窗口"></a>6. 计数窗口</h2><p>前面的窗口都是按<strong>时间</strong>划分的。计数窗口按<strong>条数</strong>划分：每凑满 N 条数据，触发一次计算。</p>
+<h3 id="6-1-代码"><a href="#6-1-代码" class="headerlink" title="6.1 代码"></a>6.1 代码</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.windowing.windows.GlobalWindow;</span><br><span class="line"></span><br><span class="line">timed</span><br><span class="line">    .keyBy(<span class="string">&quot;id&quot;</span>)</span><br><span class="line">    .countWindow(<span class="number">3</span>)</span><br><span class="line">    .process(<span class="keyword">new</span> <span class="title class_">CountWithCountWindow</span>())</span><br><span class="line">    .print(<span class="string">&quot;计数&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>计数窗口的类型是 <code>GlobalWindow</code>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">CountWithCountWindow</span></span><br><span class="line">        <span class="keyword">extends</span> <span class="title class_">ProcessWindowFunction</span>&lt;SensorReading, String, Tuple, GlobalWindow&gt; &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">process</span><span class="params">(Tuple key, Context ctx, Iterable&lt;SensorReading&gt; elements,</span></span><br><span class="line"><span class="params">            Collector&lt;String&gt; out)</span> &#123;</span><br><span class="line">        <span class="type">int</span> <span class="variable">count</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">for</span> (SensorReading e : elements) &#123;</span><br><span class="line">            count++;</span><br><span class="line">        &#125;</span><br><span class="line">        out.collect(<span class="string">&quot;凑满 &quot;</span> + count + <span class="string">&quot; 条，窗口触发&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="6-2-运行结果"><a href="#6-2-运行结果" class="headerlink" title="6.2 运行结果"></a>6.2 运行结果</h3><p>输入 4 条数据：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">计数&gt; 凑满 3 条，窗口触发</span><br></pre></td></tr></table></figure>
+
+<p>只输出了一行：前 3 条凑满一个窗口，剩下的 1 条凑不满，所以没有输出。</p>
+<blockquote>
+<p><strong>注意</strong>：计数窗口的最后几个不满 N 条的数据，可能永远不会被计算。如果希望作业结束时也输出，需要自己用定时器处理。</p>
+</blockquote>
+<hr>
+<h2 id="7-窗口的触发时机"><a href="#7-窗口的触发时机" class="headerlink" title="7. 窗口的触发时机"></a>7. 窗口的触发时机</h2><h3 id="7-1-事件时间窗口"><a href="#7-1-事件时间窗口" class="headerlink" title="7.1 事件时间窗口"></a>7.1 事件时间窗口</h3><p>事件时间窗口的触发由<strong>水位线</strong>决定（第 5 章）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">水位线 ≥ 窗口结束时间  →  窗口触发计算并关闭</span><br></pre></td></tr></table></figure>
+
+<p>用第 5 章的四条乱序数据（10000、9000、15000、8000，等待时间 3 秒）做实验，窗口长度 5 秒：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">窗口 [5000, 10000) 共 2 条</span><br><span class="line">窗口 [10000, 15000) 共 1 条</span><br><span class="line">窗口 [15000, 20000) 共 1 条</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>ts=9000</code> 先到，<code>ts=8000</code> 后到，但它们都属于 <code>[5000, 10000)</code>，结果里是 2 条。<strong>乱序的数据被正确地放进了同一个窗口</strong></li>
+<li>这个结果是在输入结束时一次性输出的，原因见下一小节</li>
+</ul>
+<h3 id="7-2-有限数据源的特例"><a href="#7-2-有限数据源的特例" class="headerlink" title="7.2 有限数据源的特例"></a>7.2 有限数据源的特例</h3><p>上面的程序用的是 <code>fromElements</code>，数据一瞬间就处理完了，水位线一直是初始值。窗口之所以能触发，是因为 Flink 在<strong>输入结束时</strong>把水位线推到了最大值，所有还开着的窗口都被触发。</p>
+<p>真实的数据源（Kafka、socket）不会结束，窗口要等真正的水位线到来才触发。<strong>所以水位线的等待时间会直接增加窗口结果的延迟</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">窗口结束时间 10:00:05</span><br><span class="line">等待时间 3 秒</span><br><span class="line">→ 水位线到达 10:00:05 的时刻大约是 10:00:08</span><br><span class="line">→ 窗口在 10:00:08 左右才输出结果</span><br></pre></td></tr></table></figure>
+
+<h3 id="7-3-处理时间窗口"><a href="#7-3-处理时间窗口" class="headerlink" title="7.3 处理时间窗口"></a>7.3 处理时间窗口</h3><p>处理时间窗口不用设置时间戳和水位线，按照机器时钟触发：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.windowing.assigners.TumblingProcessingTimeWindows;</span><br><span class="line"></span><br><span class="line">timed</span><br><span class="line">    .keyBy(<span class="string">&quot;id&quot;</span>)</span><br><span class="line">    .window(TumblingProcessingTimeWindows.of(Time.seconds(<span class="number">5</span>)))</span><br><span class="line">    .process(<span class="keyword">new</span> <span class="title class_">CountWithWindow</span>());</span><br></pre></td></tr></table></figure>
+
+<p>处理时间窗口延迟低、配置简单，但数据乱序时结果不准确。<strong>生产环境推荐使用事件时间窗口。</strong></p>
+<hr>
+<h2 id="8-窗口函数的三种写法"><a href="#8-窗口函数的三种写法" class="headerlink" title="8. 窗口函数的三种写法"></a>8. 窗口函数的三种写法</h2><p>窗口分配好以后，需要告诉 Flink 窗口触发时怎么计算。有三种写法，从简单到灵活。</p>
+<h3 id="8-1-第一种：reduce"><a href="#8-1-第一种：reduce" class="headerlink" title="8.1 第一种：reduce"></a>8.1 第一种：reduce</h3><p><code>reduce</code> 的输入和输出类型必须相同，每来一条数据就做一次合并，窗口触发时输出合并结果。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">timed</span><br><span class="line">    .map(r -&gt; Tuple2.of(r.id, r.temperature))</span><br><span class="line">    .keyBy(<span class="number">0</span>)</span><br><span class="line">    .window(TumblingEventTimeWindows.of(Time.seconds(<span class="number">5</span>)))</span><br><span class="line">    .reduce(<span class="keyword">new</span> <span class="title class_">ReduceFunction</span>&lt;Tuple2&lt;String, Double&gt;&gt;() &#123;</span><br><span class="line">        <span class="meta">@Override</span></span><br><span class="line">        <span class="keyword">public</span> Tuple2&lt;String, Double&gt; <span class="title function_">reduce</span><span class="params">(Tuple2&lt;String, Double&gt; a, Tuple2&lt;String, Double&gt; b)</span> &#123;</span><br><span class="line">            <span class="keyword">return</span> Tuple2.of(a.f0, Math.max(a.f1, b.f1));   <span class="comment">// 取最大温度</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;);</span><br></pre></td></tr></table></figure>
+
+<p>优点：每来一条数据就合并一次，不需要把所有数据都存下来，<strong>省内存</strong>。</p>
+<h3 id="8-2-第二种：aggregate"><a href="#8-2-第二种：aggregate" class="headerlink" title="8.2 第二种：aggregate"></a>8.2 第二种：aggregate</h3><p><code>aggregate</code> 把”中间结果”和”最终结果”分开，输出类型可以和输入不同。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.functions.AggregateFunction;</span><br><span class="line"></span><br><span class="line"><span class="comment">/** 求平均温度：累加器存（总和，条数），输出平均值 */</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">AvgTemp</span> <span class="keyword">implements</span> <span class="title class_">AggregateFunction</span>&lt;SensorReading, Tuple2&lt;Double, Integer&gt;, Double&gt; &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> Tuple2&lt;Double, Integer&gt; <span class="title function_">createAccumulator</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> Tuple2.of(<span class="number">0.0</span>, <span class="number">0</span>);          <span class="comment">// 初始值：总和 0，条数 0</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> Tuple2&lt;Double, Integer&gt; <span class="title function_">add</span><span class="params">(SensorReading r, Tuple2&lt;Double, Integer&gt; acc)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> Tuple2.of(acc.f0 + r.temperature, acc.f1 + <span class="number">1</span>);   <span class="comment">// 每来一条就更新累加器</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> Double <span class="title function_">getResult</span><span class="params">(Tuple2&lt;Double, Integer&gt; acc)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> acc.f0 / acc.f1;            <span class="comment">// 窗口触发时：总和 ÷ 条数</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>使用：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">timed</span><br><span class="line">    .keyBy(<span class="string">&quot;id&quot;</span>)</span><br><span class="line">    .window(TumblingEventTimeWindows.of(Time.seconds(<span class="number">5</span>)))</span><br><span class="line">    .aggregate(<span class="keyword">new</span> <span class="title class_">AvgTemp</span>())</span><br><span class="line">    .print(<span class="string">&quot;平均温度&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>优点：既省内存，又能改变输出类型。<code>AggregateFunction</code> 还有一个 <code>merge</code> 方法，用于会话窗口合并时合并两个累加器：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> Tuple2&lt;Double, Integer&gt; <span class="title function_">merge</span><span class="params">(Tuple2&lt;Double, Integer&gt; a, Tuple2&lt;Double, Integer&gt; b)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> Tuple2.of(a.f0 + b.f0, a.f1 + b.f1);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="8-3-第三种：process"><a href="#8-3-第三种：process" class="headerlink" title="8.3 第三种：process"></a>8.3 第三种：process</h3><p><code>ProcessWindowFunction</code> 能拿到窗口里的<strong>全部数据</strong>和<strong>窗口的信息</strong>（起止时间），最灵活，但要把所有数据存到窗口结束，<strong>费内存</strong>。</p>
+<p>本章前面的 <code>CountWithWindow</code> 就是这种写法。</p>
+<h3 id="8-4-两种写法结合：既省内存又能拿到窗口信息"><a href="#8-4-两种写法结合：既省内存又能拿到窗口信息" class="headerlink" title="8.4 两种写法结合：既省内存又能拿到窗口信息"></a>8.4 两种写法结合：既省内存又能拿到窗口信息</h3><p>可以同时传入 <code>AggregateFunction</code> 和 <code>ProcessWindowFunction</code>：前者负责增量计算，后者负责把结果和窗口信息拼在一起。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">timed</span><br><span class="line">    .keyBy(<span class="string">&quot;id&quot;</span>)</span><br><span class="line">    .window(TumblingEventTimeWindows.of(Time.seconds(<span class="number">5</span>)))</span><br><span class="line">    .aggregate(<span class="keyword">new</span> <span class="title class_">AvgTemp</span>(), <span class="keyword">new</span> <span class="title class_">WindowResult</span>())</span><br><span class="line">    .print(<span class="string">&quot;平均温度&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">/** 把平均值和窗口起止时间拼成一句话 */</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">WindowResult</span></span><br><span class="line">        <span class="keyword">extends</span> <span class="title class_">ProcessWindowFunction</span>&lt;Double, String, Tuple, TimeWindow&gt; &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">process</span><span class="params">(Tuple key, Context ctx, Iterable&lt;Double&gt; elements, Collector&lt;String&gt; out)</span> &#123;</span><br><span class="line">        <span class="type">Double</span> <span class="variable">avg</span> <span class="operator">=</span> elements.iterator().next();</span><br><span class="line">        <span class="type">TimeWindow</span> <span class="variable">w</span> <span class="operator">=</span> ctx.window();</span><br><span class="line">        out.collect(<span class="string">&quot;窗口 [&quot;</span> + w.getStart() + <span class="string">&quot;, &quot;</span> + w.getEnd() + <span class="string">&quot;) 的平均温度：&quot;</span> + avg);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>注意 <code>WindowResult</code> 的输入类型是 <code>Double</code>，也就是 <code>AvgTemp</code> 的输出类型。<code>elements</code> 里只有一个元素，就是聚合的结果。</p>
+<h3 id="8-5-怎么选"><a href="#8-5-怎么选" class="headerlink" title="8.5 怎么选"></a>8.5 怎么选</h3><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>用哪种</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入输出类型相同，做累加、取最值</td>
+<td><code>reduce</code></td>
+</tr>
+<tr>
+<td>需要平均值、计数等，输出类型不同于输入</td>
+<td><code>aggregate</code></td>
+</tr>
+<tr>
+<td>需要窗口里的全部数据，或需要窗口的起止时间</td>
+<td><code>process</code></td>
+</tr>
+<tr>
+<td>既要省内存，又要窗口信息</td>
+<td><code>aggregate</code> + <code>process</code> 结合</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="9-迟到数据与-allowedLateness"><a href="#9-迟到数据与-allowedLateness" class="headerlink" title="9. 迟到数据与 allowedLateness"></a>9. 迟到数据与 allowedLateness</h2><h3 id="9-1-迟到数据会怎样"><a href="#9-1-迟到数据会怎样" class="headerlink" title="9.1 迟到数据会怎样"></a>9.1 迟到数据会怎样</h3><p>一条数据到达时，如果它所属的窗口已经关闭，这条数据默认会被<strong>丢弃</strong>。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">窗口 [5000, 10000) 已经关闭</span><br><span class="line">      ↓</span><br><span class="line">来了 ts=8000 的数据</span><br><span class="line">      ↓</span><br><span class="line">被丢弃，不会出现在任何结果里</span><br></pre></td></tr></table></figure>
+
+<h3 id="9-2-allowedLateness：允许窗口再等一会儿"><a href="#9-2-allowedLateness：允许窗口再等一会儿" class="headerlink" title="9.2 allowedLateness：允许窗口再等一会儿"></a>9.2 allowedLateness：允许窗口再等一会儿</h3><p>可以设置窗口关闭以后，再额外等待一段时间：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">timed</span><br><span class="line">    .keyBy(<span class="string">&quot;id&quot;</span>)</span><br><span class="line">    .window(TumblingEventTimeWindows.of(Time.seconds(<span class="number">5</span>)))</span><br><span class="line">    .allowedLateness(Time.seconds(<span class="number">10</span>))    <span class="comment">// 窗口关闭后，再等 10 秒</span></span><br><span class="line">    .aggregate(<span class="keyword">new</span> <span class="title class_">AvgTemp</span>());</span><br></pre></td></tr></table></figure>
+
+<p>设置了 <code>allowedLateness</code> 以后，窗口的行为变成：</p>
+<ol>
+<li>水位线到达窗口结束时间：<strong>第一次触发</strong>，输出结果</li>
+<li>之后来了一条属于这个窗口的迟到数据：<strong>再触发一次</strong>，输出更新后的结果</li>
+<li>迟到时间超过允许范围：窗口真正关闭，之后的数据才被丢弃</li>
+</ol>
+<p>用 9.4 节的数据源验证，把 <code>sideOutputLateData(lateData)</code> 换成 <code>allowedLateness(Time.seconds(5))</code>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">窗口&gt; 窗口 [0, 5000) 的平均温度：21.0</span><br><span class="line">窗口&gt; 窗口 [0, 5000) 的平均温度：22.666666666666668</span><br><span class="line">窗口&gt; 窗口 [5000, 10000) 的平均温度：30.0</span><br></pre></td></tr></table></figure>
+
+<p>窗口 <code>[0, 5000)</code> 输出了两次：</p>
+<ul>
+<li>第一次：(20 + 22) ÷ 2 &#x3D; 21.0</li>
+<li>迟到的 26 度到达后：(20 + 22 + 26) ÷ 3 &#x3D; 22.667</li>
+</ul>
+<p>因为设置了 <code>allowedLateness</code>，这条迟到的数据没有被丢弃，而是更新了结果。</p>
+<h3 id="9-3-用侧输出接收迟到数据"><a href="#9-3-用侧输出接收迟到数据" class="headerlink" title="9.3 用侧输出接收迟到数据"></a>9.3 用侧输出接收迟到数据</h3><p>如果连 <code>allowedLateness</code> 都错过的数据也不能丢，可以把它发送到侧输出流，单独处理：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.datastream.SingleOutputStreamOperator;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.util.OutputTag;</span><br><span class="line"></span><br><span class="line">OutputTag&lt;SensorReading&gt; lateData = <span class="keyword">new</span> <span class="title class_">OutputTag</span>&lt;SensorReading&gt;(<span class="string">&quot;late&quot;</span>) &#123;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line">SingleOutputStreamOperator&lt;String&gt; result = timed</span><br><span class="line">        .keyBy(<span class="string">&quot;id&quot;</span>)</span><br><span class="line">        .window(TumblingEventTimeWindows.of(Time.seconds(<span class="number">5</span>)))</span><br><span class="line">        .sideOutputLateData(lateData)</span><br><span class="line">        .aggregate(<span class="keyword">new</span> <span class="title class_">AvgTemp</span>(), <span class="keyword">new</span> <span class="title class_">WindowResult</span>());</span><br><span class="line"></span><br><span class="line"><span class="comment">// 取出迟到数据</span></span><br><span class="line">DataStream&lt;SensorReading&gt; late = result.getSideOutput(lateData);</span><br><span class="line">late.print(<span class="string">&quot;迟到数据&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<h3 id="9-4-动手验证迟到数据"><a href="#9-4-动手验证迟到数据" class="headerlink" title="9.4 动手验证迟到数据"></a>9.4 动手验证迟到数据</h3><p>要让一条数据真正”迟到”，水位线必须在它到达之前就越过窗口的结束时间。所以数据之间<strong>要有时间间隔</strong>，让水位线有机会推进。</p>
+<p>用一个带延迟的数据源来发送数据：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.functions.source.SourceFunction;</span><br><span class="line"></span><br><span class="line"><span class="comment">/** 按计划发送数据：每条数据先等待，再发出 */</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">TimedSource</span> <span class="keyword">implements</span> <span class="title class_">SourceFunction</span>&lt;SensorReading&gt; &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> <span class="type">long</span>[][] plan;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">volatile</span> <span class="type">boolean</span> <span class="variable">running</span> <span class="operator">=</span> <span class="literal">true</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">TimedSource</span><span class="params">(<span class="type">long</span>[][] plan)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.plan = plan;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">(SourceContext&lt;SensorReading&gt; ctx)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">long</span>[] p : plan) &#123;</span><br><span class="line">            Thread.sleep(p[<span class="number">0</span>]);</span><br><span class="line">            <span class="keyword">synchronized</span> (ctx.getCheckpointLock()) &#123;</span><br><span class="line">                ctx.collect(<span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, p[<span class="number">1</span>], (<span class="type">double</span>) p[<span class="number">2</span>]));</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">        Thread.sleep(<span class="number">3000</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">cancel</span><span class="params">()</span> &#123;</span><br><span class="line">        running = <span class="literal">false</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>发送计划（每行是：发送前等待的毫秒数、事件时间、温度）：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">long</span>[][] plan = &#123;</span><br><span class="line">        &#123;<span class="number">300</span>, <span class="number">1000</span>, <span class="number">20</span>&#125;,</span><br><span class="line">        &#123;<span class="number">300</span>, <span class="number">2000</span>, <span class="number">22</span>&#125;,</span><br><span class="line">        &#123;<span class="number">300</span>, <span class="number">7000</span>, <span class="number">30</span>&#125;,      <span class="comment">// 水位线推进到 7000，窗口 [0, 5000) 关闭</span></span><br><span class="line">        &#123;<span class="number">1500</span>, <span class="number">2000</span>, <span class="number">26</span>&#125;      <span class="comment">// 迟到：属于 [0, 5000)，但窗口已经关闭</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>（等待时间为 0 秒）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">窗口&gt; 窗口 [0, 5000) 的平均温度：21.0</span><br><span class="line">迟到&gt; 迟到数据 ts=2000 温度=26.0</span><br><span class="line">窗口&gt; 窗口 [5000, 10000) 的平均温度：30.0</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>窗口 <code>[0, 5000)</code> 先输出结果：(20 + 22) ÷ 2 &#x3D; 21.0</li>
+<li>之后到达的 <code>ts=2000</code> 这条数据，被发送到了侧输出流</li>
+<li>窗口 <code>[5000, 10000)</code> 输出 30.0</li>
+</ul>
+<blockquote>
+<p><strong>注意</strong>：用 <code>fromElements</code> 演示不了迟到数据。因为数据是一瞬间全部到达的，水位线来不及推进，所有窗口都等到输入结束时才触发，迟到的数据会被正常算进去。侧输出的详细用法见第 8 章。</p>
+</blockquote>
+<hr>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>窗口把无限的数据流切成有限的一段一段</li>
+<li>使用窗口分两步：窗口分配器决定数据属于哪个窗口，窗口函数决定怎么计算</li>
+<li>滚动窗口不重叠，滑动窗口有重叠，会话窗口长度不固定，计数窗口按条数</li>
+<li>事件时间窗口由水位线触发</li>
+<li>窗口函数优先用 <code>reduce</code> 或 <code>aggregate</code>，它们不需要保存全部数据</li>
+<li>迟到数据可以用 <code>allowedLateness</code> 和侧输出处理</li>
+</ul>
+<hr>
+<p><strong>上一章：</strong> <a href="../time/">05 时间语义与水位线</a><br><strong>下一章：</strong> <a href="../state/">07 状态管理</a><br><strong>返回：</strong> <a href="../home.html">教程首页</a></p>
+
+          </div>
+        </article>
+        
+<section id="post-comment" class="site-comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">评论与讨论</h2>
+  <p class="comments-note">评论保存在 GitHub Issues，登录 GitHub 后即可参与讨论。</p>
+  
+    <p class="comments-note">评论暂未开放，站点管理员尚未配置 GitHub OAuth。</p>
+  
+  <a class="comments-issues" href="https://github.com/shengnoah/markdown/issues" target="_blank" rel="noopener noreferrer">前往 GitHub Issues</a>
+</section>
+<link rel="stylesheet" href="/css/comments.css?v=mxeg8hxc">
+
+
+      </div>
+
+      
+    </div>
+  </div>
+
+  <!-- 右侧栏：当前页面目录（TOC） -->
+  <div id="book-right" class="book-right">
+    <div class="book-top-links">
+      <h3>目录</h3>
+      
+      
+        <div class="book-article-toc"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#06-%E7%AA%97%E5%8F%A3"><span class="toc-text">06 窗口</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95"><span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E7%AA%97%E5%8F%A3"><span class="toc-text">1. 为什么需要窗口</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E4%B8%80%E4%B8%AA%E6%AF%94%E6%96%B9"><span class="toc-text">1.1 一个比方</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E7%AA%97%E5%8F%A3%E7%9A%84%E4%B8%A4%E6%AD%A5%EF%BC%9A%E5%88%86%E9%85%8D%E4%B8%8E%E8%AE%A1%E7%AE%97"><span class="toc-text">2. 窗口的两步：分配与计算</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%BB%9A%E5%8A%A8%E7%AA%97%E5%8F%A3"><span class="toc-text">3. 滚动窗口</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E4%BB%A3%E7%A0%81"><span class="toc-text">3.1 代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E8%BF%90%E8%A1%8C%E7%BB%93%E6%9E%9C"><span class="toc-text">3.2 运行结果</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E4%B8%80%E4%B8%AA%E5%AE%B9%E6%98%93%E5%87%BA%E9%94%99%E7%9A%84%E7%BB%86%E8%8A%82%EF%BC%9AKEY-%E7%9A%84%E7%B1%BB%E5%9E%8B%E6%98%AF-Tuple"><span class="toc-text">3.3 一个容易出错的细节：KEY 的类型是 Tuple</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3"><span class="toc-text">4. 滑动窗口</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E4%BB%A3%E7%A0%81"><span class="toc-text">4.1 代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E8%BF%90%E8%A1%8C%E7%BB%93%E6%9E%9C"><span class="toc-text">4.2 运行结果</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3%E7%9A%84%E7%94%A8%E9%80%94"><span class="toc-text">4.3 滑动窗口的用途</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E4%BC%9A%E8%AF%9D%E7%AA%97%E5%8F%A3"><span class="toc-text">5. 会话窗口</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E4%BB%A3%E7%A0%81"><span class="toc-text">5.1 代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E8%BF%90%E8%A1%8C%E7%BB%93%E6%9E%9C"><span class="toc-text">5.2 运行结果</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E4%BC%9A%E8%AF%9D%E7%AA%97%E5%8F%A3%E7%9A%84%E7%94%A8%E9%80%94"><span class="toc-text">5.3 会话窗口的用途</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E8%AE%A1%E6%95%B0%E7%AA%97%E5%8F%A3"><span class="toc-text">6. 计数窗口</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E4%BB%A3%E7%A0%81"><span class="toc-text">6.1 代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E8%BF%90%E8%A1%8C%E7%BB%93%E6%9E%9C"><span class="toc-text">6.2 运行结果</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E7%AA%97%E5%8F%A3%E7%9A%84%E8%A7%A6%E5%8F%91%E6%97%B6%E6%9C%BA"><span class="toc-text">7. 窗口的触发时机</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E4%BA%8B%E4%BB%B6%E6%97%B6%E9%97%B4%E7%AA%97%E5%8F%A3"><span class="toc-text">7.1 事件时间窗口</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E6%9C%89%E9%99%90%E6%95%B0%E6%8D%AE%E6%BA%90%E7%9A%84%E7%89%B9%E4%BE%8B"><span class="toc-text">7.2 有限数据源的特例</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-3-%E5%A4%84%E7%90%86%E6%97%B6%E9%97%B4%E7%AA%97%E5%8F%A3"><span class="toc-text">7.3 处理时间窗口</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%9A%84%E4%B8%89%E7%A7%8D%E5%86%99%E6%B3%95"><span class="toc-text">8. 窗口函数的三种写法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#8-1-%E7%AC%AC%E4%B8%80%E7%A7%8D%EF%BC%9Areduce"><span class="toc-text">8.1 第一种：reduce</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-2-%E7%AC%AC%E4%BA%8C%E7%A7%8D%EF%BC%9Aaggregate"><span class="toc-text">8.2 第二种：aggregate</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-3-%E7%AC%AC%E4%B8%89%E7%A7%8D%EF%BC%9Aprocess"><span class="toc-text">8.3 第三种：process</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-4-%E4%B8%A4%E7%A7%8D%E5%86%99%E6%B3%95%E7%BB%93%E5%90%88%EF%BC%9A%E6%97%A2%E7%9C%81%E5%86%85%E5%AD%98%E5%8F%88%E8%83%BD%E6%8B%BF%E5%88%B0%E7%AA%97%E5%8F%A3%E4%BF%A1%E6%81%AF"><span class="toc-text">8.4 两种写法结合：既省内存又能拿到窗口信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-5-%E6%80%8E%E4%B9%88%E9%80%89"><span class="toc-text">8.5 怎么选</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E8%BF%9F%E5%88%B0%E6%95%B0%E6%8D%AE%E4%B8%8E-allowedLateness"><span class="toc-text">9. 迟到数据与 allowedLateness</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-%E8%BF%9F%E5%88%B0%E6%95%B0%E6%8D%AE%E4%BC%9A%E6%80%8E%E6%A0%B7"><span class="toc-text">9.1 迟到数据会怎样</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-allowedLateness%EF%BC%9A%E5%85%81%E8%AE%B8%E7%AA%97%E5%8F%A3%E5%86%8D%E7%AD%89%E4%B8%80%E4%BC%9A%E5%84%BF"><span class="toc-text">9.2 allowedLateness：允许窗口再等一会儿</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-3-%E7%94%A8%E4%BE%A7%E8%BE%93%E5%87%BA%E6%8E%A5%E6%94%B6%E8%BF%9F%E5%88%B0%E6%95%B0%E6%8D%AE"><span class="toc-text">9.3 用侧输出接收迟到数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-4-%E5%8A%A8%E6%89%8B%E9%AA%8C%E8%AF%81%E8%BF%9F%E5%88%B0%E6%95%B0%E6%8D%AE"><span class="toc-text">9.4 动手验证迟到数据</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li></ol></li></ol></div>
+      
+    </div>
+  </div>
+
+  <!-- Book 布局脚本 -->
+  <script src="/js/book-layout.js?v=mxijbmxc"></script>
+</body>
+</html>

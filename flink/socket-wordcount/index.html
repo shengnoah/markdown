@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="完整实战：编写 Socket 词频统计程序，用 Maven 打包，下载并启动 Flink 1.9.2 集群，用 flink run 提交作业，在 Web UI 中查看运行情况，以及用 flink list 和 flink cancel 管理作业。">
+  <meta name="keywords" content="markdown, 编辑器, xianbao, 写作">
+  <meta name="author" content="Xianbao">
+  <title>12 实战：Socket 词频统计部署到集群 — Xianbao</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Book 布局样式 -->
+  <link rel="stylesheet" href="/css/book-layout.css?v=mxijhzbk">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="book-layout">
+
+  
+
+  <!-- 移动端右上角菜单按钮（切换左侧目录侧边栏） -->
+  <button class="book-topnav-toggle" type="button" aria-label="打开菜单">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- 顶部导航 -->
+  <nav id="nav">
+    <span id="blog-info">
+      <a href="/" title="Xianbao">
+        <span class="site-name">Xianbao</span>
+      </a>
+    </span>
+    <div id="menus">
+      <div class="menus_items">
+        <div class="menus_item">
+          <a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a>
+        </div>
+        
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 产品</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/#features"><span>功能特性</span></a>
+                  
+                
+                  
+                    <a href="/#themes"><span>主题</span></a>
+                  
+                
+                  
+                    <a href="/#download"><span>下载安装</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 教程</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/cobol/home.html"><span>COBOL</span></a>
+                  
+                
+                  
+                    <a href="/fbasic/home.html"><span>FBASIC 与 6502</span></a>
+                  
+                
+                  
+                    <a href="/flink/home.html"><span>Flink 1.9.2</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 在线工具</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <span class="menus_dropdown-heading">实用工具</span>
+                  
+                
+                  
+                    <a href="/keyboard/"><span>键盘测试</span></a>
+                  
+                
+                  
+                    <a href="/games/"><span>小游戏</span></a>
+                  
+                
+                  
+                    <span class="menus_dropdown-heading">算法演示</span>
+                  
+                
+                  
+                    <a href="/bubble-sort/"><span>冒泡排序</span></a>
+                  
+                
+                  
+                    <a href="/eight-queens/"><span>八皇后</span></a>
+                  
+                
+                  
+                    <a href="/linked-list/"><span>链表</span></a>
+                  
+                
+                  
+                    <a href="/quick-sort/"><span>快速排序</span></a>
+                  
+                
+                  
+                    <a href="/selection-sort/"><span>选择排序</span></a>
+                  
+                
+                  
+                    <a href="/stack/"><span>堆栈</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/fbasic/"><span> FBASIC 模拟器</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/lua/"><span> Lua 在线运行</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/archives/"><span> 博客</span></a>
+            </div>
+          
+        
+      </div>
+    </div>
+  </nav>
+
+  <!-- Book 布局容器 -->
+  <div id="book-container" class="book-container">
+
+    <!-- 左侧边栏：教程目录 -->
+    <div id="book-sidebar" class="book-sidebar">
+      <a class="book-back-home" href="/" title="返回首页">返回首页</a>
+
+      <div class="book-brand">
+        <div class="book-brand-header">
+          
+            <a href="/flink/home.html"><h2>Flink 1.9.2 学习教程</h2></a>
+          
+          <a class="book-brand-home" href="/" title="返回首页">返回首页</a>
+        </div>
+      </div>
+
+      <div class="book-menu">
+        <div class="menu-nav">
+          
+            
+              <h3>入门篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/home.html">教程首页</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/basics/">01 认识 Flink</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/setup/">02 环境准备与第一个程序</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/stream-basics/">03 流处理基本概念</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>核心篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/operators/">04 常用转换算子</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/time/">05 时间语义与水位线</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/windows/">06 窗口</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/state/">07 状态管理</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/process-function/">08 ProcessFunction 与侧输出</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>进阶篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/fault-tolerance/">09 容错：检查点与重启策略</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/parallelism/">10 并行度与任务链</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>实战篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/table-api/">11 Table API 与 SQL</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/socket-wordcount/">12 实战：Socket 词频统计部署到集群</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/faq/">13 常见问题与学习路线</a>
+                    
+                  </li>
+                
+              </ul>
+            
+          
+        </div>
+
+        
+        
+          <div class="book-all-tutorials">
+            <h3>📚 全部教程</h3>
+            <ul>
+              
+                <li>
+                  <a href="/cobol/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> COBOL 语言教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/fbasic/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> FBASIC 与 6502 教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/flink/home.html" class="current-tutorial">
+                    <i class="fas fa-book-open"></i>
+                    <span> Flink 1.9.2 学习教程</span>
+                  </a>
+                </li>
+              
+            </ul>
+          </div>
+        
+
+        
+
+        
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="book-main">
+      <div class="book-content">
+        <article id="book-article">
+          
+            <h1 class="book-title">12 实战：Socket 词频统计部署到集群</h1>
+          
+          <div id="article-container" class="book-body">
+            <h1 id="12-实战：Socket-词频统计部署到集群"><a href="#12-实战：Socket-词频统计部署到集群" class="headerlink" title="12 实战：Socket 词频统计部署到集群"></a>12 实战：Socket 词频统计部署到集群</h1><blockquote>
+<p>前面的程序都是在 IDEA 里直接运行的。这一章把一个程序打成 jar 包，提交到真正的 Flink 集群上运行。</p>
+</blockquote>
+<h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>
+<li><a href="#1-%E6%9C%AC%E5%9C%B0%E8%BF%90%E8%A1%8C%E4%B8%8E%E9%9B%86%E7%BE%A4%E8%BF%90%E8%A1%8C">本地运行与集群运行</a></li>
+<li><a href="#2-%E7%BC%96%E5%86%99%E7%A8%8B%E5%BA%8F">编写程序</a></li>
+<li><a href="#3-%E6%89%93%E5%8C%85">打包</a></li>
+<li><a href="#4-%E4%B8%8B%E8%BD%BD%E5%B9%B6%E5%90%AF%E5%8A%A8-Flink-%E9%9B%86%E7%BE%A4">下载并启动 Flink 集群</a></li>
+<li><a href="#5-%E5%87%86%E5%A4%87%E6%95%B0%E6%8D%AE%E6%BA%90">准备数据源</a></li>
+<li><a href="#6-%E6%8F%90%E4%BA%A4%E4%BD%9C%E4%B8%9A">提交作业</a></li>
+<li><a href="#7-%E5%9C%A8-Web-UI-%E4%B8%AD%E6%9F%A5%E7%9C%8B">在 Web UI 中查看</a></li>
+<li><a href="#8-%E7%AE%A1%E7%90%86%E4%BD%9C%E4%B8%9A%EF%BC%9Aflink-list-%E4%B8%8E-flink-cancel">管理作业：flink list 与 flink cancel</a></li>
+<li><a href="#9-%E5%81%9C%E6%AD%A2%E9%9B%86%E7%BE%A4">停止集群</a></li>
+<li><a href="#10-%E9%83%A8%E7%BD%B2%E5%9C%A8-Linux-%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A">部署在 Linux 服务器上</a></li>
+</ol>
+<hr>
+<h2 id="1-本地运行与集群运行"><a href="#1-本地运行与集群运行" class="headerlink" title="1. 本地运行与集群运行"></a>1. 本地运行与集群运行</h2><table>
+<thead>
+<tr>
+<th></th>
+<th>在 IDEA 中运行</th>
+<th>提交到集群</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>运行位置</td>
+<td>你的电脑，Flink 自动启动一个本地小集群</td>
+<td>Flink 集群的 TaskManager</td>
+</tr>
+<tr>
+<td>怎样启动</td>
+<td>点击运行按钮</td>
+<td><code>flink run</code> 命令</td>
+</tr>
+<tr>
+<td>需要什么</td>
+<td>不需要额外准备</td>
+<td>一个打好的 jar 包和一个运行中的集群</td>
+</tr>
+<tr>
+<td>用途</td>
+<td>开发和调试</td>
+<td>正式运行</td>
+</tr>
+</tbody></table>
+<p>两种方式运行的是同一份代码。区别在于：提交到集群时，Flink 本身已经安装在集群上了，jar 包里<strong>不需要</strong>再包含 Flink。</p>
+<hr>
+<h2 id="2-编写程序"><a href="#2-编写程序" class="headerlink" title="2. 编写程序"></a>2. 编写程序</h2><p>需求：从 socket 读取一行行文本，实时统计每个单词出现的次数。</p>
+<p>主机的地址和端口号通过启动参数传入，这样同一个 jar 包可以连接不同的数据源。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.example;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> org.apache.flink.api.common.functions.FlatMapFunction;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.api.java.tuple.Tuple2;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.datastream.DataStream;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.util.Collector;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">SocketWordCount</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="comment">// 1. 读取启动参数，默认值是 localhost 和 9999</span></span><br><span class="line">        <span class="type">String</span> <span class="variable">host</span> <span class="operator">=</span> <span class="string">&quot;localhost&quot;</span>;</span><br><span class="line">        <span class="type">int</span> <span class="variable">port</span> <span class="operator">=</span> <span class="number">9999</span>;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; args.length - <span class="number">1</span>; i++) &#123;</span><br><span class="line">            <span class="keyword">if</span> (<span class="string">&quot;--host&quot;</span>.equals(args[i])) &#123;</span><br><span class="line">                host = args[i + <span class="number">1</span>];</span><br><span class="line">            &#125; <span class="keyword">else</span> <span class="keyword">if</span> (<span class="string">&quot;--port&quot;</span>.equals(args[i])) &#123;</span><br><span class="line">                port = Integer.parseInt(args[i + <span class="number">1</span>]);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 2. 获取执行环境</span></span><br><span class="line">        <span class="type">StreamExecutionEnvironment</span> <span class="variable">env</span> <span class="operator">=</span> StreamExecutionEnvironment.getExecutionEnvironment();</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 3. 读取 socket 文本流</span></span><br><span class="line">        DataStream&lt;String&gt; lines = env.socketTextStream(host, port, <span class="string">&quot;\n&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 4. 转换：切词，按单词分组，累加</span></span><br><span class="line">        DataStream&lt;Tuple2&lt;String, Integer&gt;&gt; counts = lines</span><br><span class="line">                .flatMap(<span class="keyword">new</span> <span class="title class_">Tokenizer</span>())</span><br><span class="line">                .name(<span class="string">&quot;切词&quot;</span>)</span><br><span class="line">                .keyBy(<span class="number">0</span>)</span><br><span class="line">                .sum(<span class="number">1</span>)</span><br><span class="line">                .name(<span class="string">&quot;计数&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 5. 输出</span></span><br><span class="line">        counts.print();</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 6. 启动作业</span></span><br><span class="line">        env.execute(<span class="string">&quot;SocketWordCount&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/** 把一行文本切成一个个 (单词, 1) */</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="keyword">class</span> <span class="title class_">Tokenizer</span> <span class="keyword">implements</span> <span class="title class_">FlatMapFunction</span>&lt;String, Tuple2&lt;String, Integer&gt;&gt; &#123;</span><br><span class="line">        <span class="meta">@Override</span></span><br><span class="line">        <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">flatMap</span><span class="params">(String line, Collector&lt;Tuple2&lt;String, Integer&gt;&gt; out)</span> &#123;</span><br><span class="line">            <span class="keyword">for</span> (String word : line.toLowerCase().split(<span class="string">&quot;\\s+&quot;</span>)) &#123;</span><br><span class="line">                <span class="keyword">if</span> (word.length() &gt; <span class="number">0</span>) &#123;</span><br><span class="line">                    out.collect(Tuple2.of(word, <span class="number">1</span>));</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>与第 2 章的例子相比，这个程序有三处不同：</p>
+<table>
+<thead>
+<tr>
+<th>不同之处</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>从 socket 读取数据</td>
+<td>数据是一条一条持续到来的</td>
+</tr>
+<tr>
+<td>从启动参数读取主机和端口</td>
+<td>同一个 jar 包可以连接不同的数据源</td>
+</tr>
+<tr>
+<td>给算子起了名字</td>
+<td>在 Web UI 的数据流图里容易辨认</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>注意</strong>：<code>env.execute(&quot;SocketWordCount&quot;)</code> 中的名字就是作业在集群上显示的名称。</p>
+</blockquote>
+<hr>
+<h2 id="3-打包"><a href="#3-打包" class="headerlink" title="3. 打包"></a>3. 打包</h2><h3 id="3-1-配置打包插件"><a href="#3-1-配置打包插件" class="headerlink" title="3.1 配置打包插件"></a>3.1 配置打包插件</h3><p>在 <code>pom.xml</code> 的 <code>&lt;build&gt;</code> 部分加入 <code>maven-shade-plugin</code>。它会把程序依赖的第三方类一起打进 jar 包：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">build</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">plugins</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">plugin</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.apache.maven.plugins<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>maven-shade-plugin<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">version</span>&gt;</span>3.2.1<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">executions</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;<span class="name">execution</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">phase</span>&gt;</span>package<span class="tag">&lt;/<span class="name">phase</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">goals</span>&gt;</span></span><br><span class="line">                        <span class="tag">&lt;<span class="name">goal</span>&gt;</span>shade<span class="tag">&lt;/<span class="name">goal</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;/<span class="name">goals</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;/<span class="name">execution</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;/<span class="name">executions</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">plugin</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">plugins</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">build</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-Flink-依赖的作用范围"><a href="#3-2-Flink-依赖的作用范围" class="headerlink" title="3.2 Flink 依赖的作用范围"></a>3.2 Flink 依赖的作用范围</h3><p>提交到集群时，Flink 已经安装在集群上。所以 <code>pom.xml</code> 中 Flink 自身的依赖应该设置成 <code>provided</code>，表示”运行环境里已经有了，不要打进 jar 包”：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.apache.flink<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>flink-streaming-java_2.11<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>$&#123;flink.version&#125;<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">scope</span>&gt;</span>provided<span class="tag">&lt;/<span class="name">scope</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p>这样打出来的 jar 包很小。如果把 Flink 的类也打进 jar 包，可能与集群上的版本冲突。</p>
+<p><code>flink-clients</code> 是在 IDEA 中直接运行程序时需要的，它也可以设置成 <code>provided</code>，因为集群上同样已经有这个模块。两个 Flink 依赖都设置成 <code>provided</code> 以后，打出来的 jar 包只有几 KB。</p>
+<blockquote>
+<p><strong>注意</strong>：<code>provided</code> 只影响打包，不影响在 IDEA 中运行。但不要为了减小 jar 包而直接删掉 <code>flink-clients</code> 依赖，否则在 IDEA 中运行程序时会报错：</p>
+</blockquote>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">java.lang.NoClassDefFoundError: org/apache/flink/client/program/ContextEnvironment</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-3-执行打包"><a href="#3-3-执行打包" class="headerlink" title="3.3 执行打包"></a>3.3 执行打包</h3><p>在项目根目录执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mvn clean package</span><br></pre></td></tr></table></figure>
+
+<p>打包成功后，在 <code>target</code> 目录下可以看到 jar 包：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">target/flink-study-1.0.jar</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="4-下载并启动-Flink-集群"><a href="#4-下载并启动-Flink-集群" class="headerlink" title="4. 下载并启动 Flink 集群"></a>4. 下载并启动 Flink 集群</h2><h3 id="4-1-下载"><a href="#4-1-下载" class="headerlink" title="4.1 下载"></a>4.1 下载</h3><p>从 Flink 官网下载 1.9.2 的发行包：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">https://flink.apache.org/downloads.html</span><br></pre></td></tr></table></figure>
+
+<p>选择 <strong>Apache Flink 1.9.2 for Scala 2.11</strong>。下载得到的文件名是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">flink-1.9.2-bin-scala_2.11.tgz</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>注意</strong>：发行包的 Scala 版本要与项目中依赖的后缀一致。本教程使用 <code>_2.11</code>。</p>
+</blockquote>
+<p>国内从官网下载可能较慢，可以使用镜像站点，例如华为云镜像的 <code>apache/flink</code> 目录。</p>
+<h3 id="4-2-解压"><a href="#4-2-解压" class="headerlink" title="4.2 解压"></a>4.2 解压</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">tar xzf flink-1.9.2-bin-scala_2.11.tgz</span><br><span class="line"><span class="built_in">cd</span> flink-1.9.2</span><br></pre></td></tr></table></figure>
+
+<p>解压后的目录结构：</p>
+<table>
+<thead>
+<tr>
+<th>目录</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bin/</code></td>
+<td>启动脚本和命令行工具</td>
+</tr>
+<tr>
+<td><code>conf/</code></td>
+<td>配置文件</td>
+</tr>
+<tr>
+<td><code>lib/</code></td>
+<td>Flink 自身的 jar 包</td>
+</tr>
+<tr>
+<td><code>log/</code></td>
+<td>日志文件</td>
+</tr>
+<tr>
+<td><code>examples/</code></td>
+<td>官方示例程序</td>
+</tr>
+</tbody></table>
+<h3 id="4-3-修改-slot-数量"><a href="#4-3-修改-slot-数量" class="headerlink" title="4.3 修改 slot 数量"></a>4.3 修改 slot 数量</h3><p>学习时需要同时运行多个作业，可以把每个 TaskManager 的 slot 数量改大。编辑 <code>conf/flink-conf.yaml</code>，找到这一行：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">taskmanager.numberOfTaskSlots:</span> <span class="number">1</span></span><br></pre></td></tr></table></figure>
+
+<p>改成：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">taskmanager.numberOfTaskSlots:</span> <span class="number">4</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="4-4-启动"><a href="#4-4-启动" class="headerlink" title="4.4 启动"></a>4.4 启动</h3><p>确保已经安装 JDK 8，然后执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./bin/start-cluster.sh</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Starting standalonesession daemon on host 你的主机名.</span><br><span class="line">Starting taskexecutor daemon on host 你的主机名.</span><br></pre></td></tr></table></figure>
+
+<p>这启动了两个进程：</p>
+<ul>
+<li><strong>JobManager</strong>：负责管理作业、调度任务</li>
+<li><strong>TaskManager</strong>：负责真正运行作业的计算</li>
+</ul>
+<h3 id="4-5-验证"><a href="#4-5-验证" class="headerlink" title="4.5 验证"></a>4.5 验证</h3><p>查看版本：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./bin/flink --version</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Version: 1.9.2, Commit ID: c9d2c90</span><br></pre></td></tr></table></figure>
+
+<p>打开浏览器访问 <a target="_blank" rel="noopener" href="http://localhost:8081/">http://localhost:8081</a>，能看到 Flink 的 Web UI 就说明启动成功。</p>
+<hr>
+<h2 id="5-准备数据源"><a href="#5-准备数据源" class="headerlink" title="5. 准备数据源"></a>5. 准备数据源</h2><p>程序从 socket 读取数据，需要一个程序在 9999 端口上监听并发送数据。</p>
+<p><strong>macOS &#x2F; Linux</strong> 打开一个终端，执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">nc -lk 9999</span><br></pre></td></tr></table></figure>
+
+<p>然后在这个终端里输入文字并回车，每一行都会被发送给 Flink。</p>
+<p><strong>Windows</strong> 一般没有 <code>nc</code>，可以用一个小程序代替。把下面的代码保存为 <code>SocketSource.py</code>，用 Python 运行：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> socket</span><br><span class="line"><span class="keyword">import</span> time</span><br><span class="line"></span><br><span class="line">s = socket.socket()</span><br><span class="line">s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, <span class="number">1</span>)</span><br><span class="line">s.bind((<span class="string">&#x27;localhost&#x27;</span>, <span class="number">9999</span>))</span><br><span class="line">s.listen(<span class="number">1</span>)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&#x27;等待 Flink 连接...&#x27;</span>)</span><br><span class="line">conn, addr = s.accept()</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&#x27;Flink 已连接，输入文字并回车发送：&#x27;</span>)</span><br><span class="line"><span class="keyword">try</span>:</span><br><span class="line">    <span class="keyword">while</span> <span class="literal">True</span>:</span><br><span class="line">        line = <span class="built_in">input</span>()</span><br><span class="line">        conn.sendall((line + <span class="string">&#x27;\n&#x27;</span>).encode())</span><br><span class="line"><span class="keyword">except</span> (EOFError, KeyboardInterrupt):</span><br><span class="line">    <span class="keyword">pass</span></span><br><span class="line"><span class="keyword">finally</span>:</span><br><span class="line">    conn.close()</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>注意</strong>：必须先启动数据源，再提交 Flink 作业。如果 Flink 启动时连接不上 9999 端口，作业会失败。</p>
+</blockquote>
+<hr>
+<h2 id="6-提交作业"><a href="#6-提交作业" class="headerlink" title="6. 提交作业"></a>6. 提交作业</h2><p>打开一个新的终端，执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">./bin/flink run -c com.example.SocketWordCount \</span><br><span class="line">    /path/to/flink-study-1.0.jar --host localhost --port 9999</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-c</code></td>
+<td>指定入口类，即包含 <code>main</code> 方法的类</td>
+</tr>
+<tr>
+<td>jar 包路径</td>
+<td>打包生成的 jar 包</td>
+</tr>
+<tr>
+<td><code>--host</code>、<code>--port</code></td>
+<td>传给程序的启动参数</td>
+</tr>
+</tbody></table>
+<p>输出：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Starting execution of program</span><br></pre></td></tr></table></figure>
+
+<p>然后回到 <code>nc</code> 所在的终端，输入三行文字：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">hello flink</span><br><span class="line">hello world</span><br><span class="line">hello streaming</span><br></pre></td></tr></table></figure>
+
+<p>提交作业的那个终端会输出：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">(flink,1)</span><br><span class="line">(hello,1)</span><br><span class="line">(hello,2)</span><br><span class="line">(hello,3)</span><br><span class="line">(streaming,1)</span><br><span class="line">(world,1)</span><br></pre></td></tr></table></figure>
+
+<p>这就是词频统计的结果：<code>hello</code> 出现了三次，计数从 1 涨到 3。</p>
+<blockquote>
+<p><strong>说明</strong>：输出每行开头的编号与提交时的并行度有关。在集群上运行时，不同子任务的输出可能交错出现。</p>
+</blockquote>
+<h3 id="6-1-常用的提交参数"><a href="#6-1-常用的提交参数" class="headerlink" title="6.1 常用的提交参数"></a>6.1 常用的提交参数</h3><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-c,--class &lt;类名&gt;</code></td>
+<td>指定入口类</td>
+</tr>
+<tr>
+<td><code>-p,--parallelism &lt;数量&gt;</code></td>
+<td>指定并行度</td>
+</tr>
+<tr>
+<td><code>-m,--jobmanager &lt;地址&gt;</code></td>
+<td>指定 JobManager 的地址，默认是本机</td>
+</tr>
+<tr>
+<td><code>-s,--fromSavepoint &lt;路径&gt;</code></td>
+<td>从保存点恢复作业（第 9 章）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="7-在-Web-UI-中查看"><a href="#7-在-Web-UI-中查看" class="headerlink" title="7. 在 Web UI 中查看"></a>7. 在 Web UI 中查看</h2><p>打开 <a target="_blank" rel="noopener" href="http://localhost:8081/">http://localhost:8081</a>。</p>
+<h3 id="7-1-Overview-页面"><a href="#7-1-Overview-页面" class="headerlink" title="7.1 Overview 页面"></a>7.1 Overview 页面</h3><p>显示整个集群的汇总信息：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Available Task Slots</td>
+<td>可用的 slot 数量</td>
+</tr>
+<tr>
+<td>Total Task Slots</td>
+<td>slot 总数</td>
+</tr>
+<tr>
+<td>Task Managers</td>
+<td>TaskManager 的数量</td>
+</tr>
+<tr>
+<td>Running Jobs</td>
+<td>正在运行的作业数量</td>
+</tr>
+</tbody></table>
+<p>把 slot 改成 4 以后，启动一个作业，集群的数据是：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span><span class="attr">&quot;taskmanagers&quot;</span><span class="punctuation">:</span><span class="number">1</span><span class="punctuation">,</span><span class="attr">&quot;slots-total&quot;</span><span class="punctuation">:</span><span class="number">4</span><span class="punctuation">,</span><span class="attr">&quot;slots-available&quot;</span><span class="punctuation">:</span><span class="number">3</span><span class="punctuation">,</span><span class="attr">&quot;jobs-running&quot;</span><span class="punctuation">:</span><span class="number">1</span><span class="punctuation">,</span></span><br><span class="line"> <span class="attr">&quot;jobs-finished&quot;</span><span class="punctuation">:</span><span class="number">1</span><span class="punctuation">,</span><span class="attr">&quot;flink-version&quot;</span><span class="punctuation">:</span><span class="string">&quot;1.9.2&quot;</span><span class="punctuation">,</span><span class="attr">&quot;flink-commit&quot;</span><span class="punctuation">:</span><span class="string">&quot;c9d2c90&quot;</span><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>slots-total</code> 是 4：一共有 4 个 slot</li>
+<li><code>slots-available</code> 是 3：这个作业占用了 1 个 slot</li>
+<li><code>jobs-running</code> 是 1：有 1 个作业正在运行</li>
+</ul>
+<h3 id="7-2-作业页面"><a href="#7-2-作业页面" class="headerlink" title="7.2 作业页面"></a>7.2 作业页面</h3><p>点击正在运行的作业，可以看到：</p>
+<ul>
+<li><strong>数据流图</strong>：作业由哪些任务组成，每个任务的名字和并行度</li>
+<li><strong>各任务的运行指标</strong>：接收了多少条数据、输出了多少条数据</li>
+<li><strong>异常信息</strong>：作业失败时会显示在这里</li>
+</ul>
+<p>代码里用 <code>.name(&quot;切词&quot;)</code> 给算子起的名字，会显示在数据流图中。</p>
+<hr>
+<h2 id="8-管理作业：flink-list-与-flink-cancel"><a href="#8-管理作业：flink-list-与-flink-cancel" class="headerlink" title="8. 管理作业：flink list 与 flink cancel"></a>8. 管理作业：flink list 与 flink cancel</h2><h3 id="8-1-查看正在运行的作业"><a href="#8-1-查看正在运行的作业" class="headerlink" title="8.1 查看正在运行的作业"></a>8.1 查看正在运行的作业</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./bin/flink list</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Waiting for response...</span><br><span class="line">------------------ Running/Restarting Jobs -------------------</span><br><span class="line">11.12.2026 00:41:25 : 81f9262fd58aab3da0bef32ea914690e : SocketWordCount (RUNNING)</span><br><span class="line">--------------------------------------------------------------</span><br><span class="line">No scheduled jobs.</span><br></pre></td></tr></table></figure>
+
+<p>中间那一串十六进制字符是<strong>作业 ID</strong>，取消作业时要用到它。</p>
+<h3 id="8-2-取消作业"><a href="#8-2-取消作业" class="headerlink" title="8.2 取消作业"></a>8.2 取消作业</h3><p>词频统计是一个持续运行的作业，它不会自己结束。不需要它继续运行时，可以取消：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./bin/flink cancel &lt;作业ID&gt;</span><br></pre></td></tr></table></figure>
+
+<p>例如：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./bin/flink cancel 81f9262fd58aab3da0bef32ea914690e</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Cancelling job 81f9262fd58aab3da0bef32ea914690e.</span><br><span class="line">Cancelled job 81f9262fd58aab3da0bef32ea914690e.</span><br></pre></td></tr></table></figure>
+
+<p>取消后再次执行 <code>flink list</code>，可以看到已经没有正在运行的作业：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Waiting for response...</span><br><span class="line">No running jobs.</span><br><span class="line">No scheduled jobs.</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>注意</strong>：用 <code>Ctrl + C</code> 中断 <code>flink run</code> 命令不会取消作业，作业仍然在集群上运行。要停止作业，需要使用 <code>flink cancel</code>，或者在 Web UI 中点击 <strong>Cancel Job</strong> 按钮。</p>
+</blockquote>
+<hr>
+<h2 id="9-停止集群"><a href="#9-停止集群" class="headerlink" title="9. 停止集群"></a>9. 停止集群</h2><p>不再需要集群时，执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./bin/stop-cluster.sh</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Stopping taskexecutor daemon (pid 进程号) on host 你的主机名.</span><br><span class="line">Stopping standalonesession daemon (pid 进程号) on host 你的主机名.</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="10-部署在-Linux-服务器上"><a href="#10-部署在-Linux-服务器上" class="headerlink" title="10. 部署在 Linux 服务器上"></a>10. 部署在 Linux 服务器上</h2><p>前面的步骤在一台电脑上运行了 JobManager 和 TaskManager。真正的集群由多台机器组成：</p>
+<table>
+<thead>
+<tr>
+<th>机器</th>
+<th>运行的进程</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 台</td>
+<td>JobManager</td>
+</tr>
+<tr>
+<td>1 台或多台</td>
+<td>TaskManager</td>
+</tr>
+</tbody></table>
+<h3 id="10-1-修改两个配置文件"><a href="#10-1-修改两个配置文件" class="headerlink" title="10.1 修改两个配置文件"></a>10.1 修改两个配置文件</h3><p>**<code>conf/masters</code>**：写 JobManager 所在机器的地址和 Web UI 端口</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">master机器的IP 8081</span><br></pre></td></tr></table></figure>
+
+<p>**<code>conf/slaves</code>**：每行写一个 TaskManager 的地址</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">worker1机器的IP</span><br><span class="line">worker2机器的IP</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>注意</strong>：1.9.2 中这个文件名叫 <code>slaves</code>，新版本改名为 <code>workers</code>。</p>
+</blockquote>
+<h3 id="10-2-准备各台机器"><a href="#10-2-准备各台机器" class="headerlink" title="10.2 准备各台机器"></a>10.2 准备各台机器</h3><p>在每台机器上做同样的准备：</p>
+<ol>
+<li>安装 JDK 8</li>
+<li>创建相同的用户名</li>
+<li>把解压好的 Flink 目录放到相同的路径下</li>
+<li>配置从 JobManager 所在机器到其他机器的 SSH 免密登录</li>
+</ol>
+<h3 id="10-3-启动"><a href="#10-3-启动" class="headerlink" title="10.3 启动"></a>10.3 启动</h3><p>在 JobManager 所在的机器上执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./bin/start-cluster.sh</span><br></pre></td></tr></table></figure>
+
+<p>脚本会通过 SSH 登录到 <code>slaves</code> 文件中列出的每台机器，启动 TaskManager。</p>
+<h3 id="10-4-常见问题"><a href="#10-4-常见问题" class="headerlink" title="10.4 常见问题"></a>10.4 常见问题</h3><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>可能的原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TaskManager 没有启动</td>
+<td>SSH 免密登录没有配置好</td>
+</tr>
+<tr>
+<td>TaskManager 启动后自动退出</td>
+<td>各台机器的 Flink 路径或用户名不一致</td>
+</tr>
+<tr>
+<td>Web UI 中看不到 TaskManager</td>
+<td>防火墙阻止了机器之间的端口访问</td>
+</tr>
+<tr>
+<td>作业提交后一直不运行</td>
+<td>slot 数量不够，查看 Web UI 中的 slot 使用情况</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>同一份代码既能在 IDEA 中运行，也能提交到集群</li>
+<li>提交到集群时，Flink 自身的依赖设置为 <code>provided</code></li>
+<li>用 <code>maven-shade-plugin</code> 把程序打成 jar 包</li>
+<li>用 <code>./bin/start-cluster.sh</code> 启动集群，用 <code>./bin/flink run -c 入口类 jar包</code> 提交作业</li>
+<li>用 <code>./bin/flink list</code> 查看作业，用 <code>./bin/flink cancel 作业ID</code> 取消作业</li>
+<li>用 <code>./bin/stop-cluster.sh</code> 停止集群</li>
+</ul>
+<hr>
+<p><strong>上一章：</strong> <a href="../table-api/">11 Table API 与 SQL</a><br><strong>下一章：</strong> <a href="../faq/">13 常见问题与学习路线</a><br><strong>返回：</strong> <a href="../home.html">教程首页</a></p>
+
+          </div>
+        </article>
+        
+<section id="post-comment" class="site-comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">评论与讨论</h2>
+  <p class="comments-note">评论保存在 GitHub Issues，登录 GitHub 后即可参与讨论。</p>
+  
+    <p class="comments-note">评论暂未开放，站点管理员尚未配置 GitHub OAuth。</p>
+  
+  <a class="comments-issues" href="https://github.com/shengnoah/markdown/issues" target="_blank" rel="noopener noreferrer">前往 GitHub Issues</a>
+</section>
+<link rel="stylesheet" href="/css/comments.css?v=mxeg8hxc">
+
+
+      </div>
+
+      
+    </div>
+  </div>
+
+  <!-- 右侧栏：当前页面目录（TOC） -->
+  <div id="book-right" class="book-right">
+    <div class="book-top-links">
+      <h3>目录</h3>
+      
+      
+        <div class="book-article-toc"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#12-%E5%AE%9E%E6%88%98%EF%BC%9ASocket-%E8%AF%8D%E9%A2%91%E7%BB%9F%E8%AE%A1%E9%83%A8%E7%BD%B2%E5%88%B0%E9%9B%86%E7%BE%A4"><span class="toc-text">12 实战：Socket 词频统计部署到集群</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95"><span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%9C%AC%E5%9C%B0%E8%BF%90%E8%A1%8C%E4%B8%8E%E9%9B%86%E7%BE%A4%E8%BF%90%E8%A1%8C"><span class="toc-text">1. 本地运行与集群运行</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E7%BC%96%E5%86%99%E7%A8%8B%E5%BA%8F"><span class="toc-text">2. 编写程序</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%89%93%E5%8C%85"><span class="toc-text">3. 打包</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E9%85%8D%E7%BD%AE%E6%89%93%E5%8C%85%E6%8F%92%E4%BB%B6"><span class="toc-text">3.1 配置打包插件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-Flink-%E4%BE%9D%E8%B5%96%E7%9A%84%E4%BD%9C%E7%94%A8%E8%8C%83%E5%9B%B4"><span class="toc-text">3.2 Flink 依赖的作用范围</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E6%89%A7%E8%A1%8C%E6%89%93%E5%8C%85"><span class="toc-text">3.3 执行打包</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E4%B8%8B%E8%BD%BD%E5%B9%B6%E5%90%AF%E5%8A%A8-Flink-%E9%9B%86%E7%BE%A4"><span class="toc-text">4. 下载并启动 Flink 集群</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E4%B8%8B%E8%BD%BD"><span class="toc-text">4.1 下载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E8%A7%A3%E5%8E%8B"><span class="toc-text">4.2 解压</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E4%BF%AE%E6%94%B9-slot-%E6%95%B0%E9%87%8F"><span class="toc-text">4.3 修改 slot 数量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-4-%E5%90%AF%E5%8A%A8"><span class="toc-text">4.4 启动</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-5-%E9%AA%8C%E8%AF%81"><span class="toc-text">4.5 验证</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%87%86%E5%A4%87%E6%95%B0%E6%8D%AE%E6%BA%90"><span class="toc-text">5. 准备数据源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E6%8F%90%E4%BA%A4%E4%BD%9C%E4%B8%9A"><span class="toc-text">6. 提交作业</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E5%B8%B8%E7%94%A8%E7%9A%84%E6%8F%90%E4%BA%A4%E5%8F%82%E6%95%B0"><span class="toc-text">6.1 常用的提交参数</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E5%9C%A8-Web-UI-%E4%B8%AD%E6%9F%A5%E7%9C%8B"><span class="toc-text">7. 在 Web UI 中查看</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-Overview-%E9%A1%B5%E9%9D%A2"><span class="toc-text">7.1 Overview 页面</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E4%BD%9C%E4%B8%9A%E9%A1%B5%E9%9D%A2"><span class="toc-text">7.2 作业页面</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E7%AE%A1%E7%90%86%E4%BD%9C%E4%B8%9A%EF%BC%9Aflink-list-%E4%B8%8E-flink-cancel"><span class="toc-text">8. 管理作业：flink list 与 flink cancel</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#8-1-%E6%9F%A5%E7%9C%8B%E6%AD%A3%E5%9C%A8%E8%BF%90%E8%A1%8C%E7%9A%84%E4%BD%9C%E4%B8%9A"><span class="toc-text">8.1 查看正在运行的作业</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-2-%E5%8F%96%E6%B6%88%E4%BD%9C%E4%B8%9A"><span class="toc-text">8.2 取消作业</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E5%81%9C%E6%AD%A2%E9%9B%86%E7%BE%A4"><span class="toc-text">9. 停止集群</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#10-%E9%83%A8%E7%BD%B2%E5%9C%A8-Linux-%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A"><span class="toc-text">10. 部署在 Linux 服务器上</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#10-1-%E4%BF%AE%E6%94%B9%E4%B8%A4%E4%B8%AA%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">10.1 修改两个配置文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-2-%E5%87%86%E5%A4%87%E5%90%84%E5%8F%B0%E6%9C%BA%E5%99%A8"><span class="toc-text">10.2 准备各台机器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-3-%E5%90%AF%E5%8A%A8"><span class="toc-text">10.3 启动</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-4-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-text">10.4 常见问题</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li></ol></li></ol></div>
+      
+    </div>
+  </div>
+
+  <!-- Book 布局脚本 -->
+  <script src="/js/book-layout.js?v=mxijbmxc"></script>
+</body>
+</html>

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="通俗理解 Flink 中的处理时间与事件时间，乱序数据带来的问题，水位线如何平衡等待时间与结果正确性，以及 1.9.2 中分配时间戳和水位线的写法。">
+  <meta name="keywords" content="markdown, 编辑器, xianbao, 写作">
+  <meta name="author" content="Xianbao">
+  <title>05 时间语义与水位线 — Xianbao</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Book 布局样式 -->
+  <link rel="stylesheet" href="/css/book-layout.css?v=mxijhzbk">
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="book-layout">
+
+  
+
+  <!-- 移动端右上角菜单按钮（切换左侧目录侧边栏） -->
+  <button class="book-topnav-toggle" type="button" aria-label="打开菜单">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- 顶部导航 -->
+  <nav id="nav">
+    <span id="blog-info">
+      <a href="/" title="Xianbao">
+        <span class="site-name">Xianbao</span>
+      </a>
+    </span>
+    <div id="menus">
+      <div class="menus_items">
+        <div class="menus_item">
+          <a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a>
+        </div>
+        
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 产品</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/#features"><span>功能特性</span></a>
+                  
+                
+                  
+                    <a href="/#themes"><span>主题</span></a>
+                  
+                
+                  
+                    <a href="/#download"><span>下载安装</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 教程</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <a href="/cobol/home.html"><span>COBOL</span></a>
+                  
+                
+                  
+                    <a href="/fbasic/home.html"><span>FBASIC 与 6502</span></a>
+                  
+                
+                  
+                    <a href="/flink/home.html"><span>Flink 1.9.2</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item menus_item-dropdown">
+              <a class="site-page" href="javascript:void(0)" role="button" aria-haspopup="true" aria-expanded="false">
+                <span> 在线工具</span><i class="fas fa-angle-down"></i>
+              </a>
+              <div class="menus_dropdown">
+                
+                  
+                    <span class="menus_dropdown-heading">实用工具</span>
+                  
+                
+                  
+                    <a href="/keyboard/"><span>键盘测试</span></a>
+                  
+                
+                  
+                    <a href="/games/"><span>小游戏</span></a>
+                  
+                
+                  
+                    <span class="menus_dropdown-heading">算法演示</span>
+                  
+                
+                  
+                    <a href="/bubble-sort/"><span>冒泡排序</span></a>
+                  
+                
+                  
+                    <a href="/eight-queens/"><span>八皇后</span></a>
+                  
+                
+                  
+                    <a href="/linked-list/"><span>链表</span></a>
+                  
+                
+                  
+                    <a href="/quick-sort/"><span>快速排序</span></a>
+                  
+                
+                  
+                    <a href="/selection-sort/"><span>选择排序</span></a>
+                  
+                
+                  
+                    <a href="/stack/"><span>堆栈</span></a>
+                  
+                
+              </div>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/fbasic/"><span> FBASIC 模拟器</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/lua/"><span> Lua 在线运行</span></a>
+            </div>
+          
+        
+          
+            <div class="menus_item">
+              <a class="site-page" href="/archives/"><span> 博客</span></a>
+            </div>
+          
+        
+      </div>
+    </div>
+  </nav>
+
+  <!-- Book 布局容器 -->
+  <div id="book-container" class="book-container">
+
+    <!-- 左侧边栏：教程目录 -->
+    <div id="book-sidebar" class="book-sidebar">
+      <a class="book-back-home" href="/" title="返回首页">返回首页</a>
+
+      <div class="book-brand">
+        <div class="book-brand-header">
+          
+            <a href="/flink/home.html"><h2>Flink 1.9.2 学习教程</h2></a>
+          
+          <a class="book-brand-home" href="/" title="返回首页">返回首页</a>
+        </div>
+      </div>
+
+      <div class="book-menu">
+        <div class="menu-nav">
+          
+            
+              <h3>入门篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/home.html">教程首页</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/basics/">01 认识 Flink</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/setup/">02 环境准备与第一个程序</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/stream-basics/">03 流处理基本概念</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>核心篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/operators/">04 常用转换算子</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/time/">05 时间语义与水位线</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/windows/">06 窗口</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/state/">07 状态管理</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/process-function/">08 ProcessFunction 与侧输出</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>进阶篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/fault-tolerance/">09 容错：检查点与重启策略</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/parallelism/">10 并行度与任务链</a>
+                    
+                  </li>
+                
+              </ul>
+            
+              <h3>实战篇</h3>
+              <ul>
+                
+                  <li>
+                    
+                      <a href="/flink/table-api/">11 Table API 与 SQL</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/socket-wordcount/">12 实战：Socket 词频统计部署到集群</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/faq/">13 常见问题与学习路线</a>
+                    
+                  </li>
+                
+              </ul>
+            
+          
+        </div>
+
+        
+        
+          <div class="book-all-tutorials">
+            <h3>📚 全部教程</h3>
+            <ul>
+              
+                <li>
+                  <a href="/cobol/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> COBOL 语言教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/fbasic/home.html">
+                    <i class="fas fa-book"></i>
+                    <span> FBASIC 与 6502 教程</span>
+                  </a>
+                </li>
+              
+                <li>
+                  <a href="/flink/home.html" class="current-tutorial">
+                    <i class="fas fa-book-open"></i>
+                    <span> Flink 1.9.2 学习教程</span>
+                  </a>
+                </li>
+              
+            </ul>
+          </div>
+        
+
+        
+
+        
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="book-main">
+      <div class="book-content">
+        <article id="book-article">
+          
+            <h1 class="book-title">05 时间语义与水位线</h1>
+          
+          <div id="article-container" class="book-body">
+            <h1 id="05-时间语义与水位线"><a href="#05-时间语义与水位线" class="headerlink" title="05 时间语义与水位线"></a>05 时间语义与水位线</h1><blockquote>
+<p>这一章是 Flink 入门的关键。理解了”时间”，才能理解后面的窗口和状态。</p>
+</blockquote>
+<h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>
+<li><a href="#1-%E4%B8%A4%E7%A7%8D%E6%97%B6%E9%97%B4%EF%BC%9A%E5%A4%84%E7%90%86%E6%97%B6%E9%97%B4%E4%B8%8E%E4%BA%8B%E4%BB%B6%E6%97%B6%E9%97%B4">两种时间：处理时间与事件时间</a></li>
+<li><a href="#2-%E4%B9%B1%E5%BA%8F%E6%95%B0%E6%8D%AE%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BA%8B%E4%BB%B6%E6%97%B6%E9%97%B4%E6%9B%B4%E5%87%86">乱序数据：为什么事件时间更准</a></li>
+<li><a href="#3-%E6%B0%B4%E4%BD%8D%E7%BA%BF%EF%BC%9A%E4%B8%8D%E5%86%8D%E7%AD%89%E5%BE%85%E7%9A%84%E6%89%BF%E8%AF%BA">水位线：不再等待的承诺</a></li>
+<li><a href="#4-%E5%9C%A8%E4%BB%A3%E7%A0%81%E4%B8%AD%E5%88%86%E9%85%8D%E6%97%B6%E9%97%B4%E6%88%B3%E5%92%8C%E6%B0%B4%E4%BD%8D%E7%BA%BF">在代码中分配时间戳和水位线</a></li>
+<li><a href="#5-%E8%A7%82%E5%AF%9F%E6%B0%B4%E4%BD%8D%E7%BA%BF">观察水位线</a></li>
+<li><a href="#6-%E7%AD%89%E5%BE%85%E6%97%B6%E9%97%B4%E8%AE%BE%E5%A4%9A%E5%B0%91%E5%90%88%E9%80%82">等待时间设多少合适</a></li>
+<li><a href="#7-%E6%B2%A1%E6%9C%89%E6%95%B0%E6%8D%AE%E6%97%B6%E6%80%8E%E4%B9%88%E5%8A%9E">没有数据时怎么办</a></li>
+</ol>
+<hr>
+<h2 id="1-两种时间：处理时间与事件时间"><a href="#1-两种时间：处理时间与事件时间" class="headerlink" title="1. 两种时间：处理时间与事件时间"></a>1. 两种时间：处理时间与事件时间</h2><p>Flink 里有两种”现在几点”。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>处理时间（Processing Time）</th>
+<th>事件时间（Event Time）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>指的是</td>
+<td>机器处理这条数据的<strong>墙上时钟</strong></td>
+<td>数据本身记录的<strong>发生时间</strong></td>
+</tr>
+<tr>
+<td>由谁决定</td>
+<td>运行 Flink 的机器时钟</td>
+<td>数据里的时间戳字段</td>
+</tr>
+<tr>
+<td>准不准</td>
+<td>受网络延迟、程序忙闲影响</td>
+<td>反映真实的发生顺序</td>
+</tr>
+<tr>
+<td>是否需要设置</td>
+<td>默认</td>
+<td>需要手动开启</td>
+</tr>
+</tbody></table>
+<h3 id="1-1-一个例子"><a href="#1-1-一个例子" class="headerlink" title="1.1 一个例子"></a>1.1 一个例子</h3><p>一台传感器在 <strong>10:00:00</strong> 测到温度 25 度。因为网络不好，这条数据到 <strong>10:00:08</strong> 才到达服务器。</p>
+<ul>
+<li><strong>事件时间</strong>是 10:00:00，它写在这条数据里</li>
+<li><strong>处理时间</strong>是 10:00:08，这是服务器收到它的时刻</li>
+</ul>
+<p>两者差了 8 秒。如果要算”10:00 到 10:01 的平均温度”，应该按哪个时间算？</p>
+<p>答案是按<strong>事件时间</strong>，因为 25 度是 10:00:00 测到的。如果按处理时间算，它会被算进”10:00 到 10:01”这个区间的后面，甚至被算到下一个区间。</p>
+<h3 id="1-2-在代码中选择"><a href="#1-2-在代码中选择" class="headerlink" title="1.2 在代码中选择"></a>1.2 在代码中选择</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.TimeCharacteristic;</span><br><span class="line"></span><br><span class="line">env.setStreamTimeCharacteristic(TimeCharacteristic.EventTime);</span><br></pre></td></tr></table></figure>
+
+<p><code>TimeCharacteristic</code> 有三个取值：</p>
+<table>
+<thead>
+<tr>
+<th>取值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ProcessingTime</code></td>
+<td>处理时间，默认值</td>
+</tr>
+<tr>
+<td><code>EventTime</code></td>
+<td>事件时间</td>
+</tr>
+<tr>
+<td><code>IngestionTime</code></td>
+<td>数据进入 Flink 的时间，很少使用</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>注意</strong>：<code>setStreamTimeCharacteristic</code> 在 1.12 版本之后被废弃，新版本改为在每个算子上单独指定。在 1.9.2 中必须使用这个方法。</p>
+</blockquote>
+<hr>
+<h2 id="2-乱序数据：为什么事件时间更准"><a href="#2-乱序数据：为什么事件时间更准" class="headerlink" title="2. 乱序数据：为什么事件时间更准"></a>2. 乱序数据：为什么事件时间更准</h2><p>事件时间有一个麻烦：数据可能<strong>不按时间顺序到达</strong>。</p>
+<p>看一组数据，括号里是（事件时间，读数）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">按事件时间排序应该是：</span><br><span class="line">(1000, 20.0)  (2000, 22.0)  (3000, 25.0)  (4000, 19.0)</span><br><span class="line"></span><br><span class="line">实际到达顺序可能是：</span><br><span class="line">(3000, 25.0)  (1000, 20.0)  (4000, 19.0)  (2000, 22.0)</span><br></pre></td></tr></table></figure>
+
+<p><code>ts=2000</code> 的数据比 <code>ts=3000</code> 的数据晚到。如果程序在收到 <code>ts=3000</code> 时就认为”3000 以前的数据都到齐了”，那么后来才到的 <code>ts=2000</code> 就会被漏掉。</p>
+<h3 id="2-1-两种应对办法"><a href="#2-1-两种应对办法" class="headerlink" title="2.1 两种应对办法"></a>2.1 两种应对办法</h3><table>
+<thead>
+<tr>
+<th>办法</th>
+<th>做法</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一直等</td>
+<td>等所有数据到齐再计算</td>
+<td>数据流永远不会”到齐”，等不起</td>
+</tr>
+<tr>
+<td>不等</td>
+<td>收到就算，晚到的丢弃</td>
+<td>结果不准确</td>
+</tr>
+</tbody></table>
+<p>Flink 采用折中的办法：<strong>等一小会儿，但不一直等</strong>。这个”一小会儿”的界线就是水位线。</p>
+<hr>
+<h2 id="3-水位线：不再等待的承诺"><a href="#3-水位线：不再等待的承诺" class="headerlink" title="3. 水位线：不再等待的承诺"></a>3. 水位线：不再等待的承诺</h2><p><strong>水位线（Watermark）是一个时间点，它的意思是：时间戳不晚于它的数据，应该都到了。</strong></p>
+<p>换句话说，当 Flink 看到水位线到达 3000 时，就认为”事件时间 3000 以前的数据不会再来了”，可以放心地计算 <code>[0, 3000)</code> 这个区间的结果。</p>
+<h3 id="3-1-一个比方"><a href="#3-1-一个比方" class="headerlink" title="3.1 一个比方"></a>3.1 一个比方</h3><p>把数据流想象成一群跑马拉松的人，事件时间是他们经过计时点的时刻。</p>
+<ul>
+<li>有人跑得快，有人跑得慢，所以到达终点的顺序和出发顺序不一样（乱序）</li>
+<li>裁判不能等所有人到齐才公布成绩</li>
+<li>于是裁判跟着一辆<strong>收尾车</strong>走。收尾车经过终点时，裁判宣布：”这辆车前面的选手都到齐了，可以公布成绩了。”</li>
+</ul>
+<p>收尾车就是水位线。收尾车开得越慢，等得越久，成绩越完整；开得越快，出成绩越快，但可能漏掉落在后面的人。</p>
+<h3 id="3-2-水位线如何产生"><a href="#3-2-水位线如何产生" class="headerlink" title="3.2 水位线如何产生"></a>3.2 水位线如何产生</h3><p>最常用的方式是：<strong>水位线 &#x3D; 目前见过的最大事件时间 − 等待时间</strong></p>
+<p>假设等待时间是 3 秒（3000 毫秒）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">收到 (10000)  →  最大时间 10000  →  水位线 = 10000 - 3000 = 7000</span><br><span class="line">收到 ( 9000)  →  最大时间 10000  →  水位线 = 7000（不变，因为 9000 更小）</span><br><span class="line">收到 (15000)  →  最大时间 15000  →  水位线 = 15000 - 3000 = 12000</span><br><span class="line">收到 ( 8000)  →  最大时间 15000  →  水位线 = 12000（不变）</span><br></pre></td></tr></table></figure>
+
+<p>注意两点：</p>
+<ul>
+<li>水位线只增不减。来了一条时间更早的数据，水位线不会倒退</li>
+<li><code>ts=8000</code> 这条数据到达时，水位线已经是 12000。它比水位线还早，这叫<strong>迟到数据</strong>。迟到数据如果所属的窗口已经计算过，就会被丢弃（第 6 章会讲怎么处理）</li>
+</ul>
+<h3 id="3-3-水位线与窗口的关系"><a href="#3-3-水位线与窗口的关系" class="headerlink" title="3.3 水位线与窗口的关系"></a>3.3 水位线与窗口的关系</h3><p>窗口的开闭由水位线推动：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">窗口 [0, 5000)   在水位线 ≥ 5000 时触发计算</span><br><span class="line">窗口 [5000, 10000)   在水位线 ≥ 10000 时触发计算</span><br></pre></td></tr></table></figure>
+
+<p>水位线到达窗口的结束时间，窗口就关闭并输出结果。</p>
+<hr>
+<h2 id="4-在代码中分配时间戳和水位线"><a href="#4-在代码中分配时间戳和水位线" class="headerlink" title="4. 在代码中分配时间戳和水位线"></a>4. 在代码中分配时间戳和水位线</h2><p>在 1.9.2 中，使用事件时间需要两步：</p>
+<ol>
+<li>设置时间特性为 <code>EventTime</code></li>
+<li>在流上调用 <code>assignTimestampsAndWatermarks</code></li>
+</ol>
+<p>最常用的类是 <code>BoundedOutOfOrdernessTimestampExtractor</code>，名字的意思是”有界乱序的时间戳提取器”。”有界乱序”就是”数据最多晚到多久”。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.TimeCharacteristic;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.functions.timestamps.BoundedOutOfOrdernessTimestampExtractor;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.windowing.time.Time;</span><br><span class="line"></span><br><span class="line">env.setStreamTimeCharacteristic(TimeCharacteristic.EventTime);</span><br><span class="line"></span><br><span class="line">DataStream&lt;SensorReading&gt; timed = readings.assignTimestampsAndWatermarks(</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">BoundedOutOfOrdernessTimestampExtractor</span>&lt;SensorReading&gt;(Time.seconds(<span class="number">3</span>)) &#123;</span><br><span class="line">            <span class="meta">@Override</span></span><br><span class="line">            <span class="keyword">public</span> <span class="type">long</span> <span class="title function_">extractTimestamp</span><span class="params">(SensorReading r)</span> &#123;</span><br><span class="line">                <span class="keyword">return</span> r.ts;    <span class="comment">// 告诉 Flink：数据里的哪个字段是事件时间</span></span><br><span class="line">            &#125;</span><br><span class="line">        &#125;);</span><br></pre></td></tr></table></figure>
+
+<p><strong>逐项解释：</strong></p>
+<table>
+<thead>
+<tr>
+<th>代码</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Time.seconds(3)</code></td>
+<td>最多等 3 秒。即”数据最多晚到 3 秒”</td>
+</tr>
+<tr>
+<td><code>extractTimestamp(r)</code></td>
+<td>返回这条数据的事件时间，单位是毫秒</td>
+</tr>
+<tr>
+<td><code>timed</code></td>
+<td>得到的流，每条数据都带上了时间戳，并且会周期性产生水位线</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>重要</strong>：<code>assignTimestampsAndWatermarks</code> 要尽量靠近<strong>数据源</strong>。时间戳和水位线在数据流过 <code>keyBy</code>、<code>window</code> 等算子时会被用到，所以要先把它们准备好。</p>
+</blockquote>
+<hr>
+<h2 id="5-观察水位线"><a href="#5-观察水位线" class="headerlink" title="5. 观察水位线"></a>5. 观察水位线</h2><p>用一个程序把每条数据到达时的水位线打印出来：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.TimeCharacteristic;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.datastream.DataStream;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.functions.ProcessFunction;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.functions.timestamps.BoundedOutOfOrdernessTimestampExtractor;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.streaming.api.windowing.time.Time;</span><br><span class="line"><span class="keyword">import</span> org.apache.flink.util.Collector;</span><br><span class="line"></span><br><span class="line"><span class="type">StreamExecutionEnvironment</span> <span class="variable">env</span> <span class="operator">=</span> StreamExecutionEnvironment.getExecutionEnvironment();</span><br><span class="line">env.setParallelism(<span class="number">1</span>);</span><br><span class="line">env.setStreamTimeCharacteristic(TimeCharacteristic.EventTime);</span><br><span class="line"></span><br><span class="line">DataStream&lt;SensorReading&gt; raw = env.fromElements(</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">10000L</span>, <span class="number">20.0</span>),</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">9000L</span>, <span class="number">22.0</span>),</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">15000L</span>, <span class="number">25.0</span>),</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">SensorReading</span>(<span class="string">&quot;s1&quot;</span>, <span class="number">8000L</span>, <span class="number">19.0</span>));</span><br><span class="line"></span><br><span class="line">DataStream&lt;SensorReading&gt; timed = raw.assignTimestampsAndWatermarks(</span><br><span class="line">        <span class="keyword">new</span> <span class="title class_">BoundedOutOfOrdernessTimestampExtractor</span>&lt;SensorReading&gt;(Time.seconds(<span class="number">3</span>)) &#123;</span><br><span class="line">            <span class="meta">@Override</span></span><br><span class="line">            <span class="keyword">public</span> <span class="type">long</span> <span class="title function_">extractTimestamp</span><span class="params">(SensorReading r)</span> &#123;</span><br><span class="line">                <span class="keyword">return</span> r.ts;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;);</span><br><span class="line"></span><br><span class="line">timed.process(<span class="keyword">new</span> <span class="title class_">PrintWatermark</span>()).print();</span><br><span class="line"></span><br><span class="line">env.execute(<span class="string">&quot;watermark-demo&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><code>PrintWatermark</code> 的定义：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">PrintWatermark</span> <span class="keyword">extends</span> <span class="title class_">ProcessFunction</span>&lt;SensorReading, String&gt; &#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">processElement</span><span class="params">(SensorReading r, Context ctx, Collector&lt;String&gt; out)</span> &#123;</span><br><span class="line">        out.collect(<span class="string">&quot;收到 ts=&quot;</span> + r.ts + <span class="string">&quot;，此刻水位线=&quot;</span> + ctx.timerService().currentWatermark());</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>运行结果</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">收到 ts=10000，此刻水位线=-9223372036854775808</span><br><span class="line">收到 ts=9000，此刻水位线=-9223372036854775808</span><br><span class="line">收到 ts=15000，此刻水位线=-9223372036854775808</span><br><span class="line">收到 ts=8000，此刻水位线=-9223372036854775808</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-1-为什么水位线是很小的负数"><a href="#5-1-为什么水位线是很小的负数" class="headerlink" title="5.1 为什么水位线是很小的负数"></a>5.1 为什么水位线是很小的负数</h3><p><code>-9223372036854775808</code> 是 <code>Long.MIN_VALUE</code>，表示”还没有水位线”。</p>
+<p>原因在于水位线是<strong>周期性</strong>产生的（默认每 200 毫秒一次），而不是每来一条数据就产生一次。这个程序用的是 <code>fromElements</code>，四条数据在一瞬间就全部处理完了，还不到 200 毫秒，所以处理数据时水位线一直是初始值。</p>
+<h3 id="5-2-那窗口为什么还能触发"><a href="#5-2-那窗口为什么还能触发" class="headerlink" title="5.2 那窗口为什么还能触发"></a>5.2 那窗口为什么还能触发</h3><p>在第 6 章你会看到，这个程序里的窗口都正常输出了结果。这是因为 Flink 在<strong>输入结束</strong>时，会把水位线直接推到最大值（相当于”无穷远”），意思是”再也不会有数据来了”。于是所有还开着的窗口都被触发计算。</p>
+<p>所以：</p>
+<ul>
+<li><strong>有界数据</strong>（文件、固定集合）：靠结束时的大水位线触发窗口</li>
+<li><strong>无界数据</strong>（socket、Kafka）：靠周期性水位线触发窗口</li>
+</ul>
+<hr>
+<h2 id="6-等待时间设多少合适"><a href="#6-等待时间设多少合适" class="headerlink" title="6. 等待时间设多少合适"></a>6. 等待时间设多少合适</h2><p>等待时间（<code>Time.seconds(3)</code> 里的 3 秒）是在<strong>正确性</strong>和<strong>延迟</strong>之间做选择：</p>
+<table>
+<thead>
+<tr>
+<th>等待时间</th>
+<th>结果正确性</th>
+<th>出结果的延迟</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>太短</td>
+<td>迟到数据被丢弃，结果偏小</td>
+<td>低</td>
+</tr>
+<tr>
+<td>太长</td>
+<td>结果更完整</td>
+<td>高（要多等这么久）</td>
+</tr>
+<tr>
+<td>合适</td>
+<td>覆盖绝大部分数据的延迟</td>
+<td>可接受</td>
+</tr>
+</tbody></table>
+<p><strong>经验做法：</strong></p>
+<ol>
+<li>统计数据真实的延迟分布，比如”99% 的数据在 5 秒内到达”</li>
+<li>把等待时间设为这个值，比如 5 秒</li>
+<li>对极少数迟到超过 5 秒的数据，用第 6 章介绍的 <code>allowedLateness</code> 或侧输出单独处理</li>
+</ol>
+<hr>
+<h2 id="7-没有数据时怎么办"><a href="#7-没有数据时怎么办" class="headerlink" title="7. 没有数据时怎么办"></a>7. 没有数据时怎么办</h2><h3 id="7-1-空闲来源问题"><a href="#7-1-空闲来源问题" class="headerlink" title="7.1 空闲来源问题"></a>7.1 空闲来源问题</h3><p>水位线是由数据推进的。如果某个数据源长时间没有数据，它的水位线就停在原地。</p>
+<p>在多个输入的情况下，一个算子的水位线取<strong>所有输入中最小的那个</strong>。只要有一个输入一直没有数据，整个算子的水位线就无法前进，窗口一直不触发。</p>
+<h3 id="7-2-解决办法：把空闲的来源标记为空闲"><a href="#7-2-解决办法：把空闲的来源标记为空闲" class="headerlink" title="7.2 解决办法：把空闲的来源标记为空闲"></a>7.2 解决办法：把空闲的来源标记为空闲</h3><p>在自定义数据源中，可以调用 <code>ctx.markAsTemporarilyIdle()</code> 告诉 Flink：”我这个来源暂时没有数据，计算水位线时不要等我。”</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/** 自定义数据源：每 100 毫秒检查一次，没有数据时把自己标记为空闲 */</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">IdleAwareSource</span> <span class="keyword">implements</span> <span class="title class_">SourceFunction</span>&lt;Long&gt; &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">volatile</span> <span class="type">boolean</span> <span class="variable">running</span> <span class="operator">=</span> <span class="literal">true</span>;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">(SourceContext&lt;Long&gt; ctx)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="keyword">while</span> (running) &#123;</span><br><span class="line">            <span class="type">Long</span> <span class="variable">value</span> <span class="operator">=</span> pollNextValue();          <span class="comment">// 尝试取一条数据</span></span><br><span class="line">            <span class="keyword">if</span> (value == <span class="literal">null</span>) &#123;</span><br><span class="line">                ctx.markAsTemporarilyIdle();       <span class="comment">// 没取到：标记为空闲</span></span><br><span class="line">            &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">                <span class="keyword">synchronized</span> (ctx.getCheckpointLock()) &#123;</span><br><span class="line">                    ctx.collect(value);            <span class="comment">// 取到了：发出数据，自动取消空闲状态</span></span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">            Thread.sleep(<span class="number">100</span>);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">cancel</span><span class="params">()</span> &#123;</span><br><span class="line">        running = <span class="literal">false</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> Long <span class="title function_">pollNextValue</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="comment">// 这里写真实的取数据逻辑，例如从消息队列读取</span></span><br><span class="line">        <span class="keyword">return</span> <span class="literal">null</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这个例子只是示意 <code>markAsTemporarilyIdle()</code> 的用法，<code>pollNextValue()</code> 需要换成你自己的取数据逻辑。</p>
+<h3 id="7-3-两种水位线分配器"><a href="#7-3-两种水位线分配器" class="headerlink" title="7.3 两种水位线分配器"></a>7.3 两种水位线分配器</h3><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>产生水位线的时机</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AssignerWithPeriodicWatermarks</code></td>
+<td>周期性（默认 200 毫秒）</td>
+<td>绝大多数场景</td>
+</tr>
+<tr>
+<td><code>AssignerWithPunctuatedWatermarks</code></td>
+<td>每来一条数据都会调用</td>
+<td>数据本身带有”进度信息”</td>
+</tr>
+</tbody></table>
+<p><code>BoundedOutOfOrdernessTimestampExtractor</code> 实现的是第一种。第二种很少使用。</p>
+<h3 id="7-4-修改水位线周期"><a href="#7-4-修改水位线周期" class="headerlink" title="7.4 修改水位线周期"></a>7.4 修改水位线周期</h3><p>水位线的产生周期默认是 200 毫秒，可以用下面的方法修改：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">env.getConfig().setAutoWatermarkInterval(<span class="number">1000</span>);   <span class="comment">// 每 1000 毫秒产生一次</span></span><br></pre></td></tr></table></figure>
+
+<p>周期越短，水位线越及时，窗口触发越灵敏，但开销也略大。一般保持默认即可。</p>
+<hr>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><ul>
+<li>处理时间是机器时钟，事件时间是数据里的时间。按事件时间计算更准确</li>
+<li>数据会乱序到达。Flink 用水位线决定”等到什么时候为止”</li>
+<li>水位线 &#x3D; 目前见过的最大事件时间 − 等待时间</li>
+<li>在 1.9.2 中使用 <code>BoundedOutOfOrdernessTimestampExtractor</code> 分配时间戳和水位线</li>
+<li>输入结束时，Flink 会把水位线推到最大值，触发所有剩余窗口</li>
+</ul>
+<hr>
+<p><strong>上一章：</strong> <a href="../operators/">04 常用转换算子</a><br><strong>下一章：</strong> <a href="../windows/">06 窗口</a><br><strong>返回：</strong> <a href="../home.html">教程首页</a></p>
+
+          </div>
+        </article>
+        
+<section id="post-comment" class="site-comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">评论与讨论</h2>
+  <p class="comments-note">评论保存在 GitHub Issues，登录 GitHub 后即可参与讨论。</p>
+  
+    <p class="comments-note">评论暂未开放，站点管理员尚未配置 GitHub OAuth。</p>
+  
+  <a class="comments-issues" href="https://github.com/shengnoah/markdown/issues" target="_blank" rel="noopener noreferrer">前往 GitHub Issues</a>
+</section>
+<link rel="stylesheet" href="/css/comments.css?v=mxeg8hxc">
+
+
+      </div>
+
+      
+    </div>
+  </div>
+
+  <!-- 右侧栏：当前页面目录（TOC） -->
+  <div id="book-right" class="book-right">
+    <div class="book-top-links">
+      <h3>目录</h3>
+      
+      
+        <div class="book-article-toc"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#05-%E6%97%B6%E9%97%B4%E8%AF%AD%E4%B9%89%E4%B8%8E%E6%B0%B4%E4%BD%8D%E7%BA%BF"><span class="toc-text">05 时间语义与水位线</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95"><span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%B8%A4%E7%A7%8D%E6%97%B6%E9%97%B4%EF%BC%9A%E5%A4%84%E7%90%86%E6%97%B6%E9%97%B4%E4%B8%8E%E4%BA%8B%E4%BB%B6%E6%97%B6%E9%97%B4"><span class="toc-text">1. 两种时间：处理时间与事件时间</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E4%B8%80%E4%B8%AA%E4%BE%8B%E5%AD%90"><span class="toc-text">1.1 一个例子</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E5%9C%A8%E4%BB%A3%E7%A0%81%E4%B8%AD%E9%80%89%E6%8B%A9"><span class="toc-text">1.2 在代码中选择</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E4%B9%B1%E5%BA%8F%E6%95%B0%E6%8D%AE%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BA%8B%E4%BB%B6%E6%97%B6%E9%97%B4%E6%9B%B4%E5%87%86"><span class="toc-text">2. 乱序数据：为什么事件时间更准</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E4%B8%A4%E7%A7%8D%E5%BA%94%E5%AF%B9%E5%8A%9E%E6%B3%95"><span class="toc-text">2.1 两种应对办法</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%B0%B4%E4%BD%8D%E7%BA%BF%EF%BC%9A%E4%B8%8D%E5%86%8D%E7%AD%89%E5%BE%85%E7%9A%84%E6%89%BF%E8%AF%BA"><span class="toc-text">3. 水位线：不再等待的承诺</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E4%B8%80%E4%B8%AA%E6%AF%94%E6%96%B9"><span class="toc-text">3.1 一个比方</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E6%B0%B4%E4%BD%8D%E7%BA%BF%E5%A6%82%E4%BD%95%E4%BA%A7%E7%94%9F"><span class="toc-text">3.2 水位线如何产生</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E6%B0%B4%E4%BD%8D%E7%BA%BF%E4%B8%8E%E7%AA%97%E5%8F%A3%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-text">3.3 水位线与窗口的关系</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%9C%A8%E4%BB%A3%E7%A0%81%E4%B8%AD%E5%88%86%E9%85%8D%E6%97%B6%E9%97%B4%E6%88%B3%E5%92%8C%E6%B0%B4%E4%BD%8D%E7%BA%BF"><span class="toc-text">4. 在代码中分配时间戳和水位线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E8%A7%82%E5%AF%9F%E6%B0%B4%E4%BD%8D%E7%BA%BF"><span class="toc-text">5. 观察水位线</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%B0%B4%E4%BD%8D%E7%BA%BF%E6%98%AF%E5%BE%88%E5%B0%8F%E7%9A%84%E8%B4%9F%E6%95%B0"><span class="toc-text">5.1 为什么水位线是很小的负数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E9%82%A3%E7%AA%97%E5%8F%A3%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%98%E8%83%BD%E8%A7%A6%E5%8F%91"><span class="toc-text">5.2 那窗口为什么还能触发</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E7%AD%89%E5%BE%85%E6%97%B6%E9%97%B4%E8%AE%BE%E5%A4%9A%E5%B0%91%E5%90%88%E9%80%82"><span class="toc-text">6. 等待时间设多少合适</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E6%B2%A1%E6%9C%89%E6%95%B0%E6%8D%AE%E6%97%B6%E6%80%8E%E4%B9%88%E5%8A%9E"><span class="toc-text">7. 没有数据时怎么办</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E7%A9%BA%E9%97%B2%E6%9D%A5%E6%BA%90%E9%97%AE%E9%A2%98"><span class="toc-text">7.1 空闲来源问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E8%A7%A3%E5%86%B3%E5%8A%9E%E6%B3%95%EF%BC%9A%E6%8A%8A%E7%A9%BA%E9%97%B2%E7%9A%84%E6%9D%A5%E6%BA%90%E6%A0%87%E8%AE%B0%E4%B8%BA%E7%A9%BA%E9%97%B2"><span class="toc-text">7.2 解决办法：把空闲的来源标记为空闲</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-3-%E4%B8%A4%E7%A7%8D%E6%B0%B4%E4%BD%8D%E7%BA%BF%E5%88%86%E9%85%8D%E5%99%A8"><span class="toc-text">7.3 两种水位线分配器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-%E4%BF%AE%E6%94%B9%E6%B0%B4%E4%BD%8D%E7%BA%BF%E5%91%A8%E6%9C%9F"><span class="toc-text">7.4 修改水位线周期</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li></ol></li></ol></div>
+      
+    </div>
+  </div>
+
+  <!-- Book 布局脚本 -->
+  <script src="/js/book-layout.js?v=mxijbmxc"></script>
+</body>
+</html>
