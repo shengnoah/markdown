@@ -7,66 +7,8 @@
 (function () {
   'use strict';
 
-  // 侧边栏切换功能（移动端，左上角按钮）
-  function initSidebarToggle() {
-    var sidebar = document.querySelector('.book-sidebar');
-    var main = document.querySelector('.book-main');
-
-    if (!sidebar || !main) return;
-
-    // 创建切换按钮
-    var toggleBtn = document.createElement('button');
-    toggleBtn.className = 'book-sidebar-toggle';
-    toggleBtn.innerHTML = '<i class="fas fa-bars"></i>';
-    toggleBtn.setAttribute('aria-label', '打开目录');
-    toggleBtn.style.cssText = [
-      'position: fixed',
-      'top: 20px',
-      'left: 20px',
-      'z-index: 100000',
-      'background: #3498db',
-      'color: #fff',
-      'border: none',
-      'padding: 12px 16px',
-      'border-radius: 6px',
-      'cursor: pointer',
-      'display: none',
-      'box-shadow: 0 2px 8px rgba(0,0,0,0.2)'
-    ].join(';');
-
-    document.body.appendChild(toggleBtn);
-
-    // 响应式显示切换按钮
-    function checkWidth() {
-      if (window.innerWidth <= 1024) {
-        toggleBtn.style.display = 'block';
-      } else {
-        toggleBtn.style.display = 'none';
-        sidebar.classList.remove('active');
-      }
-    }
-
-    // 切换侧边栏
-    toggleBtn.addEventListener('click', function () {
-      sidebar.classList.toggle('active');
-    });
-
-    // 点击主内容区关闭侧边栏
-    main.addEventListener('click', function () {
-      if (window.innerWidth <= 1024 && sidebar.classList.contains('active')) {
-        sidebar.classList.remove('active');
-      }
-    });
-
-    // 监听窗口大小变化
-    window.addEventListener('resize', checkWidth);
-    checkWidth();
-  }
-
-  // 顶部导航切换按钮（移动端，右上角按钮，切换左侧目录侧边栏）
+  // 顶部导航切换按钮（移动端，左下角按钮，切换左侧目录侧边栏）
   function initTopNavToggle() {
-    var nav = document.getElementById('nav');
-    var bookContainer = document.getElementById('book-container') || document.querySelector('.book-container');
     var sidebar = document.querySelector('.book-sidebar');
 
     // book.ejs 已固定输出按钮：确保所有 book layout 页面移动端都一定存在
@@ -79,18 +21,14 @@
 
     toggleBtn.setAttribute('aria-label', '打开目录');
 
-    // 响应式显示切换按钮 + 隐藏顶部 nav
+    // 响应式显示切换按钮（顶部导航由 _partial/header 统一提供，这里不再干预）
     function checkWidth() {
       var isMobile = window.innerWidth <= 768;
 
       if (isMobile) {
-        toggleBtn.style.display = 'block';
-        if (nav) nav.style.display = 'none';
-        if (bookContainer) bookContainer.style.marginTop = '20px';
+        toggleBtn.style.display = 'flex';
       } else {
         toggleBtn.style.display = 'none';
-        if (nav) nav.style.display = '';
-        if (bookContainer) bookContainer.style.marginTop = '';
         if (sidebar) sidebar.classList.remove('active');
       }
     }
@@ -115,12 +53,13 @@
   // 平滑滚动（兼容中文/URL encode 的 hash；并处理固定顶部导航偏移）
   function initSmoothScroll() {
     function getFixedTopOffset() {
-      var nav = document.getElementById('nav');
-      if (!nav) return 0;
-      var navDisplay = window.getComputedStyle(nav).display;
-      if (navDisplay === 'none') return 0;
+      // 顶部导航已统一为首页的 sticky header
+      var header = document.getElementById('site-header');
+      if (!header) return 12;
+      var headerDisplay = window.getComputedStyle(header).display;
+      if (headerDisplay === 'none') return 12;
       // 额外留一点间距，避免标题贴边
-      return (nav.offsetHeight || 0) + 12;
+      return (header.offsetHeight || 0) + 12;
     }
 
     function scrollToTarget(target) {
@@ -344,60 +283,9 @@
     });
   }
 
-  // 顶部导航下拉菜单（教程页导航结构与首页 header 共用一份 nav 配置）
-  function initNavDropdown() {
-    var dropdowns = Array.prototype.slice.call(document.querySelectorAll('.menus_item-dropdown'));
-    if (!dropdowns.length) return;
-
-    var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-    function closeDropdown(dropdown) {
-      dropdown.classList.remove('open');
-      var trigger = dropdown.querySelector(':scope > a');
-      if (trigger) trigger.setAttribute('aria-expanded', 'false');
-    }
-
-    function closeAll(except) {
-      dropdowns.forEach(function (dropdown) {
-        if (dropdown !== except) closeDropdown(dropdown);
-      });
-    }
-
-    dropdowns.forEach(function (dropdown) {
-      var trigger = dropdown.querySelector(':scope > a');
-      if (!trigger) return;
-
-      trigger.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var isOpen = dropdown.classList.toggle('open');
-        trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        if (isOpen) closeAll(dropdown);
-      });
-
-      if (canHover) {
-        dropdown.addEventListener('mouseenter', function () {
-          closeAll(dropdown);
-          dropdown.classList.add('open');
-          trigger.setAttribute('aria-expanded', 'true');
-        });
-        dropdown.addEventListener('mouseleave', function () {
-          closeDropdown(dropdown);
-        });
-      }
-    });
-
-    document.addEventListener('click', function () { closeAll(); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeAll();
-    });
-  }
-
   // 初始化所有功能
   function init() {
-    initSidebarToggle();
     initTopNavToggle();
-    initNavDropdown();
     initSmoothScroll();
     initCodeCopy();
     initTocHighlight();

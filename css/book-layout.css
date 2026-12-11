@@ -15,179 +15,24 @@
   min-height: 100vh;
   max-width: 1400px;
   margin: 0 auto;
-  /* 顶部留出固定导航的高度，避免内容被遮挡 */
-  margin-top: 80px;
+  /* header 为 sticky（64px），正常文档流中已占位，无需额外上边距 */
+  margin-top: 0;
   position: relative;
   z-index: 1;
 }
 
 /* ============================================================
-   顶部导航（固定）
+   顶部导航
+   ------------------------------------------------------------
+   直接复用首页 _partial/header.ejs，样式来自 style.css。
+   这里只做 book 页面专有的少量覆盖：
+   - 固定定位时在滚动中也保持毛玻璃与边框
+   - 教程页不需要「下载」按钮以外的额外改动
    ============================================================ */
-nav#nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  z-index: 99999;
-  background: #f8f9fa;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  padding: 0.6rem 4rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: auto;
-  min-height: 64px;
-  box-sizing: border-box;
-}
 
-nav#nav #blog-info {
-  display: flex;
-  align-items: center;
-  flex: 0 0 auto;
-  white-space: nowrap;
-  margin-right: 1rem;
-}
-
-nav#nav #blog-info a {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-  color: #2c3e50;
-  font-weight: bold;
-  font-size: 1.2rem;
-}
-
-nav#nav #blog-info .site-name {
-  color: #2c3e50;
-  font-size: 1.2rem;
-  font-weight: bold;
-}
-
-nav#nav #menus {
-  /* 菜单整体在导航栏中水平居中 */
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  justify-content: center;
-  /* 注意：不能用 overflow-x: auto，否则下拉菜单会被容器裁掉 */
-  overflow: visible;
-  scrollbar-width: thin;
-}
-
-nav#nav .menus_items {
-  display: flex;
-  gap: 0.8rem;
-  align-items: center;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
-
-nav#nav .menus_item a {
-  text-decoration: none;
-  color: #2c3e50;
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: 4px;
-  transition: all 0.3s;
-  font-weight: 500;
-  font-size: 13px;
-  white-space: nowrap;
-  word-break: keep-all;
-  line-height: 1;
-}
-
-nav#nav .menus_item a:hover {
-  background: #e9ecef;
-  color: #2D9CDB;
-}
-
-nav#nav .menus_item a i {
-  font-size: 14px;
-  color: #2c3e50;
-}
-
-nav#nav .menus_item a:hover i {
-  color: #2D9CDB;
-}
-
-nav#nav .menus_item a span {
-  color: #2c3e50;
-  font-size: 13px;
-}
-
-nav#nav .menus_item a:hover span {
-  color: #2D9CDB;
-}
-
-/* ---- Book 导航下拉菜单（与首页 header 同一份 nav 配置） ---- */
-nav#nav .menus_item-dropdown {
-  position: relative;
-}
-
-nav#nav .menus_item-dropdown > a i.fa-angle-down {
-  font-size: 10px;
-  margin-left: 2px;
-  transition: transform 0.2s ease;
-}
-
-nav#nav .menus_item-dropdown.open > a i.fa-angle-down {
-  transform: rotate(180deg);
-}
-
-nav#nav .menus_dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%) translateY(6px);
-  min-width: 160px;
-  padding: 8px;
-  background: #fff;
-  border: 1px solid #e6e9ed;
-  border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
-  opacity: 0;
-  visibility: hidden;
-  transition: all 0.2s ease;
-  z-index: 100000;
-}
-
-nav#nav .menus_item-dropdown.open .menus_dropdown {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%) translateY(0);
-}
-
-nav#nav .menus_dropdown a,
-nav#nav .menus_dropdown-heading {
-  display: block;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-nav#nav .menus_dropdown-heading {
-  padding-bottom: 2px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  color: #8a97a5;
-  opacity: 0.8;
-}
-
-nav#nav .menus_dropdown-heading + a {
-  padding-top: 6px;
-}
-
-nav#nav .menus_dropdown a:hover {
-  background: #f5f7fa;
+.book-site-header {
+  /* style.css 中是 sticky，book 布局的侧边栏是 fixed，保持 sticky 即可 */
+  position: sticky;
 }
 
 /* ============================================================
@@ -195,10 +40,11 @@ nav#nav .menus_dropdown a:hover {
    ============================================================ */
 .book-right {
   position: fixed;
-  top: 90px;
+  /* 让出首页 header（64px）的高度 */
+  top: 84px;
   right: 20px;
   width: 260px;
-  max-height: calc(100vh - 120px);
+  max-height: calc(100vh - 104px);
   overflow-y: auto;
   background: #ffffff;
   border: 1px solid #ecf0f1;
@@ -292,10 +138,11 @@ nav#nav .menus_dropdown a:hover {
   color: #ecf0f1;
   position: fixed;
   left: 0;
-  top: 0;
+  /* 从首页 header 下沿开始，避免被 sticky 导航遮挡 */
+  top: 64px;
   bottom: 0;
   overflow-y: auto;
-  z-index: 100;
+  z-index: 90;
   padding: 20px;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
   box-sizing: border-box;
@@ -531,7 +378,8 @@ nav#nav .menus_dropdown a:hover {
    ============================================================ */
 .book-main {
   margin-left: 280px;
-  margin-right: 300px;
+  /* 与右侧固定目录栏对齐：目录栏宽 260 + 右侧留白 20 = 280 */
+  margin-right: 280px;
   flex: 1;
   padding: 40px 60px;
   background: #fff;
@@ -773,35 +621,35 @@ nav#nav .menus_dropdown a:hover {
 }
 
 /* ============================================================
-   移动端右上角菜单按钮（book-topnav-toggle）
+   移动端教程目录按钮（book-topnav-toggle）
    ============================================================ */
 .book-topnav-toggle {
   position: fixed;
-  top: 20px;
-  right: 20px;
+  /* header 高 64px；放在左下角，避免与首页导航的汉堡按钮（右上）冲突 */
+  top: auto;
+  bottom: 20px;
+  left: 20px;
+  right: auto;
   z-index: 100000;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
   background: #2D9CDB;
   color: #fff;
   border: none;
-  padding: 12px 16px;
-  border-radius: 6px;
+  border-radius: 50%;
   cursor: pointer;
-  display: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  font-size: 18px;
+  box-shadow: 0 4px 14px rgba(45, 156, 219, 0.4);
 }
 
 /* ============================================================
    响应式设计
    ============================================================ */
 @media (max-width: 1024px) {
-  /* 窄屏时取消菜单绝对居中，回退为流式布局避免与站点名重叠 */
-  nav#nav #menus {
-    position: static;
-    transform: none;
-    flex: 1 1 auto;
-    justify-content: flex-end;
-  }
-
   .book-sidebar {
     transform: translateX(-100%);
     transition: transform 0.3s;
@@ -823,17 +671,12 @@ nav#nav .menus_dropdown a:hover {
 }
 
 @media (max-width: 768px) {
-  /* 移动端隐藏顶部导航，改用右上角悬浮按钮 */
-  nav#nav {
-    display: none;
-  }
-
   .book-topnav-toggle {
-    display: block;
+    display: flex;
   }
 
   .book-container {
-    margin-top: 20px;
+    margin-top: 0;
   }
 
   .book-title {
