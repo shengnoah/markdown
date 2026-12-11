@@ -73,6 +73,7 @@ img {
   box-shadow: 0 2px 12px rgba(0,0,0,0.06);
 }
 .header-inner {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -90,6 +91,10 @@ img {
   color: #2d9cdb;
 }
 .site-nav {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   gap: 28px;
