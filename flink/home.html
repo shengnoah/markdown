@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <!-- Book 布局样式（需在 style.css 之后加载，覆盖页面级布局） -->
-  <link rel="stylesheet" href="/css/book-layout.css?v=mxir99c0">
+  <link rel="stylesheet" href="/css/book-layout.css?v=mxiv5y5c">
 <meta name="generator" content="Hexo 7.3.0"></head>
 <body class="book-layout">
 
@@ -297,7 +297,13 @@
                 
                   <li>
                     
-                      <a href="/flink/faq/">13 常见问题与学习路线</a>
+                      <a href="/flink/nginx-logs/">13 实战：用 Flink 分析 Nginx 日志</a>
+                    
+                  </li>
+                
+                  <li>
+                    
+                      <a href="/flink/faq/">14 常见问题与学习路线</a>
                     
                   </li>
                 
@@ -395,7 +401,8 @@
 <h3 id="实战篇"><a href="#实战篇" class="headerlink" title="实战篇"></a>实战篇</h3><ul>
 <li><strong><a href="table-api/">11 Table API 与 SQL</a></strong> - 用 SQL 写流处理、撤回流</li>
 <li><strong><a href="socket-wordcount/">12 实战：Socket 词频统计部署到集群</a></strong> - 打包、提交到 Flink 集群、查看与取消作业</li>
-<li><strong><a href="faq/">13 常见问题与学习路线</a></strong> - 新手常犯的错误、常见异常、下一步学什么</li>
+<li><strong><a href="nginx-logs/">13 实战：用 Flink 分析 Nginx 日志</a></strong> - 解析日志、滑动窗口、反爬拦截规则、统计处理延迟</li>
+<li><strong><a href="faq/">14 常见问题与学习路线</a></strong> - 新手常犯的错误、常见异常、下一步学什么</li>
 </ul>
 <h2 id="快速开始"><a href="#快速开始" class="headerlink" title="快速开始"></a>快速开始</h2><h3 id="1-准备一个-Maven-项目"><a href="#1-准备一个-Maven-项目" class="headerlink" title="1. 准备一个 Maven 项目"></a>1. 准备一个 Maven 项目</h3><p>在 <code>pom.xml</code> 中加入 Flink 依赖：</p>
 <figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">properties</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">flink.version</span>&gt;</span>1.9.2<span class="tag">&lt;/<span class="name">flink.version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">maven.compiler.source</span>&gt;</span>1.8<span class="tag">&lt;/<span class="name">maven.compiler.source</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">maven.compiler.target</span>&gt;</span>1.8<span class="tag">&lt;/<span class="name">maven.compiler.target</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">properties</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">dependencies</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.apache.flink<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>flink-streaming-java_2.11<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">version</span>&gt;</span>$&#123;flink.version&#125;<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependencies</span>&gt;</span></span><br></pre></td></tr></table></figure>

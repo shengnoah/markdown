@@ -521,12 +521,79 @@
 .book-body figure.highlight .gutter pre {
   padding: 20px 10px;
   text-align: right;
-  color: rgba(236, 240, 241, 0.6);
+  color: #a8b1ba;
 }
 
 .book-body figure.highlight code {
   background: transparent;
   color: inherit;
+}
+
+/*
+ * 深色背景下的高亮配色。
+ *
+ * style.css 里的高亮配色是 GitHub Light 风格，是为浅色背景（#f6f8fa）设计的。
+ * 教程页的代码块用的是深色背景（#2c3e50），如果沿用浅色配色，
+ * 字符串（深蓝 #032f62）、数字和变量（蓝 #005cc5）、函数名（紫 #6f42c1）
+ * 会和背景混在一起，看不清。
+ *
+ * 所以这里换成 GitHub Dark 风格的配色，只对教程页的代码块生效。
+ * 博客文章页仍然是浅色背景，不受影响。
+ */
+.book-body figure.highlight .comment,
+.book-body figure.highlight .quote {
+  color: #a8b1ba;
+  font-style: italic;
+}
+
+.book-body figure.highlight .keyword,
+.book-body figure.highlight .selector-tag,
+.book-body figure.highlight .literal,
+.book-body figure.highlight .section,
+.book-body figure.highlight .name,
+.book-body figure.highlight .type {
+  color: #ff8b84;
+}
+
+.book-body figure.highlight .string,
+.book-body figure.highlight .regexp,
+.book-body figure.highlight .addition,
+.book-body figure.highlight .attribute,
+.book-body figure.highlight .meta .string {
+  color: #a5d6ff;
+}
+
+.book-body figure.highlight .number,
+.book-body figure.highlight .symbol,
+.book-body figure.highlight .bullet,
+.book-body figure.highlight .link,
+.book-body figure.highlight .selector-attr,
+.book-body figure.highlight .selector-pseudo,
+.book-body figure.highlight .template-variable,
+.book-body figure.highlight .variable {
+  color: #79c0ff;
+}
+
+.book-body figure.highlight .title,
+.book-body figure.highlight .title.class_,
+.book-body figure.highlight .title.function_,
+.book-body figure.highlight .attr,
+.book-body figure.highlight .selector-class,
+.book-body figure.highlight .selector-id {
+  color: #d2a8ff;
+}
+
+.book-body figure.highlight .built_in,
+.book-body figure.highlight .meta {
+  color: #ffa657;
+}
+
+.book-body figure.highlight .emphasis {
+  font-style: italic;
+}
+
+.book-body figure.highlight .strong {
+  font-weight: bold;
 }
 
 .book-body ul,
