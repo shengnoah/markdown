@@ -8,7 +8,7 @@
   <meta name="author" content="Xianbao">
   <title>Xianbao</title>
   <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
-  <link rel="stylesheet" href="/css/style.css?v=mxis7icw">
+  <link rel="stylesheet" href="/css/style.css?v=mxmzy7rk">
   <link rel="stylesheet" href="/css/search.css?v=mxmvopj4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -42,6 +42,10 @@
               
                 
                   <a href="/#themes" class="nav-dropdown-item">主题</a>
+                
+              
+                
+                  <a href="/market/" class="nav-dropdown-item">插件市场</a>
                 
               
                 
@@ -221,7 +225,7 @@
             <div class="app-shot__rail" aria-hidden="true">
               <span class="app-shot__rail-icon">📝</span>
               <span class="app-shot__rail-icon">📁</span>
-              <span class="app-shot__rail-icon">🤖</span>
+              <button class="app-shot__rail-icon app-shot__rail-toggle" id="ai-panel-toggle" type="button" aria-label="打开或关闭 AI 助手" aria-expanded="false">🤖</button>
               <span class="app-shot__rail-icon">🖼️</span>
               <span class="app-shot__rail-icon">🎨</span>
               <span class="app-shot__rail-icon">🧩</span>
@@ -231,24 +235,34 @@
             <div class="app-shot__main">
               <div class="app-shot__tabs">
                 <span class="app-shot__tab app-shot__tab--active">
-                  <span class="app-shot__tab-dot" aria-hidden="true"></span>欢迎使用.md
+                  <span class="app-shot__tab-dot" aria-hidden="true"></span>产品周会纪要.md
                 </span>
                 <span class="app-shot__tab">读书笔记.md</span>
                 <span class="app-shot__tab-add" aria-hidden="true">＋</span>
-                <span class="app-shot__filename">~/Documents/欢迎使用.md</span>
+                <span class="app-shot__filename">~/Documents/产品周会纪要.md</span>
               </div>
-              <div class="window-body" id="hero-window-body">
-                <h2># 欢迎使用 Xianbao</h2>
-                <p>用<strong>轻松</strong>而<em>优雅</em>的方式书写。所见即所得。</p>
-                <blockquote>"简约是极致的精致。"</blockquote>
-                <ul>
-                  <li>输入时实时预览</li>
-                  <li>专注模式与打字机模式</li>
-                  <li>导出为 PDF、HTML、Word</li>
-                </ul>
-                <pre><code>function greet() {
-  return "你好，Xianbao！";
-}</code></pre>
+              <div class="app-shot__workarea">
+                <div class="window-body" id="hero-window-body"></div>
+                <!-- AI 助手面板（应用内嵌面板的同款布局：白底 + 左侧分隔线） -->
+                <aside class="app-shot__ai" id="hero-ai-panel" aria-label="AI 助手演示">
+                  <div class="app-shot__ai-head">
+                    <span class="app-shot__ai-emoji" aria-hidden="true">🤖</span>
+                    <div class="app-shot__ai-titles">
+                      <strong>AI 助手</strong>
+                      <span>GPT-4o</span>
+                    </div>
+                    <span class="app-shot__ai-status" aria-hidden="true"><i></i>在线</span>
+                  </div>
+                  <div class="app-shot__ai-log" id="hero-ai-log" aria-live="polite"></div>
+                  <div class="app-shot__ai-input">
+                    <span class="app-shot__ai-input-text" id="hero-ai-input-text">输入消息，或点击右侧 🤖 收起</span>
+                    <span class="app-shot__ai-send" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 11L21 3L15 21L11 13L3 11Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </aside>
               </div>
             </div>
           </div>
@@ -375,7 +389,7 @@
   </div>
 </footer>
 
-  <script src="/js/main.js?v=mxeg8hxc"></script>
+  <script src="/js/main.js?v=mxmzmwcw"></script>
   <script src="/js/search.js?v=mxmw1khs"></script>
   
   <script>

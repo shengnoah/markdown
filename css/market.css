@@ -1,0 +1,487 @@
+/* ============================================================
+   插件市场页面
+   沿用站内设计语言：白卡片、1px 边框、12px 圆角、品牌蓝
+   ============================================================ */
+
+.market-page {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: #2c3e50;
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+/* ===== 顶部区域 ===== */
+.market-hero {
+  background: linear-gradient(180deg, #f3faff 0%, #ffffff 100%);
+  padding: 72px 0 48px;
+}
+
+.market-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: #2D9CDB;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.market-kicker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2D9CDB;
+  box-shadow: 0 0 8px rgba(45, 156, 219, 0.55);
+}
+
+.market-title {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin: 0 0 14px;
+}
+
+.market-desc {
+  font-size: 17px;
+  color: #6a7684;
+  max-width: 640px;
+  margin: 0;
+  line-height: 1.7;
+}
+
+/* ===== 分类过滤 ===== */
+.market-body {
+  padding: 8px 0 72px;
+}
+
+.market-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.market-chip {
+  border: 1px solid #e6e9ed;
+  background: #fff;
+  color: #6a7684;
+  font: inherit;
+  font-size: 14px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.market-chip:hover {
+  border-color: rgba(45, 156, 219, 0.4);
+  color: #2D9CDB;
+}
+
+.market-chip.active {
+  background: rgba(45, 156, 219, 0.08);
+  border-color: rgba(45, 156, 219, 0.4);
+  color: #2D9CDB;
+  font-weight: 600;
+}
+
+.market-chip-count {
+  font-size: 12px;
+  opacity: 0.7;
+  margin-left: 2px;
+}
+
+/* ===== 插件卡片网格 ===== */
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.market-card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e6e9ed;
+  border-radius: 12px;
+  padding: 24px;
+  transition: all 0.25s ease;
+}
+
+.market-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(45, 156, 219, 0.18);
+  border-color: transparent;
+}
+
+.market-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.market-card-icon {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  border-radius: 10px;
+  background: #f8f9fa;
+  border: 1px solid #e6e9ed;
+}
+
+.market-card-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.market-card-titles h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.market-card-meta {
+  font-size: 13px;
+  color: #6a7684;
+}
+
+.market-card-free {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2D9CDB;
+  background: rgba(45, 156, 219, 0.08);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.market-card-price {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e36209;
+  background: rgba(227, 98, 9, 0.08);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.market-card-desc {
+  flex: 1;
+  font-size: 14px;
+  color: #6a7684;
+  line-height: 1.7;
+  margin: 14px 0 18px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.market-card-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.market-card-actions .btn {
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.market-card-download {
+  margin-left: auto;
+}
+
+/* 下载未开放时的占位提示 */
+.market-card-soon {
+  display: inline-block;
+  margin-left: auto;
+  font-size: 13px;
+  color: #adb5bd;
+  border: 1px dashed #ced4da;
+  border-radius: 8px;
+  padding: 8px 14px;
+  white-space: nowrap;
+}
+
+.market-plugin-side .market-card-soon {
+  margin-left: 0;
+}
+
+.market-empty {
+  text-align: center;
+  color: #6a7684;
+  padding: 60px 0;
+}
+
+/* ===== 插件详情页（FBASIC）===== */
+.market-plugin-hero {
+  padding: 40px 0 40px;
+}
+
+.market-back {
+  display: inline-block;
+  font-size: 14px;
+  color: #6a7684;
+  text-decoration: none;
+  margin-bottom: 24px;
+}
+
+.market-back:hover {
+  color: #2D9CDB;
+}
+
+.market-plugin-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.market-plugin-icon {
+  flex: 0 0 auto;
+  width: 84px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #e6e9ed;
+}
+
+.market-plugin-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.market-plugin-titles .market-title {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.market-plugin-side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.market-plugin-version {
+  font-size: 14px;
+  color: #6a7684;
+}
+
+/* ===== 在线演示区 ===== */
+.market-section-title {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 8px 0 8px;
+}
+
+.market-section-desc {
+  color: #6a7684;
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 720px;
+  margin: 0 0 24px;
+}
+
+.market-section-desc code {
+  background: rgba(45, 156, 219, 0.08);
+  color: #2D9CDB;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+  font-size: 13px;
+}
+
+.market-demo {
+  margin-bottom: 48px;
+}
+
+.market-demo-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.market-demo-tab {
+  border: 1px solid #e6e9ed;
+  background: #fff;
+  color: #2c3e50;
+  font: inherit;
+  font-size: 14px;
+  padding: 7px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.market-demo-tab:hover {
+  border-color: rgba(45, 156, 219, 0.4);
+  color: #2D9CDB;
+}
+
+.market-demo-tab.loaded {
+  background: rgba(45, 156, 219, 0.08);
+  border-color: rgba(45, 156, 219, 0.4);
+  color: #2D9CDB;
+  font-weight: 600;
+}
+
+.market-demo-hint {
+  font-size: 13px;
+  color: #6a7684;
+  margin-left: 4px;
+}
+
+/* 控制台面板 */
+.market-console-panel {
+  background: #2c3e50;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px -24px rgba(20, 40, 70, 0.4);
+}
+
+.market-console-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.market-console-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.market-console-dot-red { background: #ff5f57; }
+.market-console-dot-yellow { background: #febc2e; }
+.market-console-dot-green { background: #28c840; }
+
+.market-console-title {
+  margin-left: 8px;
+  color: rgba(236, 240, 241, 0.7);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.market-console-output {
+  margin: 0;
+  padding: 20px;
+  min-height: 300px;
+  max-height: 420px;
+  overflow-y: auto;
+  color: #7ee0a0;
+  background: transparent;
+  font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.market-console-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid rgba(236, 240, 241, 0.12);
+}
+
+.market-console-prompt {
+  color: #7ee0a0;
+  font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+  font-size: 15px;
+}
+
+.market-console-input-row input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #ecf0f1;
+  font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+  font-size: 15px;
+}
+
+.market-console-input-row input::placeholder {
+  color: rgba(236, 240, 241, 0.4);
+}
+
+.market-console-input-row .btn {
+  padding: 7px 14px;
+  font-size: 14px;
+}
+
+/* ===== 底部引导卡片 ===== */
+.market-plugin-more {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.market-plugin-more-card {
+  background: #fff;
+  border: 1px solid #e6e9ed;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.market-plugin-more-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+.market-plugin-more-card p {
+  font-size: 14px;
+  color: #6a7684;
+  line-height: 1.7;
+  margin: 0 0 16px;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 1024px) {
+  .market-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .market-plugin-more {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .market-hero {
+    padding: 48px 0 32px;
+  }
+
+  .market-title {
+    font-size: 30px;
+  }
+
+  .market-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .market-plugin-head {
+    flex-direction: column;
+  }
+
+  .market-plugin-side {
+    flex-direction: row;
+    align-items: center;
+  }
+}

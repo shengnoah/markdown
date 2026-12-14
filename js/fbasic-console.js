@@ -8,7 +8,12 @@
   const displayTheme = document.getElementById('fbasic-display-theme');
   const displayFont = document.getElementById('fbasic-display-font');
 
-  if (!output || !input || !modernMode || !consoleMode || !modernButton || !consoleButton) return;
+  // 演示模式（如插件市场的在线试用）：页面只提供 output + input 两个元素，
+  // 没有模式切换的标签与面板。此时跳过模式切换初始化，但控制台照常工作。
+  const demoMode = !modernMode && !consoleMode && !modernButton && !consoleButton;
+
+  if (!output || !input) return;
+  if (!demoMode && (!modernMode || !consoleMode || !modernButton || !consoleButton)) return;
 
   const program = new Map();
   const variables = new Map();
@@ -580,8 +585,11 @@
     document.body.classList.add(`fbasic-theme-${theme}`, `fbasic-font-${font}`);
   }
 
-  modernButton.addEventListener('click', () => switchMode('modern'));
-  consoleButton.addEventListener('click', () => switchMode('console'));
+  // 演示模式下没有模式切换按钮；对 fbasic.js 的可选钩子（运行计数/历史）保持原样
+  if (!demoMode) {
+    modernButton.addEventListener('click', () => switchMode('modern'));
+    consoleButton.addEventListener('click', () => switchMode('console'));
+  }
   displayTheme?.addEventListener('change', applyDisplaySettings);
   displayFont?.addEventListener('change', applyDisplaySettings);
   input.addEventListener('keydown', async (event) => {
