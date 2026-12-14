@@ -757,6 +757,18 @@
   .book-right {
     display: none;
   }
+
+  /* 窄屏不显示开合按钮，目录由左下角的圆形按钮（抽屉）控制 */
+  .book-panel-toggle {
+    display: none !important;
+  }
+
+  /* 折叠类的 margin 覆盖在窄屏下必须失效，避免与抽屉模式冲突 */
+  body.no-sidebar .book-main,
+  body.no-right .book-main {
+    margin-left: 0;
+    margin-right: 0;
+  }
 }
 
 @media (max-width: 768px) {
@@ -807,4 +819,108 @@
 
 .book-sidebar::-webkit-scrollbar-thumb:hover {
   background: #d3d9df;
+}
+
+/* ============================================================
+   左右目录面板的开合（桌面端）
+   ------------------------------------------------------------
+   body 上有 .no-sidebar / .no-right 两个类：
+   - 有 .no-sidebar 时左侧章节目录收起，正文左移
+   - 有 .no-right 时右侧页面目录收起，正文右移
+   面板本身用 margin 平移收起，宽度保留，动画流畅。
+   ============================================================ */
+
+/* 开合按钮：贴在面板边缘的竖条 */
+.book-panel-toggle {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 130;
+  width: 22px;
+  height: 64px;
+  padding: 0;
+  border: 1px solid #e6e9ed;
+  background: #fff;
+  color: #6a7684;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: background 0.2s, color 0.2s, left 0.3s ease, right 0.3s ease;
+}
+
+.book-panel-toggle:hover {
+  background: #f8f9fa;
+  color: #2D9CDB;
+}
+
+.book-panel-toggle:focus-visible {
+  outline: 2px solid #2D9CDB;
+  outline-offset: 1px;
+}
+
+/* 左按钮贴左侧栏右缘（侧栏宽 280） */
+.book-panel-toggle--left {
+  left: 280px;
+  border-radius: 0 8px 8px 0;
+  border-left: none;
+}
+
+/* 右按钮贴右侧栏左缘（栏宽 260 + 留白 20） */
+.book-panel-toggle--right {
+  right: 280px;
+  border-radius: 8px 0 0 8px;
+  border-right: none;
+}
+
+/* 折叠后按钮吸附屏幕边缘，箭头转向 */
+body.no-sidebar .book-panel-toggle--left {
+  left: 0;
+}
+body.no-sidebar .book-panel-toggle--left i {
+  transform: rotate(180deg);
+}
+body.no-right .book-panel-toggle--right {
+  right: 0;
+}
+body.no-right .book-panel-toggle--right i {
+  transform: rotate(180deg);
+}
+
+/* 左侧栏：默认平移收起动画 */
+.book-sidebar {
+  transition: transform 0.3s ease;
+}
+body.no-sidebar .book-sidebar {
+  transform: translateX(-100%);
+}
+
+/* 右侧栏：同样处理 */
+.book-right {
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+body.no-right .book-right {
+  transform: translateX(calc(100% + 20px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 正文随面板收起让位（注意：1024px 以下由响应式接管，见媒体查询） */
+.book-main {
+  transition: margin 0.3s ease;
+}
+body.no-sidebar .book-main {
+  margin-left: 0;
+}
+body.no-right .book-main {
+  margin-right: 0;
+}
+
+/* 页面加载恢复状态时不播动画，避免面板从展开位置闪到收起位置 */
+body.book-panel-no-anim .book-sidebar,
+body.book-panel-no-anim .book-right,
+body.book-panel-no-anim .book-main,
+body.book-panel-no-anim .book-panel-toggle {
+  transition: none !important;
 }

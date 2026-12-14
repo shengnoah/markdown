@@ -283,9 +283,64 @@
     });
   }
 
+  // 左右目录面板的开合（桌面端）
+  // body 上的 .no-sidebar / .no-right 表示对应面板收起，状态存 localStorage 跨页面保持
+  function initPanelToggles() {
+    var STORE_KEY = 'bookPanelState';
+    var body = document.body;
+    var sidebarBtn = document.getElementById('book-toggle-sidebar');
+    var rightBtn = document.getElementById('book-toggle-right');
+
+    if (!sidebarBtn && !rightBtn) return;
+
+    function readState() {
+      try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {} }
+      catch (e) { return {} }
+    }
+    function writeState(state) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)) } catch (e) {}
+    }
+
+    function apply(side, collapsed, animate) {
+      var cls = side === 'sidebar' ? 'no-sidebar' : 'no-right';
+      var btn = side === 'sidebar' ? sidebarBtn : rightBtn;
+      if (!animate) {
+        // 首次恢复不播动画：暂时去掉过渡
+        body.classList.add('book-panel-no-anim');
+      }
+      body.classList.toggle(cls, collapsed);
+      if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (!animate) {
+        // 强制回流后恢复过渡
+        void body.offsetWidth;
+        body.classList.remove('book-panel-no-anim');
+      }
+    }
+
+    // 页面加载：恢复上次的状态（不播动画）
+    var saved = readState();
+    if (typeof saved.sidebar === 'boolean') apply('sidebar', saved.sidebar, false);
+    if (typeof saved.right === 'boolean') apply('right', saved.right, false);
+
+    function bind(btn, side) {
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var cls = side === 'sidebar' ? 'no-sidebar' : 'no-right';
+        var collapsed = !body.classList.contains(cls);
+        apply(side, collapsed, true);
+        var state = readState();
+        state[side] = collapsed;
+        writeState(state);
+      });
+    }
+    bind(sidebarBtn, 'sidebar');
+    bind(rightBtn, 'right');
+  }
+
   // 初始化所有功能
   function init() {
     initTopNavToggle();
+    initPanelToggles();
     initSmoothScroll();
     initCodeCopy();
     initTocHighlight();
