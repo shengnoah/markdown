@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- 首页样式：提供与首页完全一致的 header / 导航样式 -->
   <link rel="stylesheet" href="/css/style.css?v=mxis7icw">
+  <link rel="stylesheet" href="/css/search.css?v=mxmvopj4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <!-- Book 布局样式（需在 style.css 之后加载，覆盖页面级布局） -->
@@ -175,12 +176,37 @@
         
       
       <a href="/#download" class="btn btn-primary nav-download">下载</a>
+      <button class="nav-search-btn" id="nav-search-btn" type="button" aria-label="搜索教程与文章" title="搜索（快捷键 /）">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+          <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
     </nav>
     <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">
       <span></span><span></span><span></span>
     </button>
   </div>
 </header>
+  <!-- 站内搜索浮层：首次打开时才加载 /search.json（懒加载） -->
+<div class="search-overlay" id="search-overlay" hidden>
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="搜索教程与文章">
+    <div class="search-bar">
+      <svg class="search-bar-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+        <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input type="text" id="search-input" class="search-input"
+             placeholder="搜索教程与文章…" autocomplete="off" spellcheck="false"
+             aria-label="搜索关键词">
+      <button type="button" class="search-close" id="search-close" aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-results" id="search-results">
+      <p class="search-hint">输入关键词，搜索三套教程与博客文章。支持中文、英文和代码标识符。</p>
+    </div>
+  </div>
+</div>
+
 
   <!-- Book 布局容器 -->
   <div id="book-container" class="book-container">
@@ -1011,5 +1037,7 @@
   <script src="/js/book-layout.js?v=mxmp77o0"></script>
   <!-- 首页脚本：驱动复用的 header（下拉菜单、移动端菜单、滚动阴影） -->
   <script src="/js/main.js?v=mxeg8hxc"></script>
+  <!-- 站内搜索 -->
+  <script src="/js/search.js?v=mxmvt4hc"></script>
 </body>
 </html>
