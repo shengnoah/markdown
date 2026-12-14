@@ -20,6 +20,7 @@
   var INDEX_LOADING = false; // 是否正在加载
   var activeIndex = -1;      // 键盘选中的条目
   var visibleItems = [];     // 当前渲染的条目（键盘导航用）
+  var pendingQuery = null;   // 索引加载期间用户已输入的关键词
 
   // ---------- 索引懒加载 ----------
   function ensureIndex(cb) {
@@ -35,7 +36,13 @@
         INDEX = [];
       }
       INDEX_LOADING = false;
-      cb(INDEX);
+      // 用户在索引加载完成前就输入了关键词：补一次渲染，避免第一次搜索扑空
+      if (pendingQuery !== null) {
+        var q = pendingQuery;
+        pendingQuery = null;
+        render(q);
+      }
+      if (cb) cb(INDEX);
     };
     xhr.onerror = function () {
       INDEX_LOADING = false;
@@ -105,6 +112,12 @@
     activeIndex = -1;
     if (!q) {
       results.innerHTML = '<p class="search-hint">输入关键词，搜索三套教程与博客文章。支持中文、英文和代码标识符。</p>';
+      return;
+    }
+    // 索引还没到：记下关键词，等索引加载完成后自动补一次渲染
+    if (!INDEX) {
+      pendingQuery = q;
+      results.innerHTML = '<p class="search-item-empty">正在加载索引…</p>';
       return;
     }
     var hits = search(q);
