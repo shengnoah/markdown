@@ -4,8 +4,10 @@
    ============================================================ */
 
 .book-layout {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  background: #f5f7fa;
+  /* 与首页同款字体：Inter 优先，系统字体兜底 */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* 首页区块底色，让白色卡片有层次 */
+  background: #f8f9fa;
   margin: 0;
   padding: 0;
 }
@@ -46,10 +48,10 @@
   width: 260px;
   max-height: calc(100vh - 104px);
   overflow-y: auto;
-  background: #ffffff;
-  border: 1px solid #ecf0f1;
-  border-radius: 10px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  /* 首页卡片同款：白底细边框 12px 圆角，去掉阴影 */
+  background: #fff;
+  border: 1px solid #e6e9ed;
+  border-radius: 12px;
   padding: 16px;
   z-index: 120;
 }
@@ -111,11 +113,17 @@
 }
 
 .book-article-toc a {
-  color: #2D9CDB;
+  /* 次级文字用灰，hover/激活才用品牌蓝（与首页导航语言一致） */
+  color: #6a7684;
   text-decoration: none;
   font-size: 13px;
   display: block;
   padding: 2px 0;
+  transition: color 0.2s;
+}
+
+.book-article-toc a:hover {
+  color: #2D9CDB;
 }
 
 .book-article-toc a:hover {
@@ -134,8 +142,9 @@
    ============================================================ */
 .book-sidebar {
   width: 280px;
-  background: #2c3e50;
-  color: #ecf0f1;
+  /* 首页 header 的延伸：白底 + 右侧细边框 */
+  background: #fff;
+  color: #2c3e50;
   position: fixed;
   left: 0;
   /* 从首页 header 下沿开始，避免被 sticky 导航遮挡 */
@@ -144,7 +153,7 @@
   overflow-y: auto;
   z-index: 90;
   padding: 20px;
-  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  border-right: 1px solid #e6e9ed;
   box-sizing: border-box;
 }
 
@@ -154,8 +163,9 @@
   margin: 0 0 12px 0;
   padding: 8px 12px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #ecf0f1 !important;
+  background: #f8f9fa;
+  border: 1px solid #e6e9ed;
+  color: #2c3e50 !important;
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
@@ -164,21 +174,22 @@
 }
 
 .book-back-home:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff !important;
+  background: rgba(45, 156, 219, 0.08);
+  border-color: rgba(45, 156, 219, 0.28);
+  color: #2D8BCC !important;
 }
 
 .book-brand {
   margin-bottom: 30px;
   padding-bottom: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid #e6e9ed;
 }
 
 .book-brand h2 {
-  color: #2D9CDB;
+  color: #2c3e50;
   font-size: 24px;
   margin: 0;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .book-brand-header {
@@ -190,13 +201,13 @@
 
 .book-brand-home {
   font-size: 12px;
-  color: #bdc3c7;
+  color: #6a7684;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .book-brand-home:hover {
-  color: #ffffff;
+  color: #2D8BCC;
   text-decoration: underline;
 }
 
@@ -206,7 +217,7 @@
 }
 
 .book-brand a:hover h2 {
-  color: #4dabec;
+  color: #2D9CDB;
 }
 
 .book-menu {
@@ -215,11 +226,11 @@
 }
 
 .book-menu a {
-  color: #bdc3c7;
+  color: #6a7684;
   text-decoration: none;
   display: block;
   padding: 8px 12px;
-  border-radius: 4px;
+  border-radius: 6px;
   transition: all 0.3s;
 }
 
@@ -229,12 +240,12 @@
 .book-menu a:active,
 .book-menu a:focus,
 .book-menu a:focus-visible {
-  color: #bdc3c7 !important;
+  color: #6a7684 !important;
   outline: none;
 }
 
 .book-menu a:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: #f8f9fa;
   color: #2D9CDB !important;
   padding-left: 16px;
 }
@@ -242,7 +253,7 @@
 .book-menu h1,
 .book-menu h2,
 .book-menu h3 {
-  color: #ecf0f1;
+  color: #2c3e50;
   font-size: 16px;
   font-weight: 600;
   margin: 20px 0 10px 0;
@@ -264,14 +275,14 @@
 }
 
 .book-menu li.disabled {
-  color: #7f8c8d;
+  color: #6a7684;
   padding: 8px 12px;
   font-size: 14px;
   opacity: 0.6;
 }
 
 .book-menu-tip {
-  color: #7f8c8d;
+  color: #6a7684;
   font-size: 12px;
   line-height: 1.6;
   padding: 0 12px;
@@ -284,15 +295,15 @@
 .book-all-tutorials {
   margin-top: 25px;
   padding-top: 15px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid #e6e9ed;
 }
 
 .book-all-tutorials h3 {
-  color: #2D9CDB;
+  color: #2c3e50;
   font-size: 16px;
   margin: 0 0 15px 0;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid #e6e9ed;
 }
 
 .book-all-tutorials ul {
@@ -306,13 +317,13 @@
 }
 
 .book-all-tutorials a {
-  color: #bdc3c7;
+  color: #6a7684;
   text-decoration: none;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-radius: 4px;
+  border-radius: 6px;
   transition: all 0.3s;
   font-size: 14px;
 }
@@ -320,11 +331,11 @@
 .book-all-tutorials a:link,
 .book-all-tutorials a:visited,
 .book-all-tutorials a:active {
-  color: #bdc3c7 !important;
+  color: #6a7684 !important;
 }
 
 .book-all-tutorials a:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: #f8f9fa;
   color: #2D9CDB !important;
   padding-left: 16px;
 }
@@ -336,15 +347,15 @@
   flex: 0 0 auto;
 }
 
-/* 当前教程高亮 */
+/* 当前教程高亮：与首页导航 hover 同款浅蓝 */
 .book-all-tutorials a.current-tutorial {
-  background: rgba(45, 156, 219, 0.15);
+  background: rgba(45, 156, 219, 0.08);
   color: #2D9CDB !important;
   font-weight: 600;
 }
 
 .book-all-tutorials a.current-tutorial:hover {
-  background: rgba(45, 156, 219, 0.25);
+  background: rgba(45, 156, 219, 0.14);
 }
 
 .menu-nav h3 {
@@ -352,7 +363,7 @@
   font-size: 16px;
   margin-bottom: 15px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid #e6e9ed;
 }
 
 .menu-nav ul {
@@ -393,9 +404,11 @@
 }
 
 #book-article {
+  /* 首页卡片同款：白底 + 细边框 + 12px 圆角 */
   background: #fff;
-  padding: 30px;
-  border-radius: 8px;
+  padding: 40px 48px;
+  border-radius: 12px;
+  border: 1px solid #e6e9ed;
 }
 
 .book-title {
@@ -403,7 +416,8 @@
   color: #2c3e50;
   margin: 0 0 30px 0;
   padding-bottom: 20px;
-  border-bottom: 3px solid #2D9CDB;
+  /* 章节页的视觉锚点，保留品牌蓝但改细为 2px */
+  border-bottom: 2px solid #2D9CDB;
   font-weight: 700;
 }
 
@@ -418,15 +432,16 @@
   color: #2c3e50;
   margin: 40px 0 20px 0;
   padding-bottom: 10px;
-  border-bottom: 2px solid #ecf0f1;
+  border-bottom: 2px solid #e6e9ed;
 }
 
 .book-body h2 {
   font-size: 28px;
   color: #34495e;
   margin: 35px 0 18px 0;
-  padding-left: 12px;
-  border-left: 4px solid #2D9CDB;
+  /* 首页 section-title 的语言：底部细边框，不用左侧色条 */
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e6e9ed;
 }
 
 .book-body h3 {
@@ -459,12 +474,13 @@
 }
 
 .book-body code {
-  background: #f8f9fa;
+  /* 与首页 nav 高亮底色同源：浅蓝底 + 品牌蓝文字 */
+  background: rgba(45, 156, 219, 0.08);
   padding: 2px 6px;
-  border-radius: 3px;
+  border-radius: 4px;
   font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
   font-size: 14px;
-  color: #e74c3c;
+  color: #2D9CDB;
 }
 
 .book-body pre {
@@ -607,12 +623,14 @@
 }
 
 .book-body blockquote {
-  border-left: 4px solid #2D9CDB;
+  /* 首页下拉菜单卡片同款：白底细边框圆角，保留品牌蓝细条 */
+  border: 1px solid #e6e9ed;
+  border-left: 3px solid #2D9CDB;
+  border-radius: 10px;
   padding: 15px 20px;
   margin: 20px 0;
-  background: #f8f9fa;
-  color: #7f8c8d;
-  font-style: italic;
+  background: #fff;
+  color: #6a7684;
 }
 
 .book-body table {
@@ -622,16 +640,18 @@
 }
 
 .book-body table th {
-  background: #2D9CDB;
-  color: #fff;
+  /* 首页数据表格语言：浅灰底 + 深色文字 + 底部品牌蓝边线 */
+  background: #f8f9fa;
+  color: #2c3e50;
   padding: 12px;
   text-align: left;
   font-weight: 600;
+  border-bottom: 2px solid #2D9CDB;
 }
 
 .book-body table td {
   padding: 12px;
-  border: 1px solid #ecf0f1;
+  border-bottom: 1px solid #e6e9ed;
 }
 
 .book-body table tr:nth-child(even) {
@@ -720,6 +740,8 @@
   .book-sidebar {
     transform: translateX(-100%);
     transition: transform 0.3s;
+    /* 移动端抽屉需要浮在内容之上，白底配阴影 */
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.08);
   }
 
   .book-sidebar.active {
@@ -775,14 +797,14 @@
 }
 
 .book-sidebar::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.1);
+  background: transparent;
 }
 
 .book-sidebar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
+  background: #e6e9ed;
   border-radius: 3px;
 }
 
 .book-sidebar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.5);
+  background: #d3d9df;
 }
