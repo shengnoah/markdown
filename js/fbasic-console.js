@@ -38,7 +38,7 @@
     variables.clear();
     arrays.clear();
     forStack.length = 0;
-    println('FAMILY BASIC JS CONSOLE');
+    println('FUN BASIC JS CONSOLE');
     println('COPYRIGHT 2026 MARKDOWN.REN');
     println('READY.');
   }

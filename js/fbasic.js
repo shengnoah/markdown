@@ -1,6 +1,6 @@
 (() => {
   const defaultProgram = `10 CLS
-20 PRINT "HELLO FAMILY BASIC"
+20 PRINT "HELLO FUN BASIC"
 30 LET A = 1
 40 FOR I = 1 TO 5
 50 PRINT "I="; I; " A="; A
@@ -28,7 +28,7 @@
 
     boot() {
       this.resetRuntime();
-      this.print('FAMILY BASIC JS SIMULATOR');
+      this.print('FUN BASIC JS SIMULATOR');
       this.print('READY.');
     }
 

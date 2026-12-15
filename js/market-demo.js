@@ -11,7 +11,7 @@
   var DEMOS = {
     hello: [
       '10 PRINT "HELLO, XIENBAO!"',
-      '20 PRINT "THIS IS FAMILY BASIC"',
+      '20 PRINT "THIS IS FUN BASIC"',
       '30 END',
       'RUN'
     ],
